@@ -98,6 +98,9 @@ export interface BridgeAgentStatus {
   installed: boolean;
   version?: string;
   detail?: string;
+  /** 'api' = Gemini REST API 직접 호출, 'cli' = gemini CLI, 'none' = 없음 */
+  mode?: 'api' | 'cli' | 'none';
+  model?: string;
 }
 
 export interface BridgeHealth {

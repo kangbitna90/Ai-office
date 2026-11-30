@@ -693,7 +693,7 @@ export class UI {
         <div class="status-list" id="bridgeStatus">
           <div class="status-row"><span class="led"></span>브릿지 서버 <em>연결 안 됨</em></div>
           <div class="status-row"><span class="led"></span>Claude Code <em>-</em></div>
-          <div class="status-row"><span class="led"></span>Gemini CLI <em>-</em></div>
+          <div class="status-row"><span class="led"></span>Gemini <em>-</em></div>
           <div class="status-row"><span class="led"></span>OpenAI API <em>-</em></div>
           <div class="status-row"><span class="led"></span>GitHub 공용 우체통 <em>-</em></div>
         </div>
@@ -702,7 +702,7 @@ export class UI {
         <ol class="steps-list">
           <li>Node.js LTS 설치 — <code>nodejs.org</code></li>
           <li><code>npm i -g @anthropic-ai/claude-code</code> 후 <code>claude</code> 로그인 (Claude Max)</li>
-          <li><code>npm i -g @google/gemini-cli</code> 후 <code>gemini</code> 로그인</li>
+          <li><code>npm i -g @google/gemini-cli</code> 후 <code>gemini</code> 로그인 — 또는 <code>setx GEMINI_API_KEY "AIza..."</code> (CLI 없이 바로 동작)</li>
           <li>선택: <code>setx OPENAI_API_KEY "sk-..."</code></li>
           <li>선택: <code>setx GITHUB_TOKEN "ghp_..."</code> → 호시와 GitHub 우체통 자동 연결</li>
           <li><code>bridge\\start-windows.bat</code> 실행 → 창을 켜둔 채로</li>
@@ -745,7 +745,7 @@ export class UI {
       const gem = h.clis?.gemini;
       const oai = h.clis?.openai;
       set(1, !!claude?.installed, 'Claude Code', claude?.installed ? claude.version || '설치됨' : '미설치 (데모 응답)');
-      set(2, !!gem?.installed, 'Gemini CLI', gem?.installed ? gem.version || '설치됨' : '미설치 (데모 응답)');
+      set(2, !!gem?.installed, 'Gemini', gem?.installed ? (gem.mode === 'api' ? `API (${gem.model})` : gem.version || '설치됨') : '미설치 (데모 응답)');
       set(3, !!oai?.installed, 'OpenAI API', oai?.installed ? oai.model || '키 설정됨' : '키 없음 (선택)');
 
       // GitHub 공용 우체통 (호시 ↔ PC)

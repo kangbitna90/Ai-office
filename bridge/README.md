@@ -30,12 +30,30 @@ claude
 처음 실행하면 브라우저로 로그인합니다. Claude **Max** 플랜이면 그대로 사용할 수 있습니다.
 확인: `claude -p "안녕"` → 한국어/영어 답이 나오면 성공.
 
-### ③ Gemini CLI (무료 계정으로 시작 가능)
+### ③ Gemini (API 키 권장 — CLI 없이 바로 동작)
+
+**Google AI Studio 에서 받은 키만 있으면 됩니다.** 키가 있으면 브릿지가 `gemini.cmd` 를 부르지 않고
+Gemini REST API(`generativelanguage.googleapis.com`)를 Node `fetch` 로 직접 호출합니다.
+→ 윈도우의 `256-color support not detected` · 종료 코드 1 · 터미널 대기 문제가 없고, 46개 배치도 훨씬 빠릅니다.
+
+```bat
+setx GEMINI_API_KEY "AIza...발급받은키"
+rem Vertex Express 키(AQ. 로 시작)도 같은 자리에 넣으면 됩니다
+```
+
+`setx` 후에는 **새 터미널**에서 브릿지를 실행하세요. 시작 화면에 `Gemini    Gemini API (gemini-2.5-flash)` 로 나오면 연결된 것입니다.
+모델을 바꾸려면 `setx GEMINI_MODEL "gemini-2.5-pro"`.
+
+> `AQ.` 로 시작하는 Vertex Express 키가 AI Studio 주소에서 403(`API_KEY_SERVICE_BLOCKED`)으로 막히면
+> 브릿지가 Vertex 주소(`aiplatform.googleapis.com`)로 한 번 더 부릅니다. 둘 다 실패하면 두 응답 본문을 그대로 보여 줍니다.
+
+CLI 로 쓰고 싶을 때만(키가 없을 때의 예비 경로):
 ```bat
 npm install -g @google/gemini-cli
 gemini
 ```
 Google 계정으로 로그인합니다. 확인: `gemini -p "안녕"`.
+**키(`GEMINI_API_KEY`/`GOOGLE_API_KEY`)가 있으면 CLI 보다 API 를 먼저 씁니다.**
 
 ### ④ OpenAI API (선택)
 제목·후킹 담당 챗지피티를 실제로 쓰고 싶을 때만:
@@ -328,7 +346,9 @@ setx GITHUB_TOKEN "ghp_여기에붙여넣기"
 | "bridge 폴더만 받으신 것 같습니다" | ZIP 을 풀지 않고 `bridge` 폴더만 꺼낸 경우입니다. 저장소 전체를 풀고 `bridge\start-windows.bat` 실행 |
 | 화면에 "브릿지를 찾지 못했어요" | 브릿지 창이 켜져 있는지, 주소가 `http://localhost:3456` 인지 확인 |
 | Claude가 "미설치" | `claude -p "안녕"` 이 되는지 확인. 안 되면 `npm i -g @anthropic-ai/claude-code` 재실행 |
-| Gemini가 "미설치" | `gemini -p "안녕"` 확인. PowerShell 실행 정책 오류면 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
+| Gemini가 "미설치" | `GEMINI_API_KEY`(또는 `GOOGLE_API_KEY`)를 `setx` 했는지, **새 터미널**에서 다시 켰는지 확인. 키 없이 CLI 로 쓰려면 `gemini -p "안녕"` 확인. PowerShell 실행 정책 오류면 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
+| Gemini API `403 API_KEY_SERVICE_BLOCKED` / `ACCESS_TOKEN_TYPE_UNSUPPORTED` | `AQ.` Vertex Express 키가 AI Studio 주소에서 막힌 경우입니다. 최신 `bridge/server.mjs` 는 자동으로 Vertex 주소로 한 번 더 부릅니다 → `git pull` 후 재실행. 계속 실패하면 브릿지 창에 찍힌 두 응답 본문을 확인하세요 |
+| Gemini 응답이 비었습니다 (`MAX_TOKENS`) | 배치가 커서 JSON 이 잘린 경우입니다. 지시문에 `배치 25자`처럼 크기를 줄이거나 `setx KANJI_BATCH_SIZE "25"` |
 | OpenAI가 "키 없음" | `setx OPENAI_API_KEY "sk-..."` 후 **새 터미널**에서 브릿지 재실행 |
 | 결과가 30초 넘게 안 옴 | CLI가 로그인 대기 중일 수 있습니다. 해당 터미널에서 한 번 직접 실행해 로그인하세요 |
 | `'...\npm\gemini" "-p" "...' is not recognized` | 예전 버전(1.3.1 이전)의 윈도우 인용 버그입니다. `git pull` 로 최신 `bridge/server.mjs` · `bridge/lib/win-cmd.mjs` 를 받으세요 |

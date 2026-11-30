@@ -7,7 +7,7 @@
  *
  * 하는 일
  *  1) 사무실 웹앱(dist)을 같은 주소에서 서빙 (없으면 안내 페이지)
- *  2) POST /api/task 로 받은 지시를 Claude Code · Gemini CLI · OpenAI 로 실행
+ *  2) POST /api/task 로 받은 지시를 Claude Code · Gemini(API/CLI) · OpenAI 로 실행
  *  3) tasks/inbox.json 에 적어둔 지시도 감시해서 실행
  *  4) 결과를 out/<id>.md, tasks/outbox/<id>.json 으로 저장
  *  5) GitHub 공용 우체통(bridge/sync/inbox → outbox)을 15초마다 확인해
@@ -40,6 +40,22 @@ const OUTBOX = path.join(TASKS_DIR, 'outbox');
 const STATE_FILE = path.join(TASKS_DIR, '.state.json');
 const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 const CLI_TIMEOUT = Number(process.env.CLI_TIMEOUT_MS || 240000);
+
+/* Gemini REST API — `gemini.cmd` 를 거치지 않고 키만으로 직접 부른다.
+ *   윈도우에서 @google/gemini-cli 셔틀이 `Warning: 256-color support not detected` 와 함께
+ *   종료 코드 1 로 끝나는 문제를 없애고, 46개 배치를 도는 시간도 크게 줄인다. (2026-12-01)
+ *   · GEMINI_API_KEY 또는 GOOGLE_API_KEY 가 있으면 이 경로만 쓴다 (CLI 로 되돌아가지 않는다).
+ *   · `AQ.` Vertex Express 키가 AI Studio 엔드포인트에서 막히면 Vertex 로 한 번 더 부른다.
+ *   · GEMINI_API_BASE/GEMINI_VERTEX_BASE 는 시험용 주소 바꾸기 (기본값은 구글 주소).
+ */
+const geminiApiKey = () => String(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
+const geminiModel = () => String(process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+const geminiApiBase = () =>
+  String(process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com').replace(/\/+$/, '');
+const geminiVertexBase = () =>
+  String(process.env.GEMINI_VERTEX_BASE || 'https://aiplatform.googleapis.com').replace(/\/+$/, '');
+const geminiApiReady = () => !DRY && !!geminiApiKey();
+const geminiReady = () => !DRY && (!!geminiApiKey() || clis.gemini.installed);
 
 /* GitHub 공용 우체통 — 저장소·경로·인증 방식 */
 const SYNC_ALLOW_DRY = /^(1|true|yes|on)$/i.test(String(process.env.SYNC_ALLOW_DRY || ''));
@@ -370,6 +386,116 @@ async function askCli(key, prompt) {
     }
   }
   throw lastError || new Error(`${key} 응답 없음`);
+}
+
+/* ── Gemini REST API 직접 호출 ── */
+
+const GEMINI_DEFAULT_SYSTEM =
+  '너는 한국어로 짧고 실행 가능한 결과를 쓰는 마케팅 파트너다. 마크다운으로 답한다.';
+const GEMINI_KANJI_SYSTEM =
+  '너는 일본어·한국어 학습 데이터 검수자다. 지시한 JSON 형식만 출력하고 다른 말은 하지 않는다.';
+
+/** `{candidates:[{content:{parts:[{text}]}}]}` 에서 텍스트만 뽑는다 */
+function geminiAnswerText(raw) {
+  let json = null;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    /* 본문이 JSON 이 아니면 아래에서 오류로 알린다 */
+  }
+  const parts = json?.candidates?.[0]?.content?.parts || [];
+  const text = parts
+    .map((p) => (typeof p?.text === 'string' ? p.text : ''))
+    .join('')
+    .trim();
+  if (text) return text;
+  const reason = json?.promptFeedback?.blockReason || json?.candidates?.[0]?.finishReason;
+  if (reason) throw new Error(`Gemini 응답이 비었습니다 (${reason}) — ${String(raw).slice(0, 200)}`);
+  throw new Error(`Gemini 응답이 비었습니다 — ${String(raw).slice(0, 200)}`);
+}
+
+/**
+ * Gemini 를 REST API 로 직접 부른다 (gemini.cmd · cmd.exe · TTY 없이).
+ *
+ * 1) `generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`
+ * 2) 401/403 이면서 `API_KEY_SERVICE_BLOCKED`/`ACCESS_TOKEN_TYPE_UNSUPPORTED`(또는 `AQ.` 키)면
+ *    `aiplatform.googleapis.com/v1/publishers/google/models/<model>:generateContent` 로 한 번 더
+ *    (이때 contents 에 `role: 'user'` 를 붙인다 — Vertex 형식)
+ * 3) 둘 다 실패하면 어느 쪽이 어떤 본문으로 거절했는지 그대로 남긴다.
+ */
+async function askGeminiApi(prompt, opts = {}) {
+  const key = geminiApiKey();
+  if (!key) throw new Error('GEMINI_API_KEY 없음');
+  const model = opts.model || geminiModel();
+  const generationConfig = { temperature: opts.temperature ?? 0.7 };
+  if (opts.maxTokens) generationConfig.maxOutputTokens = opts.maxTokens;
+  if (opts.jsonMode) generationConfig.responseMimeType = 'application/json';
+  const system = opts.system === null ? '' : opts.system || GEMINI_DEFAULT_SYSTEM;
+  const bodyFor = (withRole) => {
+    const body = {
+      contents: [{ ...(withRole ? { role: 'user' } : {}), parts: [{ text: prompt }] }],
+      generationConfig,
+    };
+    if (system) body.systemInstruction = { parts: [{ text: system }] };
+    return body;
+  };
+  const boom = (message) => {
+    // 태스크 로그는 120자에서 잘린다 — 원문은 브릿지 콘솔에 그대로 남긴다
+    console.log(`[gemini] ${message}`);
+    return new Error(message);
+  };
+  const post = async (url, withRole) => {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(bodyFor(withRole)),
+      signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(CLI_TIMEOUT) : undefined,
+    });
+    const raw = await res.text().catch(() => '');
+    return { ok: res.ok, status: res.status, raw };
+  };
+
+  const studioUrl = `${geminiApiBase()}/v1beta/models/${model}:generateContent`;
+  let first;
+  try {
+    first = await post(studioUrl, false);
+  } catch (err) {
+    throw boom(`Gemini API 연결 실패 (${studioUrl}) — ${String(err?.message || err)}`);
+  }
+  if (first.ok) {
+    const text = geminiAnswerText(first.raw);
+    console.log(`[gemini] Gemini API (${model}) 응답 ${text.length}자`);
+    return text;
+  }
+
+  const blocked = /API_KEY_SERVICE_BLOCKED|ACCESS_TOKEN_TYPE_UNSUPPORTED/i.test(first.raw);
+  if ((first.status === 401 || first.status === 403) && (blocked || /^AQ\./.test(key))) {
+    const vertexUrl = `${geminiVertexBase()}/v1/publishers/google/models/${model}:generateContent`;
+    let second;
+    try {
+      second = await post(vertexUrl, true);
+    } catch (err) {
+      throw boom(
+        `Gemini API 실패 — AI Studio(${studioUrl}) ${first.status}: ${first.raw.slice(0, 400)} / Vertex(${vertexUrl}) 연결 실패: ${String(err?.message || err)}`,
+      );
+    }
+    if (second.ok) {
+      const text = geminiAnswerText(second.raw);
+      console.log(`[gemini] Gemini API (${model}) Vertex 경로로 응답 ${text.length}자`);
+      return text;
+    }
+    throw boom(
+      `Gemini API 실패 — AI Studio(${studioUrl}) ${first.status}: ${first.raw.slice(0, 400)} / Vertex(${vertexUrl}) ${second.status}: ${second.raw.slice(0, 400)}`,
+    );
+  }
+  throw boom(`Gemini API ${first.status} (AI Studio ${studioUrl}): ${first.raw.slice(0, 400)}`);
+}
+
+/** Gemini 를 쓸 수 없는 이유 — 태스크 로그·보고서에 그대로 싣는다 */
+function geminiUnavailableReason() {
+  if (DRY) return 'dry-run 모드';
+  if (geminiApiReady() || clis.gemini.installed) return '';
+  return clis.gemini.detail ? `GEMINI_API_KEY 없음 · ${clis.gemini.detail}` : 'GEMINI_API_KEY 없음 · Gemini CLI 미설치';
 }
 
 async function askOpenAI(prompt, opts = {}) {
@@ -837,6 +963,17 @@ function buildKanjiBatches(items, size) {
 
 async function runKanjiModelText(model, prompt) {
   if (model === 'gemini') {
+    if (geminiApiReady()) {
+      // 키가 있으면 CLI 는 부르지 않는다 — 윈도우 gemini.cmd 회귀(종료 코드 1)를 원천적으로 피한다
+      const text = await askGeminiApi(prompt, {
+        system: GEMINI_KANJI_SYSTEM,
+        temperature: 0.1,
+        maxTokens: 4000,
+        jsonMode: true,
+      });
+      parseKanjiAnswer(text); // JSON 이 아니면 배치를 나눠 다시 시도하는 경로로 넘긴다
+      return text;
+    }
     const bin = clis.gemini.path || process.env.GEMINI_CMD || 'gemini';
     const attempts = geminiAttempts(prompt);
     let lastError = 'Gemini CLI 응답 없음';
@@ -868,7 +1005,7 @@ async function runKanjiModelText(model, prompt) {
     throw new Error(failures.length ? failures.join(' / ') : lastError);
   }
   return askOpenAI(prompt, {
-    system: '너는 일본어·한국어 학습 데이터 검수자다. 지시한 JSON 형식만 출력하고 다른 말은 하지 않는다.',
+    system: GEMINI_KANJI_SYSTEM,
     temperature: 0.1,
     maxTokens: 4000,
     jsonMode: true,
@@ -1183,8 +1320,8 @@ function buildKanjiReport(ctx) {
       const reason =
         m === 'gemini'
           ? DRY
-            ? 'dry-run 모드라 Gemini CLI를 부르지 않았습니다'
-            : clis.gemini.detail || 'Gemini CLI 미설치'
+            ? 'dry-run 모드라 제미나이를 부르지 않았습니다'
+            : geminiUnavailableReason()
           : DRY
             ? 'dry-run 모드라 OpenAI API를 부르지 않았습니다'
             : 'OPENAI_API_KEY 없음';
@@ -1248,7 +1385,7 @@ async function runKanjiCrosscheck(task) {
   const def = parseKanjiRequest(task.prompt);
   const wanted = ['gemini', 'gpt'].filter((m) => !Array.isArray(task.stages) || !task.stages.length || task.stages.includes(m));
   const available = {
-    gemini: KANJI_MOCK || (!DRY && clis.gemini.installed),
+    gemini: KANJI_MOCK || geminiReady(),
     gpt: KANJI_MOCK || (!DRY && !!process.env.OPENAI_API_KEY),
   };
   const usable = wanted.filter((m) => available[m]);
@@ -1258,9 +1395,7 @@ async function runKanjiCrosscheck(task) {
     for (const m of wanted) {
       const reason =
         m === 'gemini'
-          ? DRY
-            ? 'dry-run 모드'
-            : clis.gemini.detail || 'Gemini CLI 미설치'
+          ? geminiUnavailableReason()
           : DRY
             ? 'dry-run 모드'
             : 'OPENAI_API_KEY 없음';
@@ -1272,7 +1407,7 @@ async function runKanjiCrosscheck(task) {
   }
   for (const m of unavailable) {
     task.warnings.push(`${AGENT_LABEL[m]} 미참여`);
-    log(task, 'system', `${AGENT_LABEL[m]}는 이번 검수에 참여하지 못했습니다 (${m === 'gemini' ? 'Gemini CLI 미설치/dry-run' : 'OPENAI_API_KEY 없음'})`);
+    log(task, 'system', `${AGENT_LABEL[m]}는 이번 검수에 참여하지 못했습니다 (${m === 'gemini' ? geminiUnavailableReason() : 'OPENAI_API_KEY 없음'})`);
   }
 
   const idx = await loadKanjiIndex(task);
@@ -1575,8 +1710,14 @@ async function runStage(task, stage, prompt) {
   try {
     let text = '';
     if (stage === 'gemini') {
-      if (DRY || !clis.gemini.installed) throw new Error(clis.gemini.detail || 'Gemini CLI 미설치');
-      text = await askCli('gemini', prompt);
+      if (DRY) throw new Error('dry-run 모드');
+      if (geminiApiReady()) {
+        text = await askGeminiApi(prompt);
+      } else if (clis.gemini.installed) {
+        text = await askCli('gemini', prompt);
+      } else {
+        throw new Error(geminiUnavailableReason());
+      }
     } else if (stage === 'gpt') {
       if (DRY || !process.env.OPENAI_API_KEY) throw new Error(process.env.OPENAI_API_KEY ? 'dry-run' : 'OPENAI_API_KEY 없음');
       text = await askOpenAI(prompt);
@@ -2347,7 +2488,14 @@ const healthPayload = () => ({
   dryRun: DRY,
   clis: {
     claude: { installed: DRY ? false : clis.claude.installed, version: clis.claude.version, detail: clis.claude.detail },
-    gemini: { installed: DRY ? false : clis.gemini.installed, version: clis.gemini.version, detail: clis.gemini.detail },
+    gemini: {
+      // GEMINI_API_KEY 가 있으면 CLI 설치 없이도 '연결됨' — 사무실 화면의 제미나이 상태등이 켜진다
+      installed: DRY ? false : !!geminiApiKey() || clis.gemini.installed,
+      version: clis.gemini.version,
+      mode: DRY ? 'none' : geminiApiKey() ? 'api' : clis.gemini.installed ? 'cli' : 'none',
+      model: !DRY && geminiApiKey() ? geminiModel() : '',
+      detail: DRY ? 'dry-run 모드' : geminiApiKey() ? `Gemini API (${geminiModel()})` : clis.gemini.detail,
+    },
     openai: {
       installed: !DRY && !!process.env.OPENAI_API_KEY,
       model: OPENAI_MODEL,
@@ -2376,7 +2524,7 @@ function statusPage() {
 <p>설치된 CLI</p>
 <ul>
 <li>Claude Code: ${clis.claude.installed ? '설치됨 ' + clis.claude.version : '미설치'}</li>
-<li>Gemini CLI: ${clis.gemini.installed ? '설치됨 ' + clis.gemini.version : '미설치'}</li>
+<li>Gemini: ${geminiApiKey() ? `Gemini API (${geminiModel()})` : clis.gemini.installed ? 'CLI 설치됨 ' + clis.gemini.version : '미설치'}</li>
 <li>OpenAI API: ${process.env.OPENAI_API_KEY ? '키 설정됨' : '키 없음'}</li>
 <li>GitHub 공용 우체통: ${syncState.enabled ? `${syncState.mode === 'token' ? 'GitHub 토큰' : 'git'} 연결 (${SYNC.repo})` : `미설정 — ${syncState.reason}`}</li>
 </ul>
@@ -2595,7 +2743,17 @@ async function boot() {
   console.log(`  사무실    ${existsSync(path.join(OFFICE_DIR, 'index.html')) ? OFFICE_DIR : '없음 (npm run build 필요)'}`);
   console.log(`  결과 저장 ${OUT_DIR}`);
   console.log(`  Claude    ${clis.claude.installed ? clis.claude.version || '설치됨' : '미설치'}`);
-  console.log(`  Gemini    ${clis.gemini.installed ? clis.gemini.version || '설치됨' : '미설치'}`);
+  console.log(
+    `  Gemini    ${
+      DRY
+        ? 'dry-run (호출 안 함)'
+        : geminiApiKey()
+          ? `Gemini API (${geminiModel()})`
+          : clis.gemini.installed
+            ? clis.gemini.version || '설치됨'
+            : '미설치'
+    }`,
+  );
   console.log(`  OpenAI    ${process.env.OPENAI_API_KEY ? OPENAI_MODEL : '키 없음'}`);
   console.log(
     `  우체통    ${

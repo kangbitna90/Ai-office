@@ -13,6 +13,10 @@
 5) 레벨 범위(`N5~N1`, `N5-N1`, `N5 ~ N1`, `N5부터 N1`)가 다섯 레벨 전부로 펼쳐짐
 6) 실패 배치가 생기면 '검수하지 못한 부분'에 남고, 커버리지 수치가 줄어듦
 7) 예문·읽기 데이터가 프롬프트에 실제로 들어가는지(한자·가나·한글 혼용 라인)
+8) GEMINI_API_KEY 가 있으면 gemini CLI 를 부르지 않고 Gemini REST API 를 fetch 로 직접 부른다
+   - AI Studio 엔드포인트 · x-goog-api-key · generationConfig(JSON·temperature 0.1)
+   - `AQ.` Vertex Express 키가 401/403(API_KEY_SERVICE_BLOCKED)이면 Vertex 엔드포인트로 재시도(role: user)
+   - 둘 다 거절하면 어느 쪽이 어떤 본문으로 거절했는지 그대로 남김 · GOOGLE_API_KEY 별칭
 
 결과: scripts/kanji-test-results.json
 """
@@ -22,8 +26,10 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = "/workspace/ai-office"
 BRIDGE = f"{ROOT}/bridge"
@@ -46,6 +52,8 @@ def run_selftest(args, env_extra=None, timeout=300):
     env = os.environ.copy()
     env["PATH"] = os.path.dirname(NODE) + ":" + env.get("PATH", "")
     env.pop("OPENAI_API_KEY", None)
+    for key in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_MODEL", "GEMINI_API_BASE", "GEMINI_VERTEX_BASE"):
+        env.pop(key, None)
     env["KANJI_MOCK_FAIL_EVERY"] = "0"
     env.update(env_extra or {})
     os.makedirs(OUT, exist_ok=True)
@@ -282,6 +290,8 @@ def level_range_test():
 
 STDIN_PORT = 3482
 WIN_PORT = 3483
+GEMINI_HTTP_PORT = 3484
+GEMINI_PORT = 8102
 
 
 def windows_shim_test():
@@ -494,7 +504,19 @@ printf '%s\\n' '{{"checked":["日","本"],"findings":[]}}'
 
     env = os.environ.copy()
     env["PATH"] = NODE + ":" + env.get("PATH", "")
-    for key in ("GITHUB_TOKEN", "GH_TOKEN", "OPENAI_API_KEY", "KANJI_MOCK_AGENTS", "GEMINI_CMD", "KANJI_LEVELS"):
+    for key in (
+        "GITHUB_TOKEN",
+        "GH_TOKEN",
+        "OPENAI_API_KEY",
+        "KANJI_MOCK_AGENTS",
+        "GEMINI_CMD",
+        "KANJI_LEVELS",
+        "GEMINI_API_KEY",
+        "GOOGLE_API_KEY",
+        "GEMINI_MODEL",
+        "GEMINI_API_BASE",
+        "GEMINI_VERTEX_BASE",
+    ):
         env.pop(key, None)
     env["GEMINI_CMD"] = shim
     # 이 테스트는 실제 저장소와 무관하다 — git 모드 우체통이 커밋·푸시하지 않게 저장소 밖을 가리킨다
@@ -617,6 +639,302 @@ printf '%s\\n' '{{"checked":["日","本"],"findings":[]}}'
             proc.kill()
 
 
+def gemini_candidates(chars, findings):
+    """Gemini generateContent 응답 모양 그대로 (candidates → content.parts.text)."""
+    payload = {"checked": chars, "findings": findings}
+    return {
+        "candidates": [
+            {
+                "content": {"parts": [{"text": json.dumps(payload, ensure_ascii=False)}]},
+                "finishReason": "STOP",
+            }
+        ]
+    }
+
+
+GEMINI_FINDINGS = [
+    {
+        "c": "日",
+        "field": "reading",
+        "where": "음독",
+        "problem": "(모의 응답) 음독 표기를 확인해야 합니다",
+        "fix": "ニチ",
+        "confidence": "mid",
+    }
+]
+
+
+class MockGemini:
+    """Gemini REST 엔드포인트 흉내 — 어떤 경로·헤더·본문으로 불렀는지 그대로 기록한다."""
+
+    def __init__(self, port, responder):
+        self.port = port
+        self.responder = responder
+        self.requests = []
+        self.httpd = None
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):  # noqa: N802
+                length = int(self.headers.get("Content-Length") or 0)
+                raw = self.rfile.read(length).decode("utf-8", "replace")
+                try:
+                    body = json.loads(raw or "{}")
+                except json.JSONDecodeError:
+                    body = {"_raw": raw}
+                outer.requests.append(
+                    {"path": self.path, "headers": {k.lower(): v for k, v in self.headers.items()}, "body": body}
+                )
+                status, payload = outer.responder(self.path, body)
+                data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, fmt, *args):  # noqa: A003
+                pass
+
+        self.handler = Handler
+
+    def start(self):
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", self.port), self.handler)
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        return self
+
+    def stop(self):
+        if self.httpd:
+            self.httpd.shutdown()
+            self.httpd.server_close()
+            self.httpd = None
+
+
+def start_live_bridge(port, env_extra, cwd=BRIDGE):
+    """--dry 없이 띄우는 브릿지 — 실제 호출 경로(GEMINI_API_KEY → REST)를 지나간다."""
+    env = os.environ.copy()
+    env["PATH"] = NODE + ":" + env.get("PATH", "")
+    for key in (
+        "GITHUB_TOKEN",
+        "GH_TOKEN",
+        "OPENAI_API_KEY",
+        "GEMINI_API_KEY",
+        "GOOGLE_API_KEY",
+        "GEMINI_MODEL",
+        "GEMINI_API_BASE",
+        "GEMINI_VERTEX_BASE",
+        "KANJI_MOCK_AGENTS",
+        "GEMINI_CMD",
+    ):
+        env.pop(key, None)
+    env["SYNC_REPO_ROOT"] = f"{OUT}/gemini-api-repo"
+    env["SYNC_INTERVAL_MS"] = "600000"
+    env.update(env_extra)
+    os.makedirs(env["SYNC_REPO_ROOT"], exist_ok=True)
+    proc = subprocess.Popen(
+        [NODE, "server.mjs", "--port", str(port)],
+        cwd=cwd,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
+    logs = []
+
+    def reader():
+        for line in proc.stdout:  # type: ignore[union-attr]
+            logs.append(line)
+
+    th = threading.Thread(target=reader, daemon=True)
+    th.start()
+    proc._log_thread = th  # type: ignore[attr-defined]
+    return proc, logs
+
+
+def stop_bridge(proc):
+    proc.terminate()
+    try:
+        proc.wait(timeout=8)
+    except Exception:
+        proc.kill()
+    # stdout 이 닫힌 뒤 리더 스레드가 마지막 줄까지 담을 때까지 기다린다
+    th = getattr(proc, "_log_thread", None)
+    if th:
+        th.join(timeout=3)
+
+
+def http_json_port(port, path, body=None, timeout=15):
+    req = urllib.request.Request(
+        f"http://127.0.0.1:{port}{path}",
+        data=json.dumps(body).encode() if body is not None else None,
+        headers={"Content-Type": "application/json"},
+        method="POST" if body is not None else "GET",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode())
+
+
+def wait_health(port, timeout=40):
+    start = time.time()
+    while time.time() < start + timeout:
+        try:
+            if http_json_port(port, "/api/health").get("ok"):
+                return True
+        except Exception:
+            time.sleep(0.4)
+    return False
+
+
+def wait_task_port(port, task_id, timeout=180):
+    detail = {}
+    start = time.time()
+    while task_id and time.time() < start + timeout:
+        detail = http_json_port(port, f"/api/task/{task_id}")
+        if detail.get("status") in ("done", "error"):
+            break
+        time.sleep(0.7)
+    return detail
+
+
+def gemini_case(responder, env_extra, task_body, timeout=180):
+    """모의 Gemini 서버 + 실호출 브릿지를 한 쌍 띄워 태스크를 끝까지 돌린다."""
+    mock = MockGemini(GEMINI_PORT, responder).start()
+    proc = None
+    try:
+        proc, logs = start_live_bridge(GEMINI_HTTP_PORT, env_extra)
+        if not wait_health(GEMINI_HTTP_PORT):
+            return {"logs": logs, "health": {}, "detail": {}, "requests": list(mock.requests)}
+        health = http_json_port(GEMINI_HTTP_PORT, "/api/health")
+        created = http_json_port(GEMINI_HTTP_PORT, "/api/task", task_body)
+        detail = wait_task_port(GEMINI_HTTP_PORT, created.get("id"), timeout)
+        return {"logs": logs, "health": health, "detail": detail, "requests": list(mock.requests)}
+    finally:
+        if proc:
+            stop_bridge(proc)
+        mock.stop()
+
+
+def gemini_api_test():
+    """GEMINI_API_KEY 가 있으면 gemini CLI 를 부르지 않고 Gemini REST API 를 직접 부른다."""
+
+    def studio_ok(path, body):
+        return 200, gemini_candidates(["日", "本"], GEMINI_FINDINGS)
+
+    kanji_task = {
+        "prompt": "빛나는 일본어 교차검수 N5 배치 120자씩",
+        "mode": "kanji-crosscheck",
+        "activeAgents": ["gemini"],
+    }
+    base_env = {
+        "GEMINI_API_BASE": f"http://127.0.0.1:{GEMINI_PORT}",
+        "GEMINI_VERTEX_BASE": f"http://127.0.0.1:{GEMINI_PORT}",
+        # CLI 가 있으면 안 되는 경로 — API 로만 끝나야 한다
+        "GEMINI_CMD": f"{OUT}/gemini-api-shim/gemini-not-installed",
+    }
+
+    # ── 1. GEMINI_API_KEY → fetch 직접 호출 (CLI 없음) ──
+    run1 = gemini_case(studio_ok, {**base_env, "GEMINI_API_KEY": "AIzaFAKE-test-key-1234"}, kanji_task)
+    gem = (run1["health"].get("clis") or {}).get("gemini") or {}
+    check(
+        "health reports Gemini API (gemini-2.5-flash)",
+        gem.get("mode") == "api" and gem.get("detail") == "Gemini API (gemini-2.5-flash)",
+        gem,
+    )
+    check("health marks gemini ready without the CLI", gem.get("installed") is True, gem)
+    check(
+        "kanji task over Gemini API finishes",
+        (run1["detail"] or {}).get("status") == "done",
+        (run1["detail"] or {}).get("status") or "".join(run1["logs"])[-400:],
+    )
+    reqs = run1["requests"]
+    check("exactly one Gemini REST call for one batch", len(reqs) == 1, [r["path"] for r in reqs])
+    r0 = reqs[0] if reqs else {"path": "", "headers": {}, "body": {}}
+    check("AI Studio generateContent endpoint is used", r0["path"] == "/v1beta/models/gemini-2.5-flash:generateContent", r0["path"])
+    check("key travels in the x-goog-api-key header", r0["headers"].get("x-goog-api-key") == "AIzaFAKE-test-key-1234", r0["headers"].get("x-goog-api-key"))
+    gc = r0["body"].get("generationConfig") or {}
+    check("jsonMode sets responseMimeType=application/json", gc.get("responseMimeType") == "application/json", gc)
+    check("kanji call keeps temperature 0.1", gc.get("temperature") == 0.1, gc.get("temperature"))
+    prompt_text = (((r0["body"].get("contents") or [{}])[0].get("parts") or [{}])[0].get("text") or "")
+    check("batch prompt goes in the request body (no argv limit)", "한자" in prompt_text and len(prompt_text) > 500, f"{len(prompt_text)}자")
+    check(
+        "system instruction tells the model to answer JSON only",
+        "JSON" in json.dumps(r0["body"].get("systemInstruction") or {}, ensure_ascii=False),
+        r0["body"].get("systemInstruction"),
+    )
+    md = (((run1["detail"] or {}).get("deliverable") or {}).get("body")) or ""
+    check("report is built from the API JSON answer", "## 검수 범위" in md and "日" in md, md[:200])
+    check("bridge log shows the API answer", "Gemini API (gemini-2.5-flash) 응답" in "".join(run1["logs"]), "".join(run1["logs"])[-300:])
+
+    # ── 2. `AQ.` Vertex Express 키: AI Studio 403 → Vertex 재시도 ──
+    def aq_responder(path, body):
+        if path.startswith("/v1beta/models/"):
+            return 403, {
+                "error": {
+                    "code": 403,
+                    "status": "PERMISSION_DENIED",
+                    "message": "Requests to this API are blocked.",
+                    "details": [{"reason": "API_KEY_SERVICE_BLOCKED"}],
+                }
+            }
+        return 200, gemini_candidates(["日"], GEMINI_FINDINGS)
+
+    run2 = gemini_case(
+        aq_responder,
+        {**base_env, "GEMINI_API_KEY": "AQ.fake-vertex-express-key", "GEMINI_MODEL": "gemini-2.5-pro"},
+        kanji_task,
+    )
+    reqs2 = run2["requests"]
+    check(
+        "AQ. key: AI Studio endpoint is tried first",
+        bool(reqs2) and reqs2[0]["path"] == "/v1beta/models/gemini-2.5-pro:generateContent",
+        [r["path"] for r in reqs2],
+    )
+    check(
+        "AQ. key: falls back to the Vertex endpoint",
+        len(reqs2) > 1 and reqs2[1]["path"] == "/v1/publishers/google/models/gemini-2.5-pro:generateContent",
+        [r["path"] for r in reqs2],
+    )
+    contents2 = (reqs2[1]["body"].get("contents") if len(reqs2) > 1 else []) or []
+    check(
+        "Vertex fallback adds role: user to contents",
+        bool(contents2) and contents2[0].get("role") == "user",
+        {"role": contents2[0].get("role")} if contents2 else contents2,
+    )
+    check("GEMINI_MODEL override reaches the URL", all("gemini-2.5-pro" in r["path"] for r in reqs2), [r["path"] for r in reqs2])
+    check("AQ. key: task finishes through Vertex", (run2["detail"] or {}).get("status") == "done", (run2["detail"] or {}).get("status") or "".join(run2["logs"])[-400:])
+    check("bridge log says the Vertex path answered", "Vertex 경로로 응답" in "".join(run2["logs"]), "".join(run2["logs"])[-300:])
+
+    # ── 3. 둘 다 거절 → 정확한 본문을 남긴다 · GOOGLE_API_KEY 별칭 ──
+    def blocked_responder(path, body):
+        if path.startswith("/v1beta/models/"):
+            return 403, {
+                "error": {"code": 403, "status": "PERMISSION_DENIED", "reason": "API_KEY_SERVICE_BLOCKED", "message": "studio-blocked"}
+            }
+        return 403, {
+            "error": {"code": 403, "status": "UNAUTHENTICATED", "reason": "ACCESS_TOKEN_TYPE_UNSUPPORTED", "message": "vertex-blocked"}
+        }
+
+    run3 = gemini_case(
+        blocked_responder,
+        {**base_env, "GOOGLE_API_KEY": "AQ.fake-blocked-key"},
+        {"prompt": "제미나이 연결 상태만 확인", "activeAgents": ["gemini"]},
+    )
+    gem3 = (run3["health"].get("clis") or {}).get("gemini") or {}
+    check("GOOGLE_API_KEY alias turns the API path on", gem3.get("mode") == "api", gem3)
+    check("both Gemini endpoints were tried", len(run3["requests"]) == 2, [r["path"] for r in run3["requests"]])
+    joined3 = "".join(run3["logs"])
+    check(
+        "failure names AI Studio and its body",
+        "Gemini API 실패 — AI Studio(" in joined3 and "studio-blocked" in joined3,
+        joined3[-600:],
+    )
+    check(
+        "failure names Vertex and its body",
+        "vertex-blocked" in joined3 and "/v1/publishers/google/models" in joined3,
+        joined3[-600:],
+    )
+
+
 def main():
     # ── 0. 윈도우 명령줄 인용 + 레벨 범위 해석 (데이터 없이 빠르게) ──
     windows_cmdline_test()
@@ -693,6 +1011,9 @@ def main():
 
     # ── 6b. 윈도우 경로: .cmd 셔틀 → 진입 js → cmd.exe 없이 node (platform=win32 시뮬레이션) ──
     windows_shim_test()
+
+    # ── 6c. GEMINI_API_KEY → gemini CLI 없이 REST API 직접 호출 (모의 Gemini 서버) ──
+    gemini_api_test()
 
     # ── 7. 우체통(GitHub) 지시 → 한자 교차검수 → outbox 업로드 ──
     outbox_test()
