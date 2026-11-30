@@ -423,6 +423,8 @@ async function runStage(task, stage, prompt) {
     } else {
       if (DRY || !clis.claude.installed) throw new Error(clis.claude.detail || 'Claude Code 미설치');
       text = await askCli('claude', prompt);
+      // some CLI versions print the limit notice on stdout and exit 0
+      if (isRateLimitError(text) && text.length < 600) throw new Error(text.trim().slice(0, 200));
     }
     task.stageOutputs[stage] = text;
     log(task, stage, `${label} 작업 완료 (${text.length}자)`);

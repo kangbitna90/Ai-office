@@ -153,7 +153,7 @@ python3 scripts/verify.py```
 
 브릿지 동작은 별도로 가짜 `claude` CLI(한도 오류)로 확인했습니다: 기본 작업에서 클로드가 한도 오류를 돌려주면
 "클로드 사용량 한도 초과 → 제미나이·챗지피티 결과로 완료 처리" 로그와 함께 완료되고,
-`skipAgents: ["claude"]` · `activeAgents` · `mode: "kanji-crosscheck"` · 수정(revision) 승계까지 25/25 통과.
+`skipAgents: ["claude"]` · `activeAgents` · `mode: "kanji-crosscheck"` · 수정(revision) 승계, 클로드가 한도 문구를 표준출력으로 돌려주는 경우까지 28/28 통과.
 
 ---
 
