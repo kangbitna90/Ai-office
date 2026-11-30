@@ -164,8 +164,8 @@ python3 scripts/verify.py```
 최근 결과: **72/72 통과, 콘솔 에러 0건** (`scripts/verify-results.json`).
 
 우체통(양방향 동기화)은 `scripts/sync_mock_test.py` 로 **38/38 통과** (`scripts/sync-test-results.json`).
-한자 교차검수 파이프라인(전수 2,136자 배치·병합·보고서)은 `scripts/kanji_crosscheck_test.py` 로 **35/35 통과**
-(`scripts/kanji-test-results.json`, 가짜 모델·실제 kanji_site/data 사용).
+한자 교차검수 파이프라인(전수 2,136자 배치·병합·보고서)은 `scripts/kanji_crosscheck_test.py` 로 **43/43 통과**
+(`scripts/kanji-test-results.json`, 가짜 모델·실제 kanji_site/data 사용 · 우체통 지시 → outbox 업로드까지).
 
 브릿지 동작은 별도로 가짜 `claude` CLI(한도 오류)로 확인했습니다: 기본 작업에서 클로드가 한도 오류를 돌려주면
 "클로드 사용량 한도 초과 → 제미나이·챗지피티 결과로 완료 처리" 로그와 함께 완료되고,

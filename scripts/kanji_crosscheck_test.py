@@ -19,11 +19,15 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 ROOT = "/workspace/ai-office"
 BRIDGE = f"{ROOT}/bridge"
 NODE = "/workspace/.local/node/node-v20.18.1-linux-x64/bin/node"
 OUT = "/tmp/kanji-selftest"
+MOCK_PORT = 8101
+TOKEN_PORT = 3481
+TOKEN = "ghp_" + "FAKE" + "kanji" + "OUTBOX" + "0" * 20 + "wxyz"
 
 results = []
 
@@ -127,7 +131,67 @@ def main():
     # ── 5. 실제 데이터가 프롬프트/보고서에 반영되는지 ──
     check("report shows where data was read from", "local:" in body or "github" in body or "cache" in body, body[:300])
     check("report mentions examples count", re.search(r"\| 예문 \| [\d,]+개", body) is not None, body[:600])
+
+    # ── 6. 우체통(GitHub) 지시 → 한자 교차검수 → outbox 업로드 ──
+    outbox_test()
     return finish()
+
+
+def outbox_test():
+    """sync_mock_test 의 토큰 모형 서버를 빌려 실제 업로드 경로까지 확인한다."""
+    sys.path.insert(0, f"{ROOT}/scripts")
+    import sync_mock_test as smt  # noqa: E402
+
+    smt.MOCK_PORT = MOCK_PORT
+    smt.TOKEN = TOKEN
+    mock = smt.MockGitHub(
+        {
+            "bridge/sync/inbox/.gitkeep": "",
+            "bridge/sync/outbox/.gitkeep": "",
+            "bridge/sync/inbox/kanji-outbox-1.json": json.dumps(
+                {
+                    "id": "kanji-outbox-1",
+                    "prompt": "빛나는 일본어 교차검수 N5만 배치 60자씩",
+                    "mode": "kanji-crosscheck",
+                    "skipAgents": ["claude"],
+                },
+                ensure_ascii=False,
+            ),
+        }
+    ).start()
+    proc = None
+    try:
+        proc, logs = smt.start_bridge(
+            TOKEN_PORT,
+            {
+                "GITHUB_TOKEN": TOKEN,
+                "GITHUB_API_BASE": f"http://127.0.0.1:{MOCK_PORT}",
+                "SYNC_INTERVAL_MS": "1000",
+                "SYNC_ALLOW_DRY": "1",
+                "KANJI_MOCK_AGENTS": "1",
+            },
+        )
+        start = time.time()
+        md = ""
+        while time.time() - start < 90:
+            md = mock.get("bridge/sync/outbox/kanji-outbox-1.md") or ""
+            if "## 검수 범위" in md:
+                break
+            time.sleep(1.0)
+        check("mailbox kanji task produced an outbox report", bool(md), "".join(logs)[-400:])
+        check("uploaded report has 검수 범위", "## 검수 범위" in md, md[:200])
+        check("uploaded report splits 합의 vs 단독", "두 모델이 함께 지적한 오류" in md and "한 모델만 지적한 항목" in md, md[:300])
+        check("uploaded report covers N5 only", "(지시/설정에 따라 N5만)" in md, md[:400])
+        check("uploaded report lists both models", "제미나이" in md and "챗지피티" in md)
+        js = mock.get("bridge/sync/outbox/kanji-outbox-1.json") or "{}"
+        payload = json.loads(js)
+        check("outbox json status done", payload.get("status") == "done", payload.get("status"))
+        check("outbox json keeps the kanji prompt", "N5만" in (payload.get("prompt") or ""), payload.get("prompt"))
+        check("kanji result logged progress lines", "검수 중..." in "".join(logs), "".join(logs)[-300:])
+    finally:
+        if proc:
+            smt.stop(proc)
+        mock.stop()
 
 
 def finish():
