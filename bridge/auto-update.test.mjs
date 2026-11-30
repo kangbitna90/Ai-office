@@ -13,7 +13,9 @@
  *   9) git pull 실패 → 조용히 시작, 파일 그대로
  *  10) start-windows.bat 이 바뀌면 → 실행 중인 파일은 건드리지 않고 .new 로 두고, 창이 끝난 뒤 교체
  *  11) start-windows.bat 정적 검사 (CRLF · 자동 업데이트 호출 위치 · goto 레이블)
- *  12) --skip-update · NO_AUTO_UPDATE=1
+ *  12) --skip-update · NO_AUTO_UPDATE=1 · --check
+ *  13) 파일이 이미 같으면 아무것도 바꾸지 않고 기록만 함
+ *  14) unzip · tar 가 없어도 Node 내장 해제기로 동작
  *
  * 실행: node --test bridge/auto-update.test.mjs
  */
