@@ -7,22 +7,22 @@
 }
 
 :root {
-  --ink: #1d2a3a;
-  --ink-2: #33455c;
-  --muted: #6b7d92;
-  --muted-2: #93a2b4;
-  --card: #fffdf9;
-  --line: #e7e2d8;
-  --line-soft: #f0ece4;
-  --brand: #2f5bd0;
-  --brand-ink: #1f3f97;
-  --gold: #e8b34a;
+  --ink: #2c211a;
+  --ink-2: #4a3728;
+  --muted: #8a7360;
+  --muted-2: #a99580;
+  --card: #fffdf6;
+  --line: #ecdcc4;
+  --line-soft: #f5ead8;
+  --brand: #c93a28;
+  --brand-ink: #a3261b;
+  --gold: #e0a52f;
   --mint: #12a594;
   --gpt: #10a37f;
   --claude: #d97757;
-  --shadow-lg: 0 24px 60px -28px rgba(29, 42, 58, 0.35), 0 6px 18px -8px rgba(29, 42, 58, 0.16);
-  --shadow-md: 0 16px 36px -20px rgba(29, 42, 58, 0.32), 0 3px 10px -4px rgba(29, 42, 58, 0.1);
-  --shadow-sm: 0 6px 16px -10px rgba(29, 42, 58, 0.28);
+  --shadow-lg: 0 24px 60px -28px rgba(74, 46, 20, 0.34), 0 6px 18px -8px rgba(74, 46, 20, 0.16);
+  --shadow-md: 0 16px 36px -20px rgba(74, 46, 20, 0.32), 0 3px 10px -4px rgba(74, 46, 20, 0.1);
+  --shadow-sm: 0 6px 16px -10px rgba(74, 46, 20, 0.26);
   --radius: 20px;
   --dock-h: 128px;
   --app-font: 'Pretendard', 'Pretendard Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR',
@@ -38,7 +38,7 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #dde6ef;
+  background: #efe2cc;
 }
 
 body {
@@ -65,7 +65,7 @@ button {
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid rgba(47, 91, 208, 0.35);
+  outline: 3px solid rgba(198, 62, 40, 0.38);
   outline-offset: 2px;
 }
 
@@ -77,9 +77,9 @@ textarea:focus-visible {
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(1200px 700px at 18% -10%, #f4f8fd 0%, rgba(244, 248, 253, 0) 60%),
-    radial-gradient(900px 700px at 95% 110%, #e7eef8 0%, rgba(231, 238, 248, 0) 62%),
-    linear-gradient(160deg, #e9eff7 0%, #dfe8f2 45%, #d8e3ef 100%);
+    radial-gradient(1200px 700px at 18% -10%, #fff8ea 0%, rgba(255, 248, 234, 0) 60%),
+    radial-gradient(900px 700px at 95% 110%, #f3e4cd 0%, rgba(243, 228, 205, 0) 62%),
+    linear-gradient(160deg, #f7ecd9 0%, #f1e3cb 45%, #e9d9bd 100%);
 }
 
 #stage {
@@ -96,7 +96,7 @@ textarea:focus-visible {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(140% 100% at 50% 45%, rgba(255, 255, 255, 0) 55%, rgba(38, 54, 74, 0.07) 100%),
+    radial-gradient(140% 100% at 50% 45%, rgba(255, 255, 255, 0) 55%, rgba(86, 52, 22, 0.08) 100%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 22%);
   mix-blend-mode: multiply;
 }
@@ -113,7 +113,7 @@ textarea:focus-visible {
   gap: 12px;
   padding: 10px 12px 10px 12px;
   border-radius: 20px;
-  background: rgba(255, 253, 249, 0.82);
+  background: rgba(255, 251, 243, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.75);
   box-shadow: var(--shadow-md);
   backdrop-filter: blur(18px) saturate(1.15);
@@ -137,9 +137,10 @@ textarea:focus-visible {
   display: grid;
   place-items: center;
   border-radius: 14px;
-  background: linear-gradient(150deg, #3567e0 0%, #2447a8 62%, #1b3478 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 16px -8px rgba(31, 63, 151, 0.75);
-  color: #fff8e4;
+  background: linear-gradient(150deg, #fffdf6 0%, #f8ecd8 62%, #f0dcc0 100%);
+  border: 1.5px solid #d8b78f;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 16px -10px rgba(120, 74, 30, 0.7);
+  color: #c62b22;
   font-weight: 800;
   font-size: 19px;
   letter-spacing: -0.04em;
@@ -157,7 +158,7 @@ textarea:focus-visible {
   height: 14px;
   border-radius: 50%;
   background: linear-gradient(140deg, #ffd979, #e8a92f);
-  border: 2px solid #fffdf9;
+  border: 2px solid #fffdf6;
   box-shadow: 0 2px 6px -2px rgba(180, 120, 10, 0.6);
 }
 
@@ -211,8 +212,8 @@ textarea:focus-visible {
   font-size: 12px;
   font-weight: 700;
   color: var(--ink-2);
-  background: #f2f4f8;
-  border: 1px solid #e4e8ef;
+  background: #f7f0e4;
+  border: 1px solid #eadfcb;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   white-space: nowrap;
 }
@@ -244,7 +245,7 @@ textarea:focus-visible {
 }
 
 .mode-pill:hover {
-  background: #e9edf5;
+  background: #f2e8d8;
 }
 
 .mode-pill[data-mode='live']:hover {
@@ -260,13 +261,13 @@ textarea:focus-visible {
   font-size: 15px;
   font-weight: 800;
   color: var(--muted);
-  background: #f2f4f8;
-  border: 1px solid #e4e8ef;
+  background: #f7f0e4;
+  border: 1px solid #eadfcb;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
 .ghost-btn:hover {
-  background: #e9edf5;
+  background: #f2e8d8;
   color: var(--ink);
 }
 
@@ -281,7 +282,7 @@ textarea:focus-visible {
   flex-direction: column;
   padding: 14px 14px 10px;
   border-radius: 22px;
-  background: rgba(255, 253, 249, 0.9);
+  background: rgba(255, 251, 243, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(18px) saturate(1.1);
@@ -311,13 +312,13 @@ textarea:focus-visible {
   font-weight: 700;
   padding: 4px 8px;
   border-radius: 999px;
-  background: #f1f3f7;
+  background: #f6efe3;
   color: var(--muted);
   white-space: nowrap;
 }
 
 .task-state[data-state='running'] {
-  background: #eaf0ff;
+  background: #fdeee7;
   color: var(--brand-ink);
 }
 
@@ -351,11 +352,11 @@ textarea:focus-visible {
 }
 
 .team-item.is-active {
-  background: #f4f7ff;
+  background: #fdf2e9;
 }
 
 .team-item:hover {
-  background: #f5f7fb;
+  background: #fbf5eb;
 }
 
 .team-item.is-review {
@@ -374,7 +375,7 @@ textarea:focus-visible {
   font-weight: 800;
   color: #fff;
   letter-spacing: -0.04em;
-  background: linear-gradient(150deg, var(--c1, #3567e0), var(--c2, #1b3478));
+  background: linear-gradient(150deg, var(--c1, #cf3a2b), var(--c2, #8f2417));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 8px -5px rgba(29, 42, 58, 0.55);
 }
 
@@ -388,8 +389,8 @@ textarea:focus-visible {
   height: 14px;
   padding: 0 3px;
   border-radius: 7px;
-  background: #fffdf9;
-  border: 1.5px solid #fffdf9;
+  background: #fffdf6;
+  border: 1.5px solid #fffdf6;
   box-shadow: 0 1px 4px rgba(29, 42, 58, 0.25);
   font-size: 9px;
   line-height: 14px;
@@ -449,7 +450,7 @@ textarea:focus-visible {
 
 .team-item.is-active .team-ping {
   background: var(--brand);
-  box-shadow: 0 0 0 3px rgba(47, 91, 208, 0.14);
+  box-shadow: 0 0 0 3px rgba(201, 58, 40, 0.16);
   animation: pulse-dot 1.4s ease-in-out infinite;
 }
 
@@ -486,7 +487,7 @@ textarea:focus-visible {
 }
 
 .mini-btn:hover {
-  background: #eef1f6;
+  background: #f4ecdf;
   color: var(--ink);
 }
 
@@ -501,7 +502,7 @@ textarea:focus-visible {
   gap: 6px;
   min-height: 40px;
   scrollbar-width: thin;
-  scrollbar-color: #d5dbe4 transparent;
+  scrollbar-color: #e7dac5 transparent;
 }
 
 .log-feed::-webkit-scrollbar {
@@ -509,7 +510,7 @@ textarea:focus-visible {
 }
 
 .log-feed::-webkit-scrollbar-thumb {
-  background: #d5dbe4;
+  background: #e7dac5;
   border-radius: 6px;
 }
 
@@ -517,7 +518,7 @@ textarea:focus-visible {
   position: relative;
   padding: 6px 8px 6px 12px;
   border-radius: 9px;
-  background: #f8f9fb;
+  background: #fbf6ee;
   font-size: 10.8px;
   line-height: 1.45;
   color: var(--ink-2);
@@ -566,7 +567,7 @@ textarea:focus-visible {
   width: min(760px, calc(100% - 340px));
   padding: 12px 14px 13px;
   border-radius: 24px;
-  background: rgba(255, 253, 249, 0.94);
+  background: rgba(255, 251, 243, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(20px) saturate(1.15);
@@ -628,8 +629,8 @@ textarea:focus-visible {
   flex: none;
   padding: 3px 8px 3px 3px;
   border-radius: 999px;
-  background: #f2f4f8;
-  border: 1px solid #e4e8ef;
+  background: #f7f0e4;
+  border: 1px solid #eadfcb;
   font-size: 10.5px;
   font-weight: 700;
   color: var(--muted);
@@ -667,7 +668,7 @@ textarea:focus-visible {
 }
 
 .skip-toggle:hover {
-  background: #e9edf5;
+  background: #f2e8d8;
 }
 
 .skip-toggle.is-on {
@@ -706,7 +707,7 @@ textarea:focus-visible {
   padding: 7px 11px 7px 9px;
   border-radius: 12px;
   background: #f6f7fa;
-  border: 1px solid #e9ecf2;
+  border: 1px solid #ece1cf;
   font-size: 11.5px;
   font-weight: 600;
   color: var(--ink-2);
@@ -722,7 +723,7 @@ textarea:focus-visible {
   height: 16px;
   border-radius: 6px;
   background: #fff;
-  border: 1px solid #e4e8ef;
+  border: 1px solid #eadfcb;
   font-size: 9px;
   font-weight: 800;
   color: var(--muted);
@@ -731,8 +732,8 @@ textarea:focus-visible {
 
 .preset-chip:hover {
   background: #fff;
-  border-color: #cdd8ec;
-  box-shadow: 0 6px 14px -10px rgba(31, 63, 151, 0.5);
+  border-color: #dcb894;
+  box-shadow: 0 6px 14px -10px rgba(163, 38, 27, 0.45);
   transform: translateY(-1px);
 }
 
@@ -757,8 +758,8 @@ textarea:focus-visible {
   height: 42px;
   padding: 0 14px;
   border-radius: 13px;
-  border: 1px solid #e4e8ef;
-  background: #f8f9fb;
+  border: 1px solid #eadfcb;
+  background: #fbf6ee;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 500;
@@ -773,8 +774,8 @@ textarea:focus-visible {
 .cmd-form input:focus {
   outline: none;
   background: #fff;
-  border-color: #b9c9ea;
-  box-shadow: 0 0 0 4px rgba(47, 91, 208, 0.09);
+  border-color: #d8b184;
+  box-shadow: 0 0 0 4px rgba(198, 62, 40, 0.10);
 }
 
 .cmd-form button {
@@ -784,12 +785,12 @@ textarea:focus-visible {
   height: 42px;
   padding: 0 16px;
   border-radius: 13px;
-  background: linear-gradient(160deg, #3a6ae4 0%, #2749ab 100%);
+  background: linear-gradient(160deg, #d33a2b 0%, #a3261b 100%);
   color: #fff;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: -0.01em;
-  box-shadow: 0 10px 20px -12px rgba(39, 73, 171, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 10px 20px -12px rgba(163, 38, 27, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: filter 0.2s ease, transform 0.16s ease;
   flex: none;
 }
@@ -829,7 +830,7 @@ textarea:focus-visible {
   height: 34px;
   padding: 0 12px;
   border-radius: 999px;
-  background: rgba(255, 253, 249, 0.94);
+  background: rgba(255, 251, 243, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: var(--shadow-sm);
   font-size: 11px;
@@ -865,7 +866,7 @@ textarea:focus-visible {
   flex-direction: column;
   padding: 8px 14px calc(18px + env(safe-area-inset-bottom));
   border-radius: 24px 24px 0 0;
-  background: rgba(255, 253, 249, 0.98);
+  background: rgba(255, 251, 243, 0.98);
   box-shadow: 0 -20px 50px -24px rgba(29, 42, 58, 0.4);
   z-index: 40;
   animation: sheet-up 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) both;
@@ -875,7 +876,7 @@ textarea:focus-visible {
   width: 38px;
   height: 4px;
   border-radius: 99px;
-  background: #dde2ea;
+  background: #e8dbc6;
   margin: 2px auto 8px;
 }
 
@@ -908,7 +909,7 @@ textarea:focus-visible {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(20, 31, 46, 0.42);
+  background: rgba(48, 30, 14, 0.46);
   backdrop-filter: blur(7px) saturate(0.9);
   -webkit-backdrop-filter: blur(7px) saturate(0.9);
   z-index: 60;
@@ -922,7 +923,7 @@ textarea:focus-visible {
   flex-direction: column;
   border-radius: 24px;
   background: var(--card);
-  box-shadow: 0 40px 90px -30px rgba(10, 20, 35, 0.55), 0 2px 0 rgba(255, 255, 255, 0.6) inset;
+  box-shadow: 0 40px 90px -30px rgba(48, 28, 12, 0.5), 0 2px 0 rgba(255, 255, 255, 0.6) inset;
   overflow: hidden;
   animation: modal-in 0.3s cubic-bezier(0.2, 0.9, 0.25, 1) both;
 }
@@ -938,7 +939,7 @@ textarea:focus-visible {
   padding: 20px 22px 14px;
   background:
     radial-gradient(600px 200px at 0% 0%, rgba(47, 91, 208, 0.06), transparent 70%),
-    linear-gradient(180deg, #fffdf9 0%, #fdfbf6 100%);
+    linear-gradient(180deg, #fffdf6 0%, #fdfbf6 100%);
   border-bottom: 1px solid var(--line-soft);
 }
 
@@ -953,7 +954,7 @@ textarea:focus-visible {
   font-weight: 800;
   font-size: 15px;
   letter-spacing: -0.04em;
-  background: linear-gradient(150deg, var(--c1, #3567e0), var(--c2, #1b3478));
+  background: linear-gradient(150deg, var(--c1, #cf3a2b), var(--c2, #8f2417));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 16px -10px rgba(29, 42, 58, 0.6);
 }
 
@@ -976,7 +977,7 @@ textarea:focus-visible {
 .modal-eyebrow .ver {
   padding: 2px 6px;
   border-radius: 999px;
-  background: #eef2fb;
+  background: #fdeee7;
   color: var(--brand-ink);
   font-size: 9.5px;
   letter-spacing: 0;
@@ -1010,12 +1011,12 @@ textarea:focus-visible {
   display: grid;
   place-items: center;
   color: var(--muted);
-  background: #f2f4f8;
+  background: #f7f0e4;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
 .modal-close:hover {
-  background: #e8ecf3;
+  background: #f0e5d2;
   color: var(--ink);
 }
 
@@ -1033,7 +1034,7 @@ textarea:focus-visible {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #d8dee7 transparent;
+  scrollbar-color: #e7dac5 transparent;
 }
 
 .modal-body::-webkit-scrollbar {
@@ -1041,7 +1042,7 @@ textarea:focus-visible {
 }
 
 .modal-body::-webkit-scrollbar-thumb {
-  background: #d8dee7;
+  background: #e7dac5;
   border-radius: 8px;
 }
 
@@ -1069,7 +1070,7 @@ textarea:focus-visible {
   width: 4px;
   height: 15px;
   border-radius: 4px;
-  background: linear-gradient(180deg, #3a6ae4, #2749ab);
+  background: linear-gradient(180deg, #d33a2b, #a3261b);
 }
 
 .doc h3 {
@@ -1101,7 +1102,7 @@ textarea:focus-visible {
 }
 
 .doc li::marker {
-  color: #9db0cd;
+  color: #c2a58a;
 }
 
 .doc strong {
@@ -1120,23 +1121,23 @@ textarea:focus-visible {
 .doc code {
   font-family: 'SFMono-Regular', Consolas, 'Noto Sans Mono CJK KR', monospace;
   font-size: 11.5px;
-  background: #f2f4f8;
-  border: 1px solid #e7eaf0;
+  background: #f7f0e4;
+  border: 1px solid #ece0cd;
   border-radius: 6px;
   padding: 1px 5px;
-  color: #2749ab;
+  color: #a3261b;
 }
 
 .doc pre {
   margin: 10px 0;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #1f2a3a;
-  color: #dfe7f3;
+  background: #2b2320;
+  color: #f6ead6;
   overflow-x: auto;
   font-size: 11.5px;
   line-height: 1.6;
-  border: 1px solid #17202d;
+  border: 1px solid #1d1714;
 }
 
 .doc pre code {
@@ -1170,9 +1171,9 @@ textarea:focus-visible {
   padding: 11px 13px;
   border-radius: 12px;
   background: #f3f7ff;
-  border: 1px solid #e2eafb;
+  border: 1px solid #f6ddce;
   font-size: 12px;
-  color: #33456c;
+  color: #6b3a22;
 }
 
 .doc .callout b {
@@ -1193,18 +1194,18 @@ textarea:focus-visible {
 }
 
 .doc-table th {
-  background: #f5f7fb;
+  background: #fbf5eb;
   color: #5a6b82;
   font-weight: 800;
   text-align: left;
   padding: 7px 10px;
-  border-bottom: 1px solid #e4e9f1;
+  border-bottom: 1px solid #ece1cf;
   white-space: nowrap;
 }
 
 .doc-table td {
   padding: 6px 10px;
-  border-bottom: 1px solid #f0f3f8;
+  border-bottom: 1px solid #f7f0e4;
   color: var(--ink-2);
 }
 
@@ -1263,7 +1264,7 @@ textarea:focus-visible {
 .modal-foot {
   padding: 14px 22px calc(16px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--line-soft);
-  background: linear-gradient(180deg, #fffdf9, #fbf8f1);
+  background: linear-gradient(180deg, #fffdf6, #fbf8f1);
 }
 
 .foot-note {
@@ -1327,23 +1328,23 @@ textarea:focus-visible {
 
 .btn--secondary {
   flex: 1;
-  background: #f3f5f9;
+  background: #f8f2e7;
   color: var(--ink-2);
-  border: 1px solid #e3e8f0;
+  border: 1px solid #eadfcb;
 }
 
 .btn--secondary:hover {
-  background: #eaeef6;
+  background: #f2e8d8;
 }
 
 .btn--ghost {
-  background: #f3f5f9;
+  background: #f8f2e7;
   color: var(--ink-2);
-  border: 1px solid #e3e8f0;
+  border: 1px solid #eadfcb;
 }
 
 .btn--ghost:hover {
-  background: #eaeef6;
+  background: #f2e8d8;
 }
 
 .btn--danger {
@@ -1385,8 +1386,8 @@ textarea:focus-visible {
   resize: vertical;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid #e3e8f0;
-  background: #f8f9fb;
+  border: 1px solid #eadfcb;
+  background: #fbf6ee;
   font-family: inherit;
   font-size: 12px;
   line-height: 1.55;
@@ -1396,8 +1397,8 @@ textarea:focus-visible {
 .revise-box textarea:focus {
   outline: none;
   background: #fff;
-  border-color: #b9c9ea;
-  box-shadow: 0 0 0 4px rgba(47, 91, 208, 0.09);
+  border-color: #d8b184;
+  box-shadow: 0 0 0 4px rgba(198, 62, 40, 0.10);
 }
 
 .quick-revises {
@@ -1412,16 +1413,16 @@ textarea:focus-visible {
   font-weight: 600;
   color: var(--muted);
   background: #fff;
-  border: 1px solid #e7eaf0;
+  border: 1px solid #ece0cd;
   border-radius: 999px;
   padding: 5px 9px;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .quick-revises button:hover {
-  background: #f4f7ff;
+  background: #fdf2e9;
   color: var(--brand-ink);
-  border-color: #cdd8ec;
+  border-color: #dcb894;
 }
 
 /* bridge / help modal content */
@@ -1443,8 +1444,8 @@ textarea:focus-visible {
   height: 42px;
   padding: 0 13px;
   border-radius: 12px;
-  border: 1px solid #e3e8f0;
-  background: #f8f9fb;
+  border: 1px solid #eadfcb;
+  background: #fbf6ee;
   font-family: inherit;
   font-size: 12.5px;
   color: var(--ink);
@@ -1453,8 +1454,8 @@ textarea:focus-visible {
 .field input:focus {
   outline: none;
   background: #fff;
-  border-color: #b9c9ea;
-  box-shadow: 0 0 0 4px rgba(47, 91, 208, 0.09);
+  border-color: #d8b184;
+  box-shadow: 0 0 0 4px rgba(198, 62, 40, 0.10);
 }
 
 .field-help {
@@ -1471,7 +1472,7 @@ textarea:focus-visible {
   margin: 4px 0 14px;
   padding: 12px;
   border-radius: 14px;
-  background: #f8f9fb;
+  background: #fbf6ee;
   border: 1px solid #eceff4;
 }
 
@@ -1487,7 +1488,7 @@ textarea:focus-visible {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #c7d0dc;
+  background: #dccdb4;
   flex: none;
 }
 
@@ -1548,10 +1549,10 @@ textarea:focus-visible {
 .steps-list code {
   font-family: 'SFMono-Regular', Consolas, monospace;
   font-size: 10.5px;
-  background: #f2f4f8;
+  background: #f7f0e4;
   border-radius: 5px;
   padding: 1px 4px;
-  color: #2749ab;
+  color: #a3261b;
 }
 
 .section-title {
@@ -1584,11 +1585,11 @@ textarea:focus-visible {
   gap: 8px;
   padding: 10px 15px;
   border-radius: 999px;
-  background: rgba(29, 42, 58, 0.94);
+  background: rgba(52, 34, 20, 0.95);
   color: #f7fafc;
   font-size: 11.5px;
   font-weight: 600;
-  box-shadow: 0 16px 34px -18px rgba(10, 20, 35, 0.8);
+  box-shadow: 0 16px 34px -18px rgba(48, 28, 12, 0.8);
   animation: toast-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
@@ -1619,7 +1620,7 @@ textarea:focus-visible {
   height: 32px;
   padding: 0 11px;
   border-radius: 10px;
-  background: rgba(255, 253, 249, 0.92);
+  background: rgba(255, 251, 243, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: var(--shadow-sm);
   font-size: 10.5px;

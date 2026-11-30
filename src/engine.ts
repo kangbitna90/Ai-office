@@ -1,6 +1,17 @@
 import { AGENTS, buildFreeformTask, makeDeliverable, reviseDeliverable, skipNote } from './data';
 import { drawAgent, type AgentView } from './characters';
-import { buildWorld, drawRoom, SEATS, WORLD_H, WORLD_W, ZONE_BY_ID, type WorldItem } from './world';
+import {
+  BANQUET,
+  buildWorld,
+  drawRoom,
+  drawServingTray,
+  SEATS,
+  TABLES,
+  WORLD_H,
+  WORLD_W,
+  ZONE_BY_ID,
+  type WorldItem,
+} from './world';
 import type { AgentId, Deliverable, Pose, TaskDef, Vec } from './types';
 
 type Ctx = CanvasRenderingContext2D;
@@ -35,10 +46,20 @@ interface AgentRt {
   bubble: Bubble | null;
   showHand: boolean;
   seated: boolean;
+  /** 1인 상차림 tray held in both hands */
+  carryTray: boolean;
   statusText: string;
   statusState: StatusState;
   onArrive: (() => void) | null;
   idlePose: Pose;
+}
+
+interface ServedTray {
+  owner: AgentId;
+  x: number;
+  y: number;
+  /** draw order — just after the table it sits on */
+  sort: number;
 }
 
 interface Confetti {
@@ -63,8 +84,11 @@ interface Mote {
 
 const COLORS = ['#e8b34a', '#2f5bd0', '#12a594', '#d97757', '#7c6bb0', '#5f9b76', '#ffd977'];
 
-const XS = [70, 345, 690, 812, 1205];
-const YS = [400, 500, 762];
+/** where the finished tray is presented, in front of the 연회석 table */
+const PRESENT_SPOT: Vec = { x: 566, y: 714 };
+
+const XS = [120, 430, 640, 830, 1170];
+const YS = [314, 470, 700, 772];
 
 function nodePos(i: number): Vec {
   const yi = Math.floor(i / XS.length);
@@ -175,6 +199,7 @@ export class OfficeEngine {
   private ambientTimer = 0;
   private motes: Mote[] = [];
   private confetti: Confetti[] = [];
+  private trays: ServedTray[] = [];
   private reviewResolve: ((v: 'approve' | { revise: string }) => void) | null = null;
   private dragState: { x: number; y: number; cx: number; cy: number; moved: boolean } | null = null;
   currentDeliverable: Deliverable | null = null;
@@ -190,24 +215,25 @@ export class OfficeEngine {
     this.world = buildWorld();
     this.agents = {} as Record<AgentId, AgentRt>;
     const starts: Record<AgentId, Vec> = {
-      hoshi: { x: 250, y: 300 },
-      gemini: { x: 505, y: 218 },
-      gpt: { x: 620, y: 586 },
-      claude: { x: 890, y: 218 },
+      hoshi: { x: 253, y: 482 },
+      gemini: { x: 253, y: 742 },
+      gpt: { x: 953, y: 742 },
+      claude: { x: 953, y: 482 },
     };
     (Object.keys(AGENTS) as AgentId[]).forEach((id) => {
       this.agents[id] = {
         id,
         pos: { ...starts[id] },
         facing: id === 'hoshi' ? 1 : id === 'claude' ? -1 : 1,
-        pose: id === 'hoshi' ? 'idle' : 'type',
+        pose: 'idle',
         path: [],
-        speed: 168,
+        speed: 192,
         walkPhase: 0,
         bubble: null,
         showHand: false,
         seated: false,
-        statusText: id === 'hoshi' ? '대표님 지시 대기 중' : '대기 중 · 데스크',
+        carryTray: false,
+        statusText: id === 'hoshi' ? '대표님 주문 대기 중' : '대기 중 · 식탁',
         statusState: 'idle',
         onArrive: null,
         idlePose: 'idle',
@@ -229,10 +255,10 @@ export class OfficeEngine {
 
   /* ── lifecycle ── */
   private greet(): void {
-    this.hooks.onStatus('hoshi', '대표님 지시 대기 중', 'idle');
+    this.hooks.onStatus('hoshi', '대표님 주문 대기 중', 'idle');
     window.setTimeout(() => {
       if (this.busy) return;
-      this.say('hoshi', '대표님, 오늘은 어떤 지시부터 시작할까요?', 'normal', 4600);
+      this.say('hoshi', '대표님, 오늘은 어떤 주문부터 시작할까요?', 'normal', 4600);
     }, 1400);
     this.loungeTimer = performance.now() + 26000;
   }
@@ -354,8 +380,8 @@ export class OfficeEngine {
     let best = Infinity;
     for (const id of Object.keys(this.agents) as AgentId[]) {
       const a = this.agents[id];
-      const wide = window.innerWidth < 900 ? 52 : 36;
-      const top = a.pos.y - (window.innerWidth < 900 ? 172 : 156);
+      const wide = window.innerWidth < 900 ? 56 : 42;
+      const top = a.pos.y - (window.innerWidth < 900 ? 190 : 172);
       if (p.x > a.pos.x - wide && p.x < a.pos.x + wide && p.y > top && p.y < a.pos.y + 14) {
         const score = Math.hypot(p.x - a.pos.x, (p.y - (a.pos.y - 64)) * 1.1) - (a.showHand ? 26 : 0);
         if (score < best) {
@@ -373,10 +399,10 @@ export class OfficeEngine {
   }
 
   private clickLine(a: AgentRt): string {
-    if (a.statusState === 'rest') return '잠깐 충전 중이에요 ☕';
+    if (a.statusState === 'rest') return '잠깐 쉬는 중이에요 ☕';
     if (a.statusState === 'work') return `${a.statusText}… 집중하고 있어요`;
-    if (a.id === 'hoshi') return '대표님, 아래에 지시만 내려주세요!';
-    return '대기 중이에요. 지시 주시면 바로 움직일게요.';
+    if (a.id === 'hoshi') return '대표님, 아래에 주문만 내려주세요!';
+    return '대기 중이에요. 주문 주시면 뚝배기 바로 올릴게요.';
   }
 
   /* ── frame loop ── */
@@ -516,6 +542,11 @@ export class OfficeEngine {
       draw: () => it.draw(c, now),
     }));
 
+    // 1인 상차림 trays steaming on the tables
+    for (const tr of this.trays) {
+      list.push({ y: tr.sort, draw: () => drawServingTray(c, tr.x, tr.y, 1, now, true) });
+    }
+
     for (const id of Object.keys(this.agents) as AgentId[]) {
       const a = this.agents[id];
       const view: AgentView = {
@@ -523,6 +554,7 @@ export class OfficeEngine {
         facing: a.facing,
         pose: a.pose,
         walkPhase: a.walkPhase,
+        carryTray: a.carryTray,
         bubble: a.bubble
           ? {
               text: a.bubble.text,
@@ -642,13 +674,22 @@ export class OfficeEngine {
   }
 
   private standNear(id: AgentId): Vec {
-    const desk = AGENTS[id].desk;
-    return { x: desk.x + 108, y: desk.y + 44 };
+    const seat = TABLES[id].seat;
+    return { x: seat.x + (seat.x < 640 ? 96 : -96), y: seat.y - 6 };
   }
 
-  private deskApproach(id: AgentId): Vec {
-    const desk = AGENTS[id].desk;
-    return { x: desk.x, y: desk.y < 300 ? 332 : desk.y - 54 };
+  /** where the finished tray is presented — in front of the 연회석 table */
+  private serveTray(owner: AgentId, table: { x: number; y: number; h: number }, at: Vec): void {
+    this.trays = this.trays.filter((tr) => tr.owner !== owner);
+    this.trays.push({ owner, x: at.x, y: at.y, sort: table.y + table.h + 30 });
+  }
+
+  private removeTrayOf(owner: AgentId): void {
+    this.trays = this.trays.filter((tr) => tr.owner !== owner);
+  }
+
+  private clearTrays(): void {
+    this.trays = [];
   }
 
   /* ── public: dispatch ── */
@@ -658,7 +699,7 @@ export class OfficeEngine {
     revisionHandler?: (instruction: string, prev: Deliverable) => Promise<Deliverable>,
   ): Promise<void> {
     if (this.busy) {
-      this.hooks.onToast('이미 작업이 진행 중이에요', 'warn');
+      this.hooks.onToast('이미 주문이 들어와 있어요', 'warn');
       return;
     }
     this.busy = true;
@@ -666,13 +707,15 @@ export class OfficeEngine {
     this.lounging = false;
     this.loungeTimer = 0;
     this.currentDeliverable = null;
+    this.clearTrays();
     (Object.keys(this.agents) as AgentId[]).forEach((id) => {
       this.agents[id].showHand = false;
+      this.agents[id].carryTray = false;
     });
 
     this.hooks.onTaskState('running', task.label);
-    this.setStatus('hoshi', '지시 전달 중', 'work');
-    this.log('hoshi', `지시 접수 — ${task.label}`, true);
+    this.setStatus('hoshi', '주문 접수 · 주방 지시', 'work');
+    this.log('hoshi', `주문 접수 — ${task.label}`, true);
 
     // Claude excluded (usage limit mode): run with Gemini · ChatGPT only
     const skipped: AgentId[] = this.skipClaude ? ['claude'] : [];
@@ -687,23 +730,23 @@ export class OfficeEngine {
     const first = steps[0];
     this.focus = 'hoshi';
     this.sceneFocus = 'hoshi';
-    await this.go('hoshi', this.standNear(first.agent));
+    // 대장이 주방 패스로 먼저 가서 첫 상을 내준다
+    await this.go('hoshi', SEATS.pass);
     this.setPose('hoshi', 'talk');
     this.say('hoshi', first.assign, 'assign', 3400);
-    this.setStatus(first.agent, '지시 확인 중', 'work');
+    this.setStatus(first.agent, '주문 확인 중', 'work');
     this.log('hoshi', `${AGENTS[first.agent].name}에게 ${first.workLabel} 지시`);
     await this.wait(900);
-    this.say(first.agent, '네, 바로 시작할게요!', 'normal', 1700);
+    this.say(first.agent, '네, 뚝배기부터 받아 올릴게요!', 'normal', 1700);
 
-    // Hoshi moves to the meeting table to supervise
-    void this.go('hoshi', { x: 300, y: 492 }, { x: 300, y: 505 });
-    this.setPose('hoshi', 'idle');
-    this.setStatus('hoshi', '팀 작업 감독 중', 'work');
+    // 대장은 연회석에서 홀을 살핀다
+    void this.go('hoshi', SEATS.host).then(() => this.setPose('hoshi', 'idle'));
+    this.setStatus('hoshi', '홀 살피는 중', 'work');
 
-    // others head back to their desks if they were resting
+    // others head back to their tables if they were resting
     for (const id of ['gemini', 'gpt', 'claude'] as AgentId[]) {
       if (!steps.some((s) => s.agent === id) && this.agents[id].statusState === 'rest') {
-        void this.go(id, AGENTS[id].home).then(() => this.setPose(id, 'idle'));
+        void this.go(id, TABLES[id].seat).then(() => this.setPose(id, 'idle'));
       }
     }
     this.syncClaudeStatus();
@@ -712,17 +755,33 @@ export class OfficeEngine {
       const step = steps[i];
       this.focus = step.agent;
       this.sceneFocus = step.agent;
-      const workSpot = step.seat ?? AGENTS[step.agent].desk;
-      const approach = step.seat ? { x: workSpot.x, y: 505 } : this.deskApproach(step.agent);
-      await this.go(step.agent, workSpot, approach);
-      this.setPose(step.agent, 'type');
+      const table = TABLES[step.agent];
+      const workSpot = step.seat ?? table.seat;
+      const trayTable = step.seat ? BANQUET : table;
+      const trayAt = step.seat ? { x: step.seat.x + 96, y: BANQUET.y + 52 } : table.tray;
+
+      // 1) 주방 패스에서 1인 상차림을 받아 든다
+      this.setStatus(step.agent, '주방에서 상 받는 중', 'work');
+      this.log(step.agent, step.seat ? '연회석 상 받으러 주방으로' : '1인 상차림 받으러 주방으로');
+      await this.go(step.agent, SEATS.pass);
+      this.setPose(step.agent, 'present');
+      if (i === 0) this.say(step.agent, '뚝배기 나왔습니다~', 'normal', 1500);
+      await this.wait(620);
+      this.agents[step.agent].carryTray = true;
+
+      // 2) 상을 들고 식탁으로 가서 놓고 작업
+      this.setStatus(step.agent, `${step.workLabel} 준비 중`, 'work');
+      await this.go(step.agent, workSpot);
+      this.agents[step.agent].carryTray = false;
+      this.setPose(step.agent, 'cook');
+      this.serveTray(step.agent, trayTable, trayAt);
       this.setStatus(step.agent, step.workLabel, 'work');
       this.log(step.agent, step.log);
       this.hooks.onToast(`${AGENTS[step.agent].name} · ${step.workLabel}`, 'info');
       await this.wait(step.workMs + 400);
       this.setPose(step.agent, 'talk');
       this.say(step.agent, step.done, 'normal', 2700);
-      this.setStatus(step.agent, '작업 완료 · 인계 준비', 'idle');
+      this.setStatus(step.agent, '한 상 완성 · 인계 준비', 'idle');
       await this.wait(1150);
 
       if (i < steps.length - 1) {
@@ -734,16 +793,16 @@ export class OfficeEngine {
         giver.facing = receiver.pos.x >= giver.pos.x ? 1 : -1;
         receiver.facing = giver.pos.x >= receiver.pos.x ? 1 : -1;
         this.setPose(nxt.agent, 'listen');
-        this.say(step.agent, '정리 끝! 이어서 부탁해요', 'normal', 3200);
+        this.say(step.agent, '한 상 나왔습니다, 이어서 부탁해요', 'normal', 3200);
         this.setStatus(nxt.agent, '인계 받는 중', 'work');
         this.log(step.agent, `${AGENTS[nxt.agent].name}에게 작업 인계`);
         await this.wait(1500);
-        this.say(nxt.agent, '확인! 바로 할게요', 'normal', 1700);
+        this.say(nxt.agent, '확인! 바로 올릴게요', 'normal', 1700);
         await this.wait(1200);
         this.setPose(step.agent, 'idle');
-        void this.go(step.agent, AGENTS[step.agent].desk, this.deskApproach(step.agent)).then(() => {
-          this.setPose(step.agent, 'type');
-          this.setStatus(step.agent, '작업 완료 · 데스크', 'idle');
+        void this.go(step.agent, TABLES[step.agent].seat).then(() => {
+          this.setPose(step.agent, 'idle');
+          this.setStatus(step.agent, '한 상 완성 · 식탁', 'idle');
         });
       }
     }
@@ -751,11 +810,23 @@ export class OfficeEngine {
     const last = steps[steps.length - 1];
     this.focus = last.agent;
     this.sceneFocus = last.agent;
-    const bossPos = this.agents.hoshi.pos;
-    const reportSpot = { x: bossPos.x + 46, y: bossPos.y + 4 };
-    await this.go(last.agent, reportSpot, { x: reportSpot.x, y: 505 });
+
+    // 마지막 담당자가 완성된 상을 연회석으로 옮겨 놓고 결과를 올린다
+    this.setStatus(last.agent, '완성된 상 연회석으로 옮기는 중', 'work');
+    if (!last.seat) {
+      await this.go(last.agent, TABLES[last.agent].seat);
+      this.removeTrayOf(last.agent);
+      this.agents[last.agent].carryTray = true;
+      await this.wait(320);
+    } else {
+      this.removeTrayOf(last.agent);
+      this.agents[last.agent].carryTray = true;
+    }
+    await this.go(last.agent, PRESENT_SPOT);
+    this.agents[last.agent].carryTray = false;
+    this.serveTray(last.agent, BANQUET, BANQUET.tray);
     this.setPose(last.agent, 'talk');
-    this.say(last.agent, '부장님, 결과물 나왔습니다.', 'report', 2400);
+    this.say(last.agent, '대장님, 결과물 나왔습니다.', 'report', 2400);
     await this.wait(1000);
 
     let deliverable: Deliverable;
@@ -793,9 +864,9 @@ export class OfficeEngine {
       this.currentDeliverable = deliverable;
       this.hooks.onTaskState('running', '수정 반영 중');
       this.setStatus('hoshi', '수정 지시 전달 중', 'work');
-      this.say(last.agent, '네, 바로 다시 다듬을게요!', 'assign', 2400);
-      await this.go(last.agent, AGENTS[last.agent].desk, this.deskApproach(last.agent));
-      this.setPose(last.agent, 'type');
+      this.say(last.agent, '네, 바로 한 상 더 올릴게요!', 'assign', 2400);
+      await this.go(last.agent, TABLES[last.agent].seat);
+      this.setPose(last.agent, 'cook');
       this.setStatus(last.agent, '수정 반영 중', 'work');
       await this.wait(2600);
       if (revisionHandler) {
@@ -810,7 +881,11 @@ export class OfficeEngine {
       }
       this.currentDeliverable = deliverable;
       this.setPose(last.agent, 'talk');
-      await this.go(last.agent, this.standNear('hoshi'));
+      this.removeTrayOf(last.agent);
+      this.agents[last.agent].carryTray = true;
+      await this.go(last.agent, PRESENT_SPOT);
+      this.agents[last.agent].carryTray = false;
+      this.serveTray(last.agent, BANQUET, BANQUET.tray);
       await this.wait(500);
       this.raiseHand(last.agent, deliverable);
       this.hooks.onDeliverable(deliverable, true);
@@ -825,17 +900,18 @@ export class OfficeEngine {
     this.hooks.onToast('승인 완료! 결과물을 저장할 준비가 됐어요', 'good');
     this.setStatus('hoshi', '승인 완료 · 보고 정리', 'idle');
     this.setPose(last.agent, 'cheer');
-    this.say('hoshi', '고생하셨습니다! 다음 지시 기다릴게요.', 'report', 3600);
+    this.say('hoshi', '고생하셨습니다! 다음 주문 기다릴게요.', 'report', 3600);
     this.say(last.agent, '감사합니다! 또 불러주세요.', 'normal', 3000);
     await this.wait(2200);
     this.setPose(last.agent, 'idle');
-    this.setStatus('hoshi', '대표님 지시 대기 중', 'idle');
+    this.setStatus('hoshi', '대표님 주문 대기 중', 'idle');
     for (const id of ['gemini', 'gpt', 'claude'] as AgentId[]) {
-      this.setStatus(id, '대기 중 · 데스크', 'idle');
-      void this.go(id, AGENTS[id].desk, this.deskApproach(id)).then(() => this.setPose(id, 'type'));
+      this.setStatus(id, '대기 중 · 식탁', 'idle');
+      void this.go(id, TABLES[id].seat).then(() => this.setPose(id, 'idle'));
     }
     this.syncClaudeStatus();
-    void this.go('hoshi', AGENTS.hoshi.home, { x: 300, y: 330 }).then(() => this.setPose('hoshi', 'idle'));
+    this.clearTrays();
+    void this.go('hoshi', TABLES.hoshi.seat).then(() => this.setPose('hoshi', 'idle'));
     this.busy = false;
     this.sceneFocus = null;
     this.hooks.onBusy(false);
@@ -874,35 +950,35 @@ export class OfficeEngine {
   private async loungeRoutine(): Promise<void> {
     if (this.busy || this.lounging) return;
     this.lounging = true;
-    this.log('hoshi', '잠깐 쉬는 시간 — 다들 휴게실로 가요');
-    const g = this.agents.gemini;
-    const p = this.agents.gpt;
-    const cl = this.agents.claude;
-    this.setStatus('gemini', '휴게실로 이동', 'rest');
-    this.setStatus('gpt', '커피 타러 이동', 'rest');
-    this.setStatus('claude', '휴게실로 이동', 'rest');
+    this.log('hoshi', '잠깐 쉬는 시간 — 다들 연회석에 앉아요');
+    this.setStatus('gemini', '연회석으로 이동', 'rest');
+    this.setStatus('gpt', '아이스 아메리카노 타러 이동', 'rest');
+    this.setStatus('claude', '연회석으로 이동', 'rest');
     await Promise.all([
-      this.go('gemini', SEATS.sofa[0], { x: SEATS.sofa[0].x, y: 748 }).then(() => {
+      this.go('gemini', SEATS.banquet[1]).then(() => {
+        this.agents.gemini.facing = -1;
         this.setPose('gemini', 'rest', true);
-        this.agents.gemini.facing = 1;
         this.say('gemini', '잠깐 눈 붙이고 올게요…', 'normal', 3200);
-        this.setStatus('gemini', '휴게실에서 충전 중', 'rest');
+        this.setStatus('gemini', '연회석에서 쉬는 중', 'rest');
       }),
-      this.go('gpt', { x: 1198, y: 566 }, { x: 1200, y: 520 }).then(() => {
-        this.setPose('gpt', 'coffee');
-        this.agents.gpt.facing = -1;
-        this.say('gpt', '커피 한 잔 하고 올게요.', 'normal', 2800);
-        this.setStatus('gpt', '커피 타는 중', 'rest');
+      this.go('gpt', SEATS.banquet[0]).then(() => {
+        this.agents.gpt.facing = 1;
+        this.setPose('gpt', 'coffee', true);
+        this.say('gpt', '아아 한 잔 하고 올게요.', 'normal', 2800);
+        this.setStatus('gpt', '아이스 아메리카노 타는 중', 'rest');
       }),
-      this.go('claude', SEATS.sofa[2], { x: SEATS.sofa[2].x, y: 748 }).then(() => {
-        this.setPose('claude', 'rest', true);
+      this.go('claude', SEATS.banquet[3]).then(() => {
         this.agents.claude.facing = -1;
-        this.setStatus('claude', '휴게실에서 충전 중', 'rest');
+        this.setPose('claude', 'rest', true);
+        this.say('claude', '국물 냄새가 좋네요…', 'normal', 3000);
+        this.setStatus('claude', '연회석에서 쉬는 중', 'rest');
+      }),
+      this.go('hoshi', SEATS.banquet[2]).then(() => {
+        this.agents.hoshi.facing = 1;
+        this.setPose('hoshi', 'rest', true);
+        this.setStatus('hoshi', '연회석에서 한숨 돌리는 중', 'rest');
       }),
     ]);
-    void g;
-    void p;
-    void cl;
     this.lounging = false;
     this.loungeTimer = 0;
     this.sceneFocus = null;
@@ -931,6 +1007,11 @@ export class OfficeEngine {
     return this.busy;
   }
 
+  /** camera transform, for zoomed visual checks */
+  get camera(): { x: number; y: number; scale: number } {
+    return { x: this.offsetX, y: this.offsetY, scale: this.scale };
+  }
+
   setSkipClaude(on: boolean): void {
     this.skipClaude = on;
     this.syncClaudeStatus();
@@ -948,7 +1029,7 @@ export class OfficeEngine {
       a.idlePose = 'idle';
       a.pose = 'idle';
     } else if (!this.busy) {
-      this.setStatus('claude', '대기 중 · 데스크', 'idle');
+      this.setStatus('claude', '대기 중 · 식탁', 'idle');
     }
   }
 

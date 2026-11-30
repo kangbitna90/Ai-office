@@ -4,6 +4,7 @@ export type Pose =
   | 'idle'
   | 'walk'
   | 'type'
+  | 'cook'
   | 'think'
   | 'listen'
   | 'talk'

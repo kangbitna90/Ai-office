@@ -1,4 +1,13 @@
-import type { AgentDef, Pose } from './types';
+/* 할매복국 staff sprites — hand-drawn storybook style, Canvas 2D, HiDPI crisp.
+ *
+ *   #1 호시   — 왕 뽀글머리 · 무늬 두건 · 남색 「대장」 앞치마
+ *   #2 클로드 — 키가 제일 큰 · 물결 머리 + 머리망 · 흰/초록 「좋은데이」 앞치마
+ *   #3 제미나이 — 가장 통통하고 작은 · 적갈색 단발 + 꽃 손수건 · 파란 「대선」 앞치마
+ *   #4 챗지피티 — 20대 직원 · 검정 두건 · 카키 앞치마 · 아이스 아메리카노
+ */
+
+import type { AgentDef, AgentId, Pose } from './types';
+import { drawServingTray } from './world';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -18,64 +27,90 @@ export interface AgentView {
   showHand: boolean;
   handPulse: number;
   seated: boolean;
-  /** extra lift for the speech bubble when someone stands close by */
+  /** 1인 상차림 tray in both hands */
+  carryTray: boolean;
+  /** bubble lift when someone stands close by */
   bubbleLift?: number;
 }
 
-const SKIN = '#f8dcc2';
-const SKIN_SHADE = '#eec3a1';
-const INK = '#2b3141';
+const SKIN = '#f7d9bd';
+const SKIN_SHADE = '#eec2a0';
+const INK = '#3a2a22';
 const FONT = (weight: number, size: number) =>
   `${weight} ${size}px Pretendard, 'Pretendard Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif`;
 
 interface Look {
+  key: AgentId;
+  /** vertical stretch — 클로드 is the tallest, 제미나이 the smallest */
+  h: number;
+  /** body roundness */
+  r: number;
+  headR: number;
   hair: string;
   hairDark: string;
-  suit: string;
-  suitDark: string;
+  apron: string;
+  apronDark: string;
+  apronText: string;
+  apronTextColor: string;
   shirt: string;
-  accent: string;
-  style: 'hoshi' | 'gemini' | 'gpt' | 'claude';
 }
 
-const LOOKS: Record<string, Look> = {
+const LOOKS: Record<AgentId, Look> = {
   hoshi: {
-    hair: '#343e59',
-    hairDark: '#252d43',
-    suit: '#2f4472',
-    suitDark: '#243459',
-    shirt: '#f8f5ee',
-    accent: '#e8b34a',
-    style: 'hoshi',
-  },
-  gemini: {
-    hair: '#2f6f6b',
-    hairDark: '#22524f',
-    suit: '#2c8b81',
-    suitDark: '#1f6b63',
-    shirt: '#f6fbf9',
-    accent: '#7fe0d2',
-    style: 'gemini',
-  },
-  gpt: {
-    hair: '#2e3446',
-    hairDark: '#202533',
-    suit: '#1b9b78',
-    suitDark: '#12785c',
-    shirt: '#f5fbf8',
-    accent: '#8ef0cf',
-    style: 'gpt',
+    key: 'hoshi',
+    h: 1.0,
+    r: 1.1,
+    headR: 16.8,
+    hair: '#4a3423',
+    hairDark: '#33220f',
+    apron: '#2b3f74',
+    apronDark: '#1e2e57',
+    apronText: '대장',
+    apronTextColor: '#fffdf4',
+    shirt: '#fdfbf3',
   },
   claude: {
-    hair: '#a9552f',
-    hairDark: '#823f22',
-    suit: '#d97757',
-    suitDark: '#b45a3c',
-    shirt: '#fdf6ef',
-    accent: '#ffd9c4',
-    style: 'claude',
+    key: 'claude',
+    h: 1.12,
+    r: 0.97,
+    headR: 16.2,
+    hair: '#8c5a33',
+    hairDark: '#6d421f',
+    apron: '#fdfcf6',
+    apronDark: '#e7e4d6',
+    apronText: '좋은데이',
+    apronTextColor: '#2f8a3e',
+    shirt: '#fdfbf3',
+  },
+  gemini: {
+    key: 'gemini',
+    h: 0.9,
+    r: 1.18,
+    headR: 17.4,
+    hair: '#8b3a45',
+    hairDark: '#6d2833',
+    apron: '#2f63bd',
+    apronDark: '#224a92',
+    apronText: '대선',
+    apronTextColor: '#fffdf4',
+    shirt: '#fdfbf3',
+  },
+  gpt: {
+    key: 'gpt',
+    h: 1.04,
+    r: 0.94,
+    headR: 16.2,
+    hair: '#6b4a30',
+    hairDark: '#4d3320',
+    apron: '#8b8452',
+    apronDark: '#6d6740',
+    apronText: '',
+    apronTextColor: '#fffdf4',
+    shirt: '#fdfbf3',
   },
 };
+
+/* ── primitives ── */
 
 function rr(c: Ctx, x: number, y: number, w: number, h: number, r: number): void {
   const rad = Math.max(0, Math.min(r, Math.min(w, h) / 2));
@@ -88,15 +123,7 @@ function rr(c: Ctx, x: number, y: number, w: number, h: number, r: number): void
   c.closePath();
 }
 
-function fillRR(
-  c: Ctx,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-  fill: string | CanvasGradient,
-): void {
+function fillRR(c: Ctx, x: number, y: number, w: number, h: number, r: number, fill: string): void {
   rr(c, x, y, w, h, r);
   c.fillStyle = fill;
   c.fill();
@@ -113,465 +140,632 @@ function capsule(c: Ctx, x1: number, y1: number, x2: number, y2: number, w: numb
 }
 
 function shadow(c: Ctx, seated: boolean): void {
-  const g = c.createRadialGradient(0, 1, 0, 0, 1, 27);
-  g.addColorStop(0, 'rgba(52, 40, 28, 0.26)');
-  g.addColorStop(0.62, 'rgba(52, 40, 28, 0.1)');
-  g.addColorStop(1, 'rgba(52, 40, 28, 0)');
+  const g = c.createRadialGradient(0, 1, 0, 0, 1, 30);
+  g.addColorStop(0, 'rgba(70, 44, 22, 0.3)');
+  g.addColorStop(0.6, 'rgba(70, 44, 22, 0.12)');
+  g.addColorStop(1, 'rgba(70, 44, 22, 0)');
   c.save();
-  c.scale(1, seated ? 0.32 : 0.36);
+  c.scale(1, seated ? 0.34 : 0.38);
   c.fillStyle = g;
   c.beginPath();
-  c.arc(0, 1, 27, 0, Math.PI * 2);
+  c.arc(0, 1, 30, 0, Math.PI * 2);
   c.fill();
   c.restore();
 }
 
-function drawLegs(c: Ctx, pose: Pose, walk: number, seated: boolean): void {
+/* ── body ── */
+
+function drawLegs(c: Ctx, look: Look, pose: Pose, walk: number, seated: boolean): void {
+  const hip = -19;
   if (seated) {
-    c.fillStyle = '#3b4358';
-    rr(c, -16, -24, 13, 21, 6);
-    c.fill();
-    rr(c, 3, -24, 13, 21, 6);
-    c.fill();
-    c.fillStyle = '#2b3242';
+    // thighs forward (we only see the knees + shoes from the front)
+    fillRR(c, -14, hip - 2, 28, 15, 6, '#3c4350');
+    c.fillStyle = '#2b2f38';
     c.beginPath();
-    c.ellipse(-10, -4, 8, 4.4, 0, 0, Math.PI * 2);
-    c.ellipse(10, -4, 8, 4.4, 0, 0, Math.PI * 2);
+    c.ellipse(-9, hip + 13, 8, 4, 0, 0, Math.PI * 2);
+    c.ellipse(9, hip + 13, 8, 4, 0, 0, Math.PI * 2);
     c.fill();
     return;
   }
-  const swing = pose === 'walk' ? Math.sin(walk) * 0.55 : 0;
-  c.save();
-  c.translate(-6, -24);
-  c.rotate(swing);
-  c.fillStyle = '#3b4358';
-  rr(c, -4.5, 0, 9, 22, 4.2);
-  c.fill();
-  c.fillStyle = '#2b3242';
-  rr(c, -6, 17, 13, 7, 3);
-  c.fill();
-  c.restore();
-
-  c.save();
-  c.translate(6, -24);
-  c.rotate(-swing);
-  c.fillStyle = '#434b63';
-  rr(c, -4.5, 0, 9, 22, 4.2);
-  c.fill();
-  c.fillStyle = '#2b3242';
-  rr(c, -6, 17, 13, 7, 3);
-  c.fill();
-  c.restore();
+  const swing = pose === 'walk' ? Math.sin(walk) * 0.62 : 0;
+  for (const side of [-1, 1] as const) {
+    c.save();
+    c.translate(side * 6.4 * look.r, hip);
+    c.rotate(side * swing * 0.9);
+    fillRR(c, -4.8, 0, 9.6, 20, 4.4, side < 0 ? '#3c4350' : '#454d5c');
+    fillRR(c, -6.2, 16, 13, 6.4, 3, '#2b2f38');
+    c.restore();
+  }
 }
 
-function drawTorso(c: Ctx, look: Look, def: AgentDef, seated: boolean): void {
-  const top = seated ? -38 : -52;
-  const bottom = seated ? -14 : -22;
-  c.fillStyle = look.suit;
-  rr(c, -15, top, 30, bottom - top, 10);
-  c.fill();
-  c.fillStyle = 'rgba(255,255,255,0.12)';
-  rr(c, -13, top + 2, 26, 7, 4);
-  c.fill();
+function drawTorso(c: Ctx, look: Look, seated: boolean): void {
+  const top = seated ? -40 : -52 * look.h;
+  const bottom = seated ? -14 : -18;
+  const halfW = 14.5 * look.r;
 
+  // white tee under the apron
+  c.fillStyle = look.shirt;
+  rr(c, -halfW, top, halfW * 2, bottom - top + 4, 9);
+  c.fill();
+  // collar
+  c.fillStyle = SKIN_SHADE;
+  c.beginPath();
+  c.ellipse(0, top + 1.6, 5.2, 3.4, 0, 0, Math.PI * 2);
+  c.fill();
   c.fillStyle = look.shirt;
   c.beginPath();
-  c.moveTo(-6.5, top + 1);
-  c.lineTo(0, top + 10);
-  c.lineTo(6.5, top + 1);
+  c.moveTo(-5.4, top);
+  c.lineTo(0, top + 7);
+  c.lineTo(5.4, top);
   c.closePath();
   c.fill();
 
-  if (def.id === 'hoshi') {
-    c.fillStyle = look.accent;
-    c.beginPath();
-    c.moveTo(-3, top + 7);
-    c.lineTo(3, top + 7);
-    c.lineTo(2, top + 21);
-    c.lineTo(0, top + 24);
-    c.lineTo(-2, top + 21);
-    c.closePath();
-    c.fill();
-    c.fillStyle = 'rgba(255,255,255,0.4)';
-    c.fillRect(-1.3, top + 9, 1.2, 11);
-  } else {
-    c.fillStyle = look.accent;
-    c.globalAlpha = 0.85;
-    rr(c, -4, top + 8, 8, 4, 2);
-    c.fill();
-    c.globalAlpha = 1;
+  // apron bib + skirt
+  const apronW = halfW - 4.4;
+  const bibTop = top + 5.5;
+  c.fillStyle = look.apron;
+  c.beginPath();
+  c.moveTo(-apronW * 0.62, bibTop);
+  c.lineTo(apronW * 0.62, bibTop);
+  c.quadraticCurveTo(apronW, bibTop + 8, apronW, bottom + 1);
+  c.lineTo(-apronW, bottom + 1);
+  c.quadraticCurveTo(-apronW, bibTop + 8, -apronW * 0.62, bibTop);
+  c.closePath();
+  c.fill();
+  // apron sheen + straps
+  c.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+  c.lineWidth = 1.1;
+  c.beginPath();
+  c.moveTo(-apronW * 0.34, bibTop + 3);
+  c.lineTo(-apronW * 0.34, bottom - 2);
+  c.stroke();
+  c.strokeStyle = look.apronDark;
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.moveTo(-apronW * 0.5, bibTop + 1);
+  c.lineTo(-apronW * 0.5, top + 1);
+  c.moveTo(apronW * 0.5, bibTop + 1);
+  c.lineTo(apronW * 0.5, top + 1);
+  c.stroke();
+
+  if (look.apronText) {
+    const big = look.apronText.length <= 2;
+    c.font = FONT(800, big ? 7.6 : 5.9);
+    c.fillStyle = look.apronTextColor;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    const ly = bibTop + (bottom - bibTop) * 0.62;
+    if (look.key === 'claude') {
+      // 좋은데이 — green lettering on the white apron, two lines
+      fillRR(c, -apronW * 0.74, ly - 8.6, apronW * 1.48, 17, 3, 'rgba(255, 255, 255, 0.9)');
+      c.fillStyle = look.apronTextColor;
+      c.font = FONT(800, 6.4);
+      c.fillText('좋은', 0, ly - 4);
+      c.fillText('데이', 0, ly + 4);
+    } else {
+      c.fillText(look.apronText, 0, ly);
+    }
   }
 
-  // pocket badge
-  c.save();
-  c.translate(-9.5, top + 18);
-  c.fillStyle = def.id === 'hoshi' ? '#f2c14e' : look.accent;
-  rr(c, -4.6, -4.6, 9.2, 9.2, 3);
-  c.fill();
-  c.fillStyle = def.id === 'hoshi' ? '#5a3c07' : '#134e45';
-  c.font = FONT(800, 6.4);
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  c.fillText(
-    def.id === 'hoshi' ? 'ㅎ' : def.id === 'gemini' ? '✦' : def.id === 'gpt' ? '✳' : '✎',
-    0,
-    0.4,
-  );
-  c.restore();
-
-  // belt
-  c.fillStyle = 'rgba(20, 28, 45, 0.35)';
-  rr(c, -14, bottom - 5, 28, 3.5, 1.5);
-  c.fill();
-}
-
-function drawArm(c: Ctx, look: Look, side: -1 | 1, angle: number, seated: boolean): void {
-  const top = seated ? -35 : -47;
-  const sx = side * 12;
-  const len = 21;
-  const ex = sx + Math.sin(angle) * len * side * 0.92;
-  const ey = top + Math.cos(angle) * len;
-  capsule(c, sx, top, (sx + ex) / 2, (top + ey) / 2 + 0.5, 8.4, look.suitDark);
-  capsule(c, (sx + ex) / 2, (top + ey) / 2 + 0.5, ex, ey, 7.4, look.suitDark);
-  c.fillStyle = SKIN;
+  // hem
+  c.strokeStyle = look.apronDark;
+  c.lineWidth = 1.6;
   c.beginPath();
-  c.arc(ex, ey, 4, 0, Math.PI * 2);
-  c.fill();
+  c.moveTo(-apronW, bottom + 1);
+  c.lineTo(apronW, bottom + 1);
+  c.stroke();
 }
 
 function armAngle(pose: Pose, side: -1 | 1, t: number, walk: number): number {
-  const base = 0.16;
+  const rest = 0.12;
   switch (pose) {
     case 'walk':
-      return base + Math.sin(walk + (side > 0 ? Math.PI : 0)) * 0.55;
+      return rest + Math.sin(walk + (side > 0 ? Math.PI : 0)) * 0.5;
+    case 'cook':
+      return side > 0 ? 1.02 + Math.sin(t / 150) * 0.18 : 0.42;
     case 'type':
-      return 1.18 + Math.sin(t / 110 + side) * 0.07;
+      return 1.16 + Math.sin(t / 120 + side) * 0.08;
     case 'think':
-      return side > 0 ? 1.85 + Math.sin(t / 700) * 0.05 : base;
+      return side > 0 ? 1.9 + Math.sin(t / 720) * 0.05 : rest;
     case 'talk':
-      return side > 0 ? 1.15 + Math.sin(t / 260) * 0.4 : base + 0.08;
+      return side > 0 ? 0.95 + Math.sin(t / 260) * 0.26 : rest + 0.06;
     case 'present':
-      return 1.25;
+      return side > 0 ? 1.12 : rest;
     case 'cheer':
-      return 2.55 + Math.sin(t / 220 + side) * 0.12;
+      return 2.5 + Math.sin(t / 240 + side) * 0.14;
     case 'coffee':
-      return side > 0 ? 1.55 : base;
+      return side > 0 ? 1.5 : rest;
     case 'rest':
-      return side > 0 ? 1.0 : 0.85;
+      return side > 0 ? 0.95 : 0.82;
     case 'bow':
-      return 0.4;
+      return 0.42;
     default:
-      return base + Math.sin(t / 1500 + side) * 0.03;
+      return rest + Math.sin(t / 1600 + side) * 0.03;
   }
 }
 
-function drawHair(c: Ctx, look: Look, def: AgentDef): void {
-  const style = look.style;
-  c.fillStyle = look.hair;
-
-  if (style === 'hoshi') {
-    c.beginPath();
-    c.moveTo(-15.4, -2);
-    c.bezierCurveTo(-16.4, -15, -8, -20, 0.5, -19.6);
-    c.bezierCurveTo(10, -19.2, 16.2, -12, 15.6, -1.5);
-    c.bezierCurveTo(11, -7, 6.5, -9.5, 1.5, -8.6);
-    c.bezierCurveTo(-4, -7.6, -9, -4.5, -11.5, -1.2);
-    c.closePath();
-    c.fill();
-    // side-swept fringe
-    c.fillStyle = look.hairDark;
-    c.beginPath();
-    c.moveTo(-11, -6);
-    c.bezierCurveTo(-4, -11, 5, -12, 11.5, -6.5);
-    c.bezierCurveTo(6, -8.6, -1, -8, -11, -6);
-    c.closePath();
-    c.fill();
-    // part line
-    c.strokeStyle = 'rgba(255,255,255,0.22)';
-    c.lineWidth = 0.9;
-    c.beginPath();
-    c.moveTo(-2, -16.5);
-    c.quadraticCurveTo(-4, -12, -7, -8.5);
-    c.stroke();
-  } else if (style === 'gemini') {
-    // bob
-    c.beginPath();
-    c.moveTo(-15.8, 2);
-    c.bezierCurveTo(-17.4, -12, -9, -20, 0, -20);
-    c.bezierCurveTo(9.5, -20, 17.4, -12, 15.8, 2);
-    c.bezierCurveTo(15.4, 8, 14.2, 11, 12.6, 12.4);
-    c.bezierCurveTo(13.4, 6, 12.6, 1, 10.6, -2.5);
-    c.bezierCurveTo(5.5, -7.5, -3.5, -8.5, -9, -5);
-    c.bezierCurveTo(-13, -2.6, -14.6, 3, -13, 11);
-    c.bezierCurveTo(-15, 8.5, -15.6, 6, -15.8, 2);
-    c.closePath();
-    c.fill();
-    // fringe highlight
-    c.fillStyle = 'rgba(255,255,255,0.16)';
-    c.beginPath();
-    c.ellipse(-3, -13, 8, 4.4, -0.35, 0, Math.PI * 2);
-    c.fill();
-    // sparkle clip
-    drawSparkle(c, 11.5, -8, 4.4, '#ffe9a8');
-  } else if (style === 'gpt') {
-    c.beginPath();
-    c.moveTo(-15.4, -1);
-    c.bezierCurveTo(-16.6, -13, -9, -19.6, 0, -19.4);
-    c.bezierCurveTo(9.6, -19.2, 16.4, -12.6, 15.2, -0.6);
-    c.bezierCurveTo(12, -6.4, 8, -8.4, 3.6, -7.6);
-    c.bezierCurveTo(1.6, -10.2, -2, -10, -3.6, -7.2);
-    c.bezierCurveTo(-8, -8, -12, -5.6, -15.4, -1);
-    c.closePath();
-    c.fill();
-    // tuft
-    c.beginPath();
-    c.ellipse(-6, -18.4, 4.2, 3.4, -0.4, 0, Math.PI * 2);
-    c.ellipse(2.5, -19.4, 3.6, 3, 0.2, 0, Math.PI * 2);
-    c.fill();
-    // green streak
-    c.strokeStyle = '#5be0b3';
-    c.lineWidth = 1.7;
-    c.beginPath();
-    c.moveTo(6, -18);
-    c.quadraticCurveTo(10, -13.5, 11.5, -8.6);
-    c.stroke();
-    // headphones
-    c.strokeStyle = '#243b38';
-    c.lineWidth = 2.6;
-    c.beginPath();
-    c.arc(0, -7, 16.2, Math.PI * 1.06, Math.PI * 1.94);
-    c.stroke();
-    c.fillStyle = '#1f6f5c';
-    rr(c, -19.6, -3, 6.4, 10, 3);
-    c.fill();
-    rr(c, 13.2, -3, 6.4, 10, 3);
-    c.fill();
-    c.fillStyle = '#5be0b3';
-    c.beginPath();
-    c.arc(-16.4, 2, 1.6, 0, Math.PI * 2);
-    c.fill();
-  } else {
-    // wavy shoulder length
-    c.beginPath();
-    c.moveTo(-15.6, 3);
-    c.bezierCurveTo(-18, -13, -9, -20.4, 0, -20.2);
-    c.bezierCurveTo(9.4, -20, 18, -13, 15.6, 3);
-    c.bezierCurveTo(15.2, 10, 16.6, 14, 14.4, 17.6);
-    c.bezierCurveTo(13, 14, 12.4, 10, 12.4, 5.4);
-    c.bezierCurveTo(9, -1.4, -8, -1.8, -12.2, 5);
-    c.bezierCurveTo(-12.4, 10.4, -13, 14.6, -14.6, 18);
-    c.bezierCurveTo(-16.6, 14, -15.2, 9.4, -15.6, 3);
-    c.closePath();
-    c.fill();
-    // wave highlight
-    c.strokeStyle = 'rgba(255,255,255,0.2)';
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(-12, -6);
-    c.quadraticCurveTo(-13.5, 4, -12.6, 13);
-    c.stroke();
-    c.beginPath();
-    c.moveTo(12.6, -2);
-    c.quadraticCurveTo(13.6, 7, 13, 14);
-    c.stroke();
-    // fringe
-    c.fillStyle = look.hairDark;
-    c.beginPath();
-    c.moveTo(-11.6, -6);
-    c.bezierCurveTo(-4, -12.4, 6, -12, 11.6, -5.4);
-    c.bezierCurveTo(6, -8.4, -4, -8.6, -11.6, -6);
-    c.closePath();
-    c.fill();
-  }
-}
-
-function drawSparkle(c: Ctx, x: number, y: number, r: number, color: string): void {
-  c.fillStyle = color;
+function drawArm(c: Ctx, look: Look, side: -1 | 1, angle: number, seated: boolean): void {
+  const shoulderY = seated ? -37 : -47 * look.h;
+  const sx = side * 13.4 * look.r;
+  const len = 19 * look.h;
+  const ex = sx + Math.sin(angle) * len * side * 0.95;
+  const ey = shoulderY + Math.cos(angle) * len;
+  capsule(c, sx, shoulderY, (sx + ex) / 2, (shoulderY + ey) / 2, 8.6, look.shirt);
+  capsule(c, (sx + ex) / 2, (shoulderY + ey) / 2, ex, ey, 6.6, look.shirt);
+  // apron strap over the shoulder
+  c.strokeStyle = look.apronDark;
+  c.lineWidth = 1.2;
   c.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
-    const rad = i % 2 === 0 ? r : r * 0.32;
-    const px = x + Math.cos(a) * rad;
-    const py = y + Math.sin(a) * rad;
-    if (i === 0) c.moveTo(px, py);
-    else c.lineTo(px, py);
-  }
-  c.closePath();
+  c.moveTo(sx - side * 2.4, shoulderY - 1.6);
+  c.lineTo(sx - side * 2.4, shoulderY + 3.4);
+  c.stroke();
+  c.fillStyle = SKIN;
+  c.beginPath();
+  c.arc(ex, ey, 4.1, 0, Math.PI * 2);
   c.fill();
 }
 
+/* ── head ── */
+
 function drawFace(c: Ctx, look: Look, t: number, pose: Pose): void {
   const closed = pose === 'rest' || pose === 'coffee' || pose === 'bow';
-  const blink = !closed && (t + (look.style.length * 913)) % 4200 < 130;
+  const blink = !closed && (t + look.h * 1300) % 4300 < 120;
+  const eyeY = 1.4;
 
   // brows
-  c.strokeStyle = 'rgba(70, 55, 45, 0.55)';
+  c.strokeStyle = 'rgba(90, 60, 40, 0.55)';
   c.lineWidth = 1.1;
+  c.lineCap = 'round';
   c.beginPath();
-  c.moveTo(-8.6, -4.6);
-  c.quadraticCurveTo(-6.4, -6, -4.2, -5);
-  c.moveTo(4.2, -5);
-  c.quadraticCurveTo(6.4, -6, 8.6, -4.6);
+  c.moveTo(-9.2, -4.4);
+  c.quadraticCurveTo(-6.8, -6.2, -4.4, -4.9);
+  c.moveTo(4.4, -4.9);
+  c.quadraticCurveTo(6.8, -6.2, 9.2, -4.4);
   c.stroke();
 
-  if (closed || blink) {
+  if (look.key === 'hoshi') {
+    // warm laughing eyes ^ ^
     c.strokeStyle = INK;
-    c.lineWidth = 1.7;
-    c.lineCap = 'round';
+    c.lineWidth = 1.9;
     c.beginPath();
-    if (closed) {
-      c.arc(-5.6, 0.4, 2.6, Math.PI * 0.15, Math.PI * 0.85);
-      c.stroke();
-      c.beginPath();
-      c.arc(5.6, 0.4, 2.6, Math.PI * 0.15, Math.PI * 0.85);
-    } else {
-      c.moveTo(-8, 0.6);
-      c.lineTo(-3.4, 0.6);
-      c.moveTo(3.4, 0.6);
-      c.lineTo(8, 0.6);
-    }
+    c.arc(-6, eyeY + 1.6, 3.3, Math.PI * 1.12, Math.PI * 1.88);
+    c.stroke();
+    c.beginPath();
+    c.arc(6, eyeY + 1.6, 3.3, Math.PI * 1.12, Math.PI * 1.88);
+    c.stroke();
+  } else if (closed || blink) {
+    c.strokeStyle = INK;
+    c.lineWidth = 1.8;
+    c.beginPath();
+    c.moveTo(-8, eyeY);
+    c.quadraticCurveTo(-6, eyeY + 2, -4, eyeY);
+    c.moveTo(4, eyeY);
+    c.quadraticCurveTo(6, eyeY + 2, 8, eyeY);
     c.stroke();
   } else {
-    for (const sx of [-5.6, 5.6] as const) {
+    const big = look.key === 'gpt' ? 1.12 : 1;
+    for (const sx of [-6, 6] as const) {
       c.fillStyle = INK;
       c.beginPath();
-      c.ellipse(sx, 1, 2.9, 3.9, 0, 0, Math.PI * 2);
+      c.ellipse(sx, eyeY, 2.7 * big, 3.5 * big, 0, 0, Math.PI * 2);
       c.fill();
-      c.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      c.fillStyle = 'rgba(255, 255, 255, 0.95)';
       c.beginPath();
-      c.arc(sx - 0.9, -0.4, 1.05, 0, Math.PI * 2);
+      c.arc(sx - 0.8, eyeY - 1.2, 1.1, 0, Math.PI * 2);
       c.fill();
-      c.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      c.fillStyle = 'rgba(255, 255, 255, 0.55)';
       c.beginPath();
-      c.arc(sx + 0.8, 2.1, 0.55, 0, Math.PI * 2);
+      c.arc(sx + 0.9, eyeY + 1.4, 0.6, 0, Math.PI * 2);
       c.fill();
     }
   }
 
   // blush
-  c.fillStyle = 'rgba(240, 145, 130, 0.3)';
+  c.fillStyle = 'rgba(233, 122, 106, 0.32)';
   c.beginPath();
-  c.ellipse(-9.4, 5.6, 3.4, 2, 0, 0, Math.PI * 2);
-  c.ellipse(9.4, 5.6, 3.4, 2, 0, 0, Math.PI * 2);
+  c.ellipse(-10.4, 6.4, 3.6, 2.2, 0, 0, Math.PI * 2);
+  c.ellipse(10.4, 6.4, 3.6, 2.2, 0, 0, Math.PI * 2);
   c.fill();
 
   // mouth
-  c.strokeStyle = '#a4523f';
-  c.lineWidth = 1.4;
+  c.strokeStyle = '#a4472f';
+  c.fillStyle = '#a4472f';
+  c.lineWidth = 1.3;
   c.lineCap = 'round';
-  if (pose === 'talk' || pose === 'cheer') {
-    const open = 1.4 + Math.abs(Math.sin(t / 170)) * 1.5;
-    c.fillStyle = '#a4523f';
+  if (look.key === 'hoshi' && pose !== 'rest') {
+    // big warm laugh
     c.beginPath();
-    c.ellipse(0, 8.2, 2.4, open, 0, 0, Math.PI * 2);
+    c.moveTo(-3.6, 8.2);
+    c.quadraticCurveTo(0, 13.4, 3.6, 8.2);
+    c.closePath();
     c.fill();
-  } else if (pose === 'rest' || pose === 'coffee') {
+    c.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    c.fillRect(-2.4, 8.6, 4.8, 1.4);
+  } else if (pose === 'talk' || pose === 'cheer') {
+    const open = 1.5 + Math.abs(Math.sin(t / 180)) * 1.6;
     c.beginPath();
-    c.arc(0, 7, 2.6, Math.PI * 0.15, Math.PI * 0.85);
-    c.stroke();
+    c.ellipse(0, 9, 2.5, open, 0, 0, Math.PI * 2);
+    c.fill();
+  } else if (look.key === 'gpt') {
+    c.beginPath();
+    c.moveTo(-3, 8);
+    c.quadraticCurveTo(0, 11.6, 3, 8);
+    c.closePath();
+    c.fill();
   } else {
     c.beginPath();
-    c.moveTo(-2.8, 7.4);
-    c.quadraticCurveTo(0, 9.6, 2.8, 7.4);
+    c.moveTo(-2.6, 8.4);
+    c.quadraticCurveTo(0, 10.4, 2.6, 8.4);
     c.stroke();
   }
 }
 
-function drawGlasses(c: Ctx, color: string, alpha = 1): void {
-  c.save();
-  c.globalAlpha = alpha;
-  c.strokeStyle = color;
-  c.lineWidth = 1.3;
-  rr(c, -10.4, -3.6, 8.8, 7.4, 2.4);
-  c.stroke();
-  rr(c, 1.6, -3.6, 8.8, 7.4, 2.4);
-  c.stroke();
-  c.beginPath();
-  c.moveTo(-1.6, -0.6);
-  c.quadraticCurveTo(0, -1.8, 1.6, -0.6);
-  c.stroke();
-  c.fillStyle = 'rgba(200, 230, 255, 0.18)';
-  rr(c, -10.4, -3.6, 8.8, 7.4, 2.4);
-  c.fill();
-  rr(c, 1.6, -3.6, 8.8, 7.4, 2.4);
-  c.fill();
-  c.restore();
+function drawHairBack(c: Ctx, look: Look): void {
+  if (look.key === 'gemini') {
+    // bob volume behind the head
+    c.fillStyle = look.hair;
+    c.beginPath();
+    c.ellipse(0, 2, 19, 18, 0, 0, Math.PI * 2);
+    c.fill();
+  } else if (look.key === 'claude') {
+    c.fillStyle = look.hair;
+    c.beginPath();
+    c.ellipse(0, 1, 18, 17, 0, 0, Math.PI * 2);
+    c.fill();
+  } else if (look.key === 'gpt') {
+    // small ponytail at the side/back
+    c.fillStyle = look.hairDark;
+    c.beginPath();
+    c.ellipse(16.5, 6.5, 5.4, 7.4, -0.35, 0, Math.PI * 2);
+    c.fill();
+  }
 }
 
-function drawHead(c: Ctx, look: Look, def: AgentDef, t: number, pose: Pose, seated: boolean): void {
-  const cy = seated ? -54 : -66;
+function drawHairFront(c: Ctx, look: Look): void {
+  if (look.key === 'hoshi') {
+    // 왕 뽀글머리 — a cloud of curls
+    c.fillStyle = look.hair;
+    const curls: [number, number, number][] = [
+      [-14, -9, 7.4],
+      [-8.5, -14.5, 7.6],
+      [-1.5, -16.5, 7.4],
+      [5.5, -15.5, 7.2],
+      [12, -11, 7],
+      [15, -4, 6.2],
+      [-15.5, -1.5, 6],
+      [13.5, 3, 5.4],
+      [-13.5, 4.5, 4.6],
+    ];
+    for (const [cx, cy, cr] of curls) {
+      c.beginPath();
+      c.arc(cx, cy, cr, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.fillStyle = 'rgba(255, 230, 200, 0.16)';
+    for (const [cx, cy, cr] of curls.slice(0, 5)) {
+      c.beginPath();
+      c.arc(cx - 1.2, cy - 1.6, cr * 0.42, 0, Math.PI * 2);
+      c.fill();
+    }
+  } else if (look.key === 'gemini') {
+    // burgundy bob with straight bangs
+    c.fillStyle = look.hair;
+    c.beginPath();
+    c.moveTo(-17.6, 4);
+    c.bezierCurveTo(-18.6, -14, -9, -21, 0, -21);
+    c.bezierCurveTo(9, -21, 18.6, -14, 17.6, 4);
+    c.bezierCurveTo(17, 10, 16, 13, 14.4, 14.6);
+    c.bezierCurveTo(15.2, 6, 14, 0, 11.6, -4.4);
+    c.bezierCurveTo(5, -8.6, -5, -8.6, -11.6, -4.4);
+    c.bezierCurveTo(-14, 0, -15.2, 6, -14.4, 14.6);
+    c.bezierCurveTo(-16, 13, -17, 10, -17.6, 4);
+    c.closePath();
+    c.fill();
+    // bangs
+    c.beginPath();
+    c.moveTo(-11.8, -4);
+    c.bezierCurveTo(-6, -10.4, 6, -10.4, 11.8, -4);
+    c.bezierCurveTo(6, -6.4, -6, -6.4, -11.8, -4);
+    c.closePath();
+    c.fill();
+    c.fillStyle = 'rgba(255, 210, 200, 0.2)';
+    c.beginPath();
+    c.ellipse(-6, -12.5, 6.4, 3.2, -0.3, 0, Math.PI * 2);
+    c.fill();
+  } else if (look.key === 'claude') {
+    // wavy shoulder-length brown hair
+    c.fillStyle = look.hair;
+    c.beginPath();
+    c.moveTo(-17.4, 6);
+    c.bezierCurveTo(-19.4, -13, -9.6, -21.4, 0, -21.2);
+    c.bezierCurveTo(9.6, -21, 19.4, -13, 17.4, 6);
+    c.bezierCurveTo(17, 12, 18, 15, 15.6, 18.4);
+    c.bezierCurveTo(14, 14.4, 13.6, 10.4, 13.4, 5.4);
+    c.bezierCurveTo(9.4, -2.2, -9.4, -2.2, -13.4, 5.4);
+    c.bezierCurveTo(-13.6, 10.4, -14, 14.4, -15.6, 18.4);
+    c.bezierCurveTo(-18, 15, -17, 12, -17.4, 6);
+    c.closePath();
+    c.fill();
+    // wave texture
+    c.strokeStyle = 'rgba(255, 236, 214, 0.22)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(-12.6, -3);
+    c.quadraticCurveTo(-15, 5, -13.6, 13);
+    c.moveTo(12.6, -1);
+    c.quadraticCurveTo(14, 7, 13.4, 14);
+    c.stroke();
+    // fringe
+    c.fillStyle = look.hairDark;
+    c.beginPath();
+    c.moveTo(-12.4, -4.6);
+    c.bezierCurveTo(-4.6, -12.6, 6, -12.2, 12.4, -4.2);
+    c.bezierCurveTo(6, -7.4, -4.6, -7.6, -12.4, -4.6);
+    c.closePath();
+    c.fill();
+  } else {
+    // gpt — brown hair, short with side sweep
+    c.fillStyle = look.hair;
+    c.beginPath();
+    c.moveTo(-16.6, -0.4);
+    c.bezierCurveTo(-17.6, -13.4, -9.4, -20.4, 0, -20.2);
+    c.bezierCurveTo(9.8, -20, 17.2, -13, 15.8, -0.6);
+    c.bezierCurveTo(12.4, -6.6, 8.2, -8.6, 3.8, -7.8);
+    c.bezierCurveTo(1.8, -10.6, -2, -10.4, -3.8, -7.4);
+    c.bezierCurveTo(-8.2, -8.2, -12.6, -5.8, -16.6, -0.4);
+    c.closePath();
+    c.fill();
+    c.fillStyle = look.hairDark;
+    c.beginPath();
+    c.moveTo(-12, -5.6);
+    c.bezierCurveTo(-4, -12.6, 7, -12, 12, -4.6);
+    c.bezierCurveTo(6, -8, -4, -8.2, -12, -5.6);
+    c.closePath();
+    c.fill();
+  }
+}
+
+function drawHeadwear(c: Ctx, look: Look, t: number): void {
+  if (look.key === 'hoshi') {
+    // dark patterned bandana tied across the top, knot on the left
+    c.save();
+    c.beginPath();
+    c.ellipse(0, -12.6, 17.4, 8.6, 0, Math.PI * 1.03, Math.PI * 1.97);
+    c.lineTo(-16.4, -9.4);
+    c.lineTo(16.4, -9.4);
+    c.closePath();
+    c.fillStyle = '#2b2b33';
+    c.fill();
+    c.restore();
+    // small white dots pattern
+    c.fillStyle = 'rgba(255, 253, 244, 0.82)';
+    for (let i = 0; i < 16; i++) {
+      const a = Math.PI * 1.06 + (i / 15) * Math.PI * 0.88;
+      const px = Math.cos(a) * 15.6;
+      const py = -12.2 + Math.sin(a) * 7.4;
+      c.beginPath();
+      c.arc(px, py, 1.1, 0, Math.PI * 2);
+      c.fill();
+    }
+    // knot
+    c.fillStyle = '#23232a';
+    c.beginPath();
+    c.ellipse(-16, -9.4, 3.6, 3, 0.3, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.moveTo(-17.6, -8.6);
+    c.lineTo(-22, -3.4);
+    c.lineTo(-17.4, -4.6);
+    c.closePath();
+    c.fill();
+    void t;
+  } else if (look.key === 'gemini') {
+    // floral kerchief
+    c.fillStyle = '#fffdf6';
+    c.beginPath();
+    c.moveTo(-17.4, -7.6);
+    c.quadraticCurveTo(0, -26, 17.4, -7.6);
+    c.quadraticCurveTo(0, -4.4, -17.4, -7.6);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = 'rgba(190, 160, 150, 0.5)';
+    c.lineWidth = 0.9;
+    c.stroke();
+    // little pink flowers
+    const flowers: [number, number][] = [
+      [-10, -13],
+      [-2.5, -17],
+      [5.5, -16],
+      [12, -11.4],
+      [-15, -9.6],
+    ];
+    for (const [fx, fy] of flowers) {
+      c.fillStyle = '#e58ba4';
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        c.beginPath();
+        c.arc(fx + Math.cos(a) * 1.7, fy + Math.sin(a) * 1.5, 1.3, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.fillStyle = '#f7e07a';
+      c.beginPath();
+      c.arc(fx, fy, 0.9, 0, Math.PI * 2);
+      c.fill();
+    }
+  } else if (look.key === 'claude') {
+    // plaid hairnet cap over the crown
+    c.fillStyle = 'rgba(252, 250, 243, 0.94)';
+    c.beginPath();
+    c.ellipse(0, -10.5, 17.6, 10.4, 0, Math.PI, Math.PI * 2);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = 'rgba(150, 132, 112, 0.55)';
+    c.lineWidth = 0.7;
+    for (let i = -3; i <= 3; i++) {
+      c.beginPath();
+      c.moveTo(i * 5, -20.4);
+      c.lineTo(i * 5.6, -1.2);
+      c.stroke();
+    }
+    for (let i = 0; i <= 3; i++) {
+      c.beginPath();
+      c.ellipse(0, -10.5, 16 - i * 3.4, 9.8 - i * 2.4, 0, Math.PI, Math.PI * 2);
+      c.stroke();
+    }
+    c.strokeStyle = 'rgba(160, 140, 118, 0.7)';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.ellipse(0, -10.2, 17.6, 10.2, 0, Math.PI * 1.02, Math.PI * 1.98);
+    c.stroke();
+  } else {
+    // black bandana (gpt) tied at the back-left
+    c.fillStyle = '#2c2c30';
+    c.beginPath();
+    c.moveTo(-16.8, -6.2);
+    c.quadraticCurveTo(-4, -22.4, 16.4, -6.6);
+    c.quadraticCurveTo(2, -12.6, -16.8, -6.2);
+    c.closePath();
+    c.fill();
+    c.beginPath();
+    c.moveTo(-16.6, -7.2);
+    c.quadraticCurveTo(-19.4, -3, -23.4, -3.4);
+    c.quadraticCurveTo(-20, -6.6, -18.6, -9.6);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(-13, -9.4);
+    c.quadraticCurveTo(-2, -17.6, 12, -8.6);
+    c.stroke();
+  }
+}
+
+function drawHead(c: Ctx, look: Look, t: number, pose: Pose, seated: boolean): void {
+  const cy = seated ? -56 * look.h : -70 * look.h;
   c.save();
   c.translate(0, cy);
+  c.rotate(pose === 'bow' ? 0.12 : 0);
 
   // ears
   c.fillStyle = SKIN_SHADE;
   c.beginPath();
-  c.arc(-15, 1.5, 3.5, 0, Math.PI * 2);
-  c.arc(15, 1.5, 3.5, 0, Math.PI * 2);
+  c.arc(-look.headR * 0.98, 2, 3.4, 0, Math.PI * 2);
+  c.arc(look.headR * 0.98, 2, 3.4, 0, Math.PI * 2);
   c.fill();
 
+  drawHairBack(c, look);
+
   // face
-  const g = c.createLinearGradient(-12, -14, 10, 16);
-  g.addColorStop(0, '#fee9d5');
-  g.addColorStop(1, SKIN);
-  c.fillStyle = g;
+  const grd = c.createLinearGradient(-12, -14, 10, 16);
+  grd.addColorStop(0, '#fde6d2');
+  grd.addColorStop(1, SKIN);
+  c.fillStyle = grd;
   c.beginPath();
-  c.ellipse(0, 0, 15.3, 15.7, 0, 0, Math.PI * 2);
+  c.ellipse(0, 0, look.headR, look.headR * 1.04, 0, 0, Math.PI * 2);
   c.fill();
 
   drawFace(c, look, t, pose);
-  drawHair(c, look, def);
-
-  if (def.id === 'hoshi') {
-    drawGlasses(c, 'rgba(150, 120, 60, 0.85)', 0.9);
-  } else if (def.id === 'claude') {
-    drawGlasses(c, 'rgba(90, 62, 45, 0.8)', 0.8);
-  }
-
+  drawHairFront(c, look);
+  drawHeadwear(c, look, t);
   c.restore();
 }
 
-function drawNameTag(c: Ctx, def: AgentDef, y: number, working: boolean, review: boolean): void {
-  c.font = FONT(800, 14);
+/* ── accessories ── */
+
+function drawAmericano(c: Ctx, x: number, y: number, t: number, s = 1): void {
+  c.save();
+  c.translate(x, y);
+  c.scale(s, s);
+  // cup
+  fillRR(c, -5.4, -8, 10.8, 17, 2.4, 'rgba(244, 246, 248, 0.94)');
+  c.strokeStyle = 'rgba(190, 198, 206, 0.8)';
+  c.lineWidth = 0.8;
+  rr(c, -5.4, -8, 10.8, 17, 2.4);
+  c.stroke();
+  // coffee
+  fillRR(c, -4.4, -4.6, 8.8, 12.4, 1.6, '#6d3f1f');
+  fillRR(c, -4.4, -1.6, 8.8, 7.4, 1.4, '#8c5228');
+  // ice cubes
+  c.fillStyle = 'rgba(255, 255, 255, 0.55)';
+  c.fillRect(-2.8, -3.4, 3.4, 3.2);
+  c.fillRect(1, 0.8, 3, 2.8);
+  // lid
+  fillRR(c, -6.2, -10, 12.4, 3.6, 1.8, 'rgba(250, 252, 253, 0.98)');
+  // red straw
+  c.strokeStyle = '#d8342c';
+  c.lineWidth = 2;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(1.6, -9.4);
+  c.lineTo(3.6, -20);
+  c.stroke();
+  // condensation
+  c.fillStyle = 'rgba(255, 255, 255, 0.45)';
+  c.beginPath();
+  c.arc(-3.4 + Math.sin(t / 700) * 0.6, 4, 1, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+}
+
+function drawPaper(c: Ctx, seated: boolean): void {
+  const y = seated ? -40 : -48;
+  c.save();
+  c.translate(13, y);
+  c.rotate(0.12);
+  fillRR(c, 0, 0, 21, 27, 2, '#fffdf7');
+  c.strokeStyle = '#d8cbb6';
+  c.lineWidth = 0.8;
+  c.strokeRect(0.4, 0.4, 20.2, 26.2);
+  c.fillStyle = 'rgba(120, 140, 170, 0.6)';
+  for (let i = 0; i < 5; i++) c.fillRect(3, 4 + i * 4, 14 - (i % 2) * 4, 1.2);
+  c.fillStyle = '#c62b22';
+  c.fillRect(3, 24, 8, 1.6);
+  c.restore();
+}
+
+/* ── overlays: name tag, bubble, badge, zzz ── */
+
+function drawNameTag(c: Ctx, def: AgentDef, y: number, review: boolean): void {
+  c.font = FONT(800, 11.6);
   const nameW = c.measureText(def.name).width;
-  c.font = FONT(600, 8.6);
+  c.font = FONT(600, 7.4);
   const roleW = c.measureText(def.role).width;
-  const w = Math.max(nameW, roleW) + 22;
-  const h = 31;
+  const w = Math.max(nameW, roleW) + 18;
+  const h = 26;
   const x = -w / 2;
 
   c.save();
-  c.shadowColor = 'rgba(40, 50, 65, 0.18)';
-  c.shadowBlur = 8;
+  c.shadowColor = 'rgba(60, 36, 16, 0.24)';
+  c.shadowBlur = 9;
   c.shadowOffsetY = 3;
-  fillRR(c, x, y, w, h, 9, 'rgba(255, 253, 249, 0.97)');
+  fillRR(c, x, y, w, h, 8, 'rgba(255, 251, 240, 0.97)');
   c.restore();
-  c.strokeStyle = review ? 'rgba(232, 179, 74, 0.9)' : 'rgba(190, 180, 165, 0.45)';
-  c.lineWidth = review ? 1.6 : 1;
-  rr(c, x, y, w, h, 9);
+  c.strokeStyle = review ? 'rgba(214, 160, 40, 0.95)' : 'rgba(186, 152, 110, 0.6)';
+  c.lineWidth = review ? 1.8 : 1;
+  rr(c, x, y, w, h, 8);
   c.stroke();
 
-  // status dot
-  c.fillStyle = review ? '#e8b34a' : working ? '#2f5bd0' : '#b9c4d2';
+  c.fillStyle = review ? '#e0a12f' : 'rgba(150, 120, 84, 0.85)';
   c.beginPath();
-  c.arc(x + 8.5, y + 9.5, 2.4, 0, Math.PI * 2);
+  c.arc(x + 7, y + 8.2, 2.1, 0, Math.PI * 2);
   c.fill();
   if (review) {
-    c.strokeStyle = 'rgba(232, 179, 74, 0.4)';
+    c.strokeStyle = 'rgba(224, 161, 47, 0.45)';
     c.lineWidth = 1.2;
     c.beginPath();
-    c.arc(x + 8.5, y + 9.5, 4.6, 0, Math.PI * 2);
+    c.arc(x + 7, y + 8.2, 4.2, 0, Math.PI * 2);
     c.stroke();
   }
 
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.font = FONT(800, 14);
-  c.fillStyle = '#26303f';
-  c.fillText(def.name, 0, y + 11);
-  c.font = FONT(600, 8.6);
-  c.fillStyle = '#8a96a6';
-  c.fillText(def.role, 0, y + 23);
+  c.font = FONT(800, 11.6);
+  c.fillStyle = '#3a2a1c';
+  c.fillText(def.name, 2, y + 9.2);
+  c.font = FONT(600, 7.4);
+  c.fillStyle = '#95805f';
+  c.fillText(def.role, 2, y + 19.4);
 }
 
 function wrapText(c: Ctx, str: string, maxW: number): string[] {
@@ -588,7 +782,6 @@ function wrapText(c: Ctx, str: string, maxW: number): string[] {
     }
   }
   if (line) lines.push(line);
-  // very long single tokens (Korean without spaces) — hard break
   const out: string[] = [];
   for (const l of lines) {
     if (c.measureText(l).width <= maxW) {
@@ -612,10 +805,10 @@ function wrapText(c: Ctx, str: string, maxW: number): string[] {
 function drawBubble(c: Ctx, bubble: BubbleView, topY: number): void {
   c.save();
   c.globalAlpha = bubble.alpha;
-  c.font = FONT(600, 13.5);
-  const maxW = 190;
+  c.font = FONT(600, 13);
+  const maxW = 196;
   const lines = wrapText(c, bubble.text, maxW);
-  const lineH = 17.5;
+  const lineH = 17;
   const padX = 10;
   const padY = 8;
   let w = 0;
@@ -626,16 +819,19 @@ function drawBubble(c: Ctx, bubble: BubbleView, topY: number): void {
   const y = topY - h;
 
   const border =
-    bubble.tone === 'assign' ? 'rgba(47, 91, 208, 0.5)' : bubble.tone === 'report' ? 'rgba(232, 179, 74, 0.75)' : 'rgba(160, 150, 135, 0.35)';
+    bubble.tone === 'assign'
+      ? 'rgba(198, 43, 34, 0.5)'
+      : bubble.tone === 'report'
+        ? 'rgba(224, 161, 47, 0.8)'
+        : 'rgba(176, 148, 112, 0.45)';
 
-  c.shadowColor = 'rgba(40, 50, 65, 0.16)';
+  c.shadowColor = 'rgba(60, 36, 16, 0.2)';
   c.shadowBlur = 10;
   c.shadowOffsetY = 3;
-  fillRR(c, x, y, w, h, 10, 'rgba(255, 253, 248, 0.98)');
+  fillRR(c, x, y, w, h, 9, 'rgba(255, 252, 244, 0.98)');
   c.shadowColor = 'transparent';
 
-  // tail
-  c.fillStyle = 'rgba(255, 253, 248, 0.98)';
+  c.fillStyle = 'rgba(255, 252, 244, 0.98)';
   c.beginPath();
   c.moveTo(-5, y + h - 0.5);
   c.lineTo(0, y + h + 7);
@@ -644,19 +840,19 @@ function drawBubble(c: Ctx, bubble: BubbleView, topY: number): void {
   c.fill();
   c.strokeStyle = border;
   c.lineWidth = 1;
-  rr(c, x, y, w, h, 10);
+  rr(c, x, y, w, h, 9);
   c.stroke();
 
-  c.fillStyle = '#2d3646';
+  c.fillStyle = '#3c2c1e';
   c.textAlign = 'left';
   c.textBaseline = 'middle';
-  c.font = FONT(600, 13.5);
+  c.font = FONT(600, 13);
   lines.forEach((l, i) => {
     c.fillText(l, x + padX, y + padY + lineH / 2 - 1 + i * lineH);
   });
 
   if (bubble.tone === 'assign') {
-    c.fillStyle = '#2f5bd0';
+    c.fillStyle = '#c62b22';
     c.beginPath();
     c.arc(x + w - 6, y + 6, 2.2, 0, Math.PI * 2);
     c.fill();
@@ -666,18 +862,17 @@ function drawBubble(c: Ctx, bubble: BubbleView, topY: number): void {
 
 function drawHandBadge(c: Ctx, y: number, pulse: number): void {
   const s = 1 + Math.sin(pulse) * 0.03;
-  const w = 84;
+  const w = 86;
   const h = 26;
   c.save();
   c.translate(0, y);
   c.scale(s, s);
-  c.shadowColor = 'rgba(190, 130, 20, 0.4)';
+  c.shadowColor = 'rgba(180, 118, 10, 0.45)';
   c.shadowBlur = 14;
   c.shadowOffsetY = 3;
-  fillRR(c, -w / 2, -h, w, h, 13, '#f6c14f');
+  fillRR(c, -w / 2, -h, w, h, 13, '#e6a92c');
   c.shadowColor = 'transparent';
   fillRR(c, -w / 2 + 1.2, -h + 1.2, w - 2.4, h - 2.4, 12, '#ffd977');
-  // hand icon
   c.fillStyle = '#6b4a06';
   c.save();
   c.translate(-w / 2 + 16, -h / 2);
@@ -702,129 +897,121 @@ function drawHandBadge(c: Ctx, y: number, pulse: number): void {
 }
 
 function drawZzz(c: Ctx, t: number, seated: boolean): void {
-  const baseY = seated ? -84 : -108;
-  c.fillStyle = 'rgba(110, 125, 150, 0.9)';
+  const baseY = seated ? -78 : -104;
+  c.fillStyle = 'rgba(110, 96, 130, 0.9)';
   c.textAlign = 'center';
   for (let i = 0; i < 3; i++) {
-    const p = ((t / 1500 + i * 0.33) % 1);
-    const alpha = Math.sin(p * Math.PI) * 0.85;
-    const size = 8 + i * 3.4;
-    c.globalAlpha = alpha;
-    c.font = FONT(800, size);
+    const p = (t / 1500 + i * 0.33) % 1;
+    c.globalAlpha = Math.sin(p * Math.PI) * 0.85;
+    c.font = FONT(800, 8 + i * 3.2);
     c.fillText('z', 16 + p * 10 + i * 2, baseY - p * 20 + i * 7);
   }
   c.globalAlpha = 1;
 }
 
-function drawHeldCup(c: Ctx, seated: boolean): void {
-  const y = seated ? -38 : -46;
-  fillRR(c, 13, y, 9, 9, 2, '#fffdf7');
-  c.strokeStyle = '#c99a6b';
-  c.lineWidth = 1.3;
-  c.beginPath();
-  c.arc(22.5, y + 4.5, 2.6, -Math.PI / 2, Math.PI / 2);
-  c.stroke();
-  c.strokeStyle = 'rgba(255,255,255,0.7)';
-  c.lineWidth = 1.1;
-  for (let i = 0; i < 2; i++) {
-    const ph = Math.sin(canvasT + i) * 1.6;
-    c.beginPath();
-    c.moveTo(16 + i * 3 + ph, y - 2);
-    c.bezierCurveTo(20 + ph, y - 6, 14, y - 8, 17 + ph, y - 12);
-    c.stroke();
-  }
-}
-
-function drawPaper(c: Ctx, seated: boolean): void {
-  const y = seated ? -40 : -48;
-  c.save();
-  c.translate(13, y);
-  c.rotate(0.12);
-  fillRR(c, 0, 0, 20, 26, 2, '#fffdf7');
-  c.strokeStyle = '#d8cbb6';
-  c.lineWidth = 0.8;
-  c.strokeRect(0.4, 0.4, 19.2, 25.2);
-  c.fillStyle = 'rgba(120, 140, 170, 0.6)';
-  for (let i = 0; i < 5; i++) c.fillRect(3, 4 + i * 4, 13 - (i % 2) * 4, 1.2);
-  c.restore();
-}
-
-let canvasT = 0;
+/* ── main ── */
 
 export function drawAgent(c: Ctx, a: AgentView, t: number, layer: 'all' | 'body' | 'overlay' = 'all'): void {
-  canvasT = t;
-  const look = LOOKS[a.def.id];
-  const seated = a.seated;
-  const bob =
-    a.pose === 'walk'
-      ? Math.abs(Math.sin(a.walkPhase)) * 1.6
-      : a.pose === 'cheer'
-        ? Math.abs(Math.sin(t / 220)) * 3.4
-        : Math.sin(t / 1100 + a.def.home.x) * 0.7;
-
   if (layer === 'overlay') {
     drawOverlay(c, a, t);
     return;
   }
+  const look = LOOKS[a.def.id];
+  const seated = a.seated;
+  const bob =
+    a.pose === 'walk'
+      ? Math.abs(Math.sin(a.walkPhase)) * 1.7
+      : a.pose === 'cheer'
+        ? Math.abs(Math.sin(t / 220)) * 3.4
+        : Math.sin(t / 1200 + a.def.home.x) * 0.6;
 
   c.save();
-  c.scale(1.1, 1.1);
+  c.scale(1.45, 1.45);
 
-  // review glow
   if (a.showHand) {
-    const g = c.createRadialGradient(0, -4, 2, 0, -4, 34);
-    g.addColorStop(0, 'rgba(255, 210, 100, 0.32)');
+    const g = c.createRadialGradient(0, -6, 2, 0, -6, 36);
+    g.addColorStop(0, 'rgba(255, 210, 100, 0.34)');
     g.addColorStop(1, 'rgba(255, 210, 100, 0)');
     c.fillStyle = g;
     c.beginPath();
-    c.arc(0, -4, 34, 0, Math.PI * 2);
+    c.arc(0, -6, 36, 0, Math.PI * 2);
     c.fill();
   }
 
-  shadow(c, seated || a.pose === 'rest');
-
+  shadow(c, seated);
   c.save();
-  c.translate(0, -bob);
+  c.translate(0, -bob + (seated ? 8 : 0));
   if (a.pose === 'bow') {
-    c.translate(0, 2);
-    c.rotate(0.08);
+    c.rotate(0.07);
   }
   c.scale(a.facing, 1);
 
-  // back arm
-  drawArm(c, look, -1, armAngle(a.pose, -1, t, a.walkPhase), seated);
-  drawLegs(c, a.pose, a.walkPhase, seated);
-  drawTorso(c, look, a.def, seated);
-  drawArm(c, look, 1, armAngle(a.pose, 1, t, a.walkPhase), seated);
-  drawHead(c, look, a.def, t, a.pose === 'walk' ? 'talk' : a.pose, seated);
+  const carryingTray = a.carryTray;
+  if (carryingTray) {
+    // both arms forward around the tray
+    drawArm(c, look, -1, 1.42, seated);
+    drawArm(c, look, 1, 1.42, seated);
+  } else {
+    drawArm(c, look, -1, armAngle(a.pose, -1, t, a.walkPhase), seated);
+    drawArm(c, look, 1, armAngle(a.pose, 1, t, a.walkPhase), seated);
+  }
+  drawLegs(c, look, a.pose, a.walkPhase, seated);
+  drawTorso(c, look, seated);
+  drawHead(c, look, t, a.pose === 'walk' ? 'talk' : a.pose, seated);
 
-  if (a.pose === 'coffee') drawHeldCup(c, seated);
+  if (carryingTray) {
+    c.save();
+    c.translate(0, (seated ? -28 : -34) + Math.sin(t / 420) * 0.6);
+    c.rotate(-0.04);
+    drawServingTray(c, 0, 0, 0.6, t, true);
+    c.restore();
+    // hands at the tray edges
+    c.fillStyle = SKIN;
+    c.beginPath();
+    c.arc(-22, seated ? -26 : -32, 4, 0, Math.PI * 2);
+    c.arc(22, seated ? -26 : -32, 4, 0, Math.PI * 2);
+    c.fill();
+  } else if (a.def.id === 'gpt' && (a.pose === 'coffee' || a.pose === 'rest' || a.pose === 'idle' || a.pose === 'talk')) {
+    drawAmericano(c, 21, seated ? -34 : -40, t, 1);
+  } else if (a.pose === 'coffee') {
+    drawHeldMug(c, seated);
+  }
   if (a.pose === 'present') drawPaper(c, seated);
 
   c.restore();
   c.restore();
 }
 
+function drawHeldMug(c: Ctx, seated: boolean): void {
+  const y = seated ? -36 : -42;
+  fillRR(c, 14, y, 10, 10, 2, '#fffdf7');
+  c.strokeStyle = '#c99a6b';
+  c.lineWidth = 1.3;
+  c.beginPath();
+  c.arc(24.5, y + 5, 2.8, -Math.PI / 2, Math.PI / 2);
+  c.stroke();
+}
+
 function drawOverlay(c: Ctx, a: AgentView, t: number): void {
   const seated = a.seated;
-  const tagY = seated ? -100 : -114;
+  const tagY = seated ? -98 : -116;
   c.save();
-  c.scale(1.1, 1.1);
+  c.scale(1.45, 1.45);
   if (a.showHand) {
     drawHandBadge(c, tagY - 8, a.handPulse);
-    drawNameTag(c, a.def, tagY, false, true);
+    drawNameTag(c, a.def, tagY, true);
   } else {
-    drawNameTag(c, a.def, tagY, false, false);
+    drawNameTag(c, a.def, tagY, false);
   }
 
   if (a.pose === 'rest') drawZzz(c, t, seated);
   if (a.pose === 'think') {
-    c.fillStyle = 'rgba(110, 130, 160, 0.8)';
+    c.fillStyle = 'rgba(120, 108, 140, 0.8)';
     for (let i = 0; i < 3; i++) {
-      const p = ((t / 900 + i * 0.25) % 1);
+      const p = (t / 900 + i * 0.25) % 1;
       c.globalAlpha = Math.sin(p * Math.PI) * 0.8;
       c.beginPath();
-      c.arc(20 + i * 5, tagY - 12 - p * 8, 1.8, 0, Math.PI * 2);
+      c.arc(22 + i * 5, tagY - 12 - p * 8, 1.8, 0, Math.PI * 2);
       c.fill();
     }
     c.globalAlpha = 1;

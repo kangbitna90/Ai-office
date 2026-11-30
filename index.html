@@ -3,24 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
-    <meta name="theme-color" content="#eef2f7" />
+    <meta name="theme-color" content="#f6ead6" />
     <meta
       name="description"
-      content="빛나님 AI 사무실 — 호시 부장이 제미나이·챗지피티·클로드와 협업하는 2D 사무실 시뮬레이터"
+      content="할매복국 AI 사무실 — 호시 대장이 제미나이·챗지피티·클로드와 함께 뚝배기를 올리는 2D 복국집 시뮬레이터"
     />
-    <title>빛나님 AI 사무실 · 호시 부장</title>
+    <title>할매복국 · 빛나님 AI 사무실</title>
   </head>
   <body>
     <div id="app">
-      <canvas id="stage" aria-label="빛나님 AI 사무실 평면도"></canvas>
+      <canvas id="stage" aria-label="할매복국 AI 식당 평면도"></canvas>
       <div class="stage-vignette" aria-hidden="true"></div>
 
       <header class="topbar">
         <div class="brand">
-          <div class="brand-mark" aria-hidden="true"><span>ㅎ</span><i></i></div>
+          <div class="brand-mark" aria-hidden="true"><span>복</span><i></i></div>
           <div class="brand-text">
-            <h1>빛나님 AI 사무실</h1>
-            <p><b>호시 부장</b><span class="sep">·</span>AI 팀 협업 시뮬레이터</p>
+            <h1>할매복국 · 빛나님 AI 사무실</h1>
+            <p><b>호시 대장</b><span class="sep">·</span>AI 팀 복국집 시뮬레이터</p>
           </div>
         </div>
         <div class="top-actions">
@@ -62,12 +62,12 @@
       <div class="dock" id="dock">
         <div class="dock-top">
           <span class="dock-eyebrow">
-            대표님 지시
+            대표님 주문
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M12 6l6 6-6 6" /></svg>
-            호시 부장
+            호시 대장
           </span>
           <div class="dock-tools">
-            <span class="dock-hint">버튼을 누르면 부장이 팀을 움직여요</span>
+            <span class="dock-hint">버튼을 누르면 대장이 팀을 움직여요</span>
             <button
               id="skipClaudeBtn"
               class="skip-toggle"
@@ -88,10 +88,10 @@
             type="text"
             maxlength="140"
             placeholder="예: 다음 주 숏츠 주제 3개만 뽑아줘"
-            aria-label="대표님 지시 입력"
+            aria-label="대표님 주문 입력"
           />
           <button type="submit" id="cmdSubmit">
-            <span>지시하기</span>
+            <span>주문하기</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
           </button>
         </form>

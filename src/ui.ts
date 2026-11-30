@@ -233,7 +233,7 @@ export class UI {
         <span class="avatar" style="--c1:${a.color};--c2:${a.color2}">${a.short}</span>
         <div class="team-meta">
           <div class="team-name">${a.name} <em>${a.role}</em></div>
-          <div class="team-status">${id === 'hoshi' ? '대표님 지시 대기 중' : '대기 중 · 데스크'}</div>
+          <div class="team-status">${id === 'hoshi' ? '대표님 주문 대기 중' : '대기 중 · 식탁'}</div>
         </div>
         <span class="team-ping"></span>
       </li>`;
@@ -442,7 +442,7 @@ export class UI {
     this.el.presetRow.querySelectorAll('button').forEach((b) => {
       (b as HTMLButtonElement).disabled = busy;
     });
-    if (busy) this.el.cmdInput.placeholder = '부장과 팀이 움직이는 중…';
+    if (busy) this.el.cmdInput.placeholder = '대장과 팀이 뚝배기를 올리는 중…';
     else this.el.cmdInput.placeholder = '예: 다음 주 숏츠 주제 3개만 뽑아줘';
   }
 
@@ -531,7 +531,7 @@ export class UI {
         <div class="modal-avatar" style="--c1:${a.color};--c2:${a.color2}">${a.short}</div>
         <div class="modal-titles">
           <div class="modal-eyebrow">
-            결과물 검토 · 호시 부장 결재 라인
+            결과물 검토 · 호시 대장 결재 라인
             <span class="ver${revised ? ' is-revised' : ''}">v${d.version}</span>
           </div>
           <h2>${esc(d.title)}</h2>
@@ -818,23 +818,23 @@ export class UI {
     card.className = 'modal modal--narrow';
     card.innerHTML = `
       <div class="modal-head">
-        <div class="modal-avatar" style="--c1:#e8b34a;--c2:#b47f10">ㅎ</div>
+        <div class="modal-avatar" style="--c1:#e0a52f;--c2:#b47f10">복</div>
         <div class="modal-titles">
-          <div class="modal-eyebrow">HOSHI · OFFICE GUIDE</div>
-          <h2>빛나님 AI 사무실 사용법</h2>
-          <p>대표님 지시 → 호시 부장 → 팀 협업</p>
+          <div class="modal-eyebrow">HALMAE BOKGUK · GUEST GUIDE</div>
+          <h2>할매복국 AI 사무실 사용법</h2>
+          <p>대표님 주문 → 호시 대장 → 팀이 상을 올림</p>
         </div>
         <button class="modal-close" type="button" aria-label="닫기">${ICONS.close}</button>
       </div>
       <div class="modal-body">
         <ol class="steps-list">
-          <li><b>아래 지시창</b>에서 준비된 4개 업무 중 하나를 누르거나, 자유롭게 지시를 입력하세요.</li>
-          <li><b>호시 부장</b>이 해당 담당자에게 걸어가 일을 나눠줍니다.</li>
-          <li>제미나이 → 챗지피티 → 클로드 순서로 <b>작업이 인계</b>되고, 각자 데스크에서 일합니다.</li>
-          <li>클로드 사용량이 한도에 걸리면 지시창 오른쪽 <b>클로드 제외</b>를 켜세요. 제미나이·챗지피티만으로 끝까지 진행합니다.</li>
-          <li>결과물이 준비되면 담당자 머리 위에 <b>확인 필요</b> 배지가 뜹니다. 캐릭터나 팀 현황을 누르세요.</li>
-          <li>검토 창에서 <b>결과 복사</b>로 보고서 전체를 한 번에 복사하거나, <b>승인</b>·<b>수정 지시</b>를 고르면 됩니다.</li>
-          <li>일이 없으면 팀은 <b>휴게실</b>로 가서 충전합니다. 다시 지시하면 돌아옵니다.</li>
+          <li><b>아래 주문창</b>에서 준비된 4개 주문 중 하나를 누르거나, 자유롭게 주문을 입력하세요.</li>
+          <li><b>호시 대장</b>이 주방 패스에서 첫 주문을 넘기고, 담당자가 <b>1인 상차림(뚝배기·밥·반찬)</b>을 받아 식탁으로 옮깁니다.</li>
+          <li>제미나이 → 챗지피티 → 클로드 순서로 <b>한 상씩 이어받아</b> 자기 식탁에서 일합니다. 식탁 위 뚝배기에서는 김이 계속 납니다.</li>
+          <li>클로드 사용량이 한도에 걸리면 주문창 오른쪽 <b>클로드 제외</b>를 켜세요. 제미나이·챗지피티만으로 끝까지 진행합니다.</li>
+          <li>마지막 담당자가 완성된 상을 <b>연회석</b>으로 옮기면 머리 위에 <b>확인 필요</b> 배지가 뜨고, 캐릭터나 팀 현황을 누르면 결과물을 볼 수 있습니다.</li>
+          <li>검토 창에서 <b>결과 복사</b>로 보고서 전체를 한 번에 복사하거나, <b>승인</b>·<b>수정 지시</b>를 고르면 됩니다. 수정을 시키면 그 담당자가 한 상을 다시 올립니다.</li>
+          <li>일이 없으면 팀은 <b>연회석</b>에 앉아 쉼니다. 챗지피티는 아이스 아메리카노를 들고 있어요.</li>
         </ol>
         <div class="section-title">모드</div>
         <p style="font-size:12px;line-height:1.7;color:#4c5b70;margin:0 0 8px">
