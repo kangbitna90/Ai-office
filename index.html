@@ -9,8 +9,8 @@
       content="빛나님 AI 사무실 — 호시 부장이 제미나이·챗지피티·클로드와 협업하는 2D 사무실 시뮬레이터"
     />
     <title>빛나님 AI 사무실 · 호시 부장</title>
-    <script type="module" crossorigin src="./assets/index-Dv0vb2NG.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D0QCXBwT.css">
+    <script type="module" crossorigin src="./assets/index-Ckc71TSZ.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BoqaAMN-.css">
   </head>
   <body>
     <div id="app">
@@ -68,7 +68,20 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M12 6l6 6-6 6" /></svg>
             호시 부장
           </span>
-          <span class="dock-hint">버튼을 누르면 부장이 팀을 움직여요</span>
+          <div class="dock-tools">
+            <span class="dock-hint">버튼을 누르면 부장이 팀을 움직여요</span>
+            <button
+              id="skipClaudeBtn"
+              class="skip-toggle"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              title="클로드 사용량 한도 초과 시 제미나이·챗지피티만으로 작업합니다"
+            >
+              <span class="switch" aria-hidden="true"><i></i></span>
+              <span class="skip-label">클로드 제외 <em>(한도 초과 시)</em></span>
+            </button>
+          </div>
         </div>
         <div class="preset-row" id="presetRow"></div>
         <form id="cmdForm" class="cmd-form" autocomplete="off">
