@@ -21,6 +21,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { promises as fs, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildWinCmdLine, cmdArgProblem } from './lib/win-cmd.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = '1.3.0';
@@ -107,10 +108,6 @@ function withTimeout(promise, ms, label) {
   ]);
 }
 
-function quoteWin(s) {
-  return `"${String(s).replace(/"/g, '""')}"`;
-}
-
 /** Claude usage / rate-limit errors must not fail the whole office task. */
 function isRateLimitError(message) {
   const s = String(message || '').toLowerCase();
@@ -177,11 +174,14 @@ function which(cmd) {
     const finder = isWin ? 'where' : 'which';
     execFile(finder, [cmd], { timeout: 8000 }, (err, stdout) => {
       if (err) return resolve(manualWhich(cmd));
-      const first = String(stdout)
+      const lines = String(stdout)
         .split(/\r?\n/)
         .map((s) => s.trim())
-        .find(Boolean);
-      resolve(first || manualWhich(cmd));
+        .filter(Boolean);
+      // 윈도우 npm 설치는 `gemini`(sh) · `gemini.cmd` · `gemini.ps1` 을 함께 만든다.
+      // sh 스크립트는 CreateProcess 로 실행할 수 없으니 .exe/.cmd/.bat 을 먼저 고른다.
+      const runnable = lines.find((p) => /\.(exe|cmd|bat)$/i.test(p));
+      resolve(runnable || lines[0] || manualWhich(cmd));
     });
   });
 }
@@ -227,14 +227,48 @@ async function detectCli(key, envName) {
   }
 }
 
+/**
+ * 윈도우에서 cmd.exe 를 거치지 않고 실행할 수 있는지, 거쳐야 하는지 판단한다.
+ *  · .exe        → CreateProcess 로 바로 실행 (줄바꿈 포함 인자도 안전)
+ *  · .cmd/.bat   → cmd.exe 로 실행하되 인용을 한 겹 더 감싼다 (줄바꿈·% 등은 미리 걸러냄)
+ */
+function spawnFor(bin, args) {
+  if (process.platform !== 'win32') return spawn(bin, args, { env: process.env });
+  const opts = { env: process.env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] };
+  // npm 설치는 `gemini`(sh) · `gemini.cmd` 를 함께 만든다 — 확장자가 없으면 .cmd 를 찾아 쓴다
+  let target = String(bin);
+  if (!path.extname(target) && /[\\/]/.test(target)) {
+    for (const ext of ['.cmd', '.exe', '.bat']) {
+      if (existsSync(target + ext)) {
+        target += ext;
+        break;
+      }
+    }
+  }
+  if (/\.exe$/i.test(target)) return spawn(target, args, opts);
+  for (const arg of args) {
+    const problem = cmdArgProblem(arg);
+    if (problem) {
+      throw new Error(
+        `Windows 명령줄로는 이 인자를 넘길 수 없습니다 (${problem}) — 지시문은 표준입력으로 보내야 합니다`,
+      );
+    }
+  }
+  return spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', buildWinCmdLine(target, args)], {
+    ...opts,
+    windowsVerbatimArguments: true,
+  });
+}
+
 function runCommand(bin, args, input, timeoutMs = CLI_TIMEOUT) {
   return new Promise((resolve, reject) => {
-    const win = process.platform === 'win32';
-    const child = win
-      ? spawn('cmd.exe', ['/d', '/s', '/c', `${quoteWin(bin)} ${args.map(quoteWin).join(' ')}`], {
-          windowsVerbatimArguments: true,
-        })
-      : spawn(bin, args, { env: process.env });
+    let child;
+    try {
+      child = spawnFor(bin, args);
+    } catch (err) {
+      reject(err);
+      return;
+    }
 
     let stdout = '';
     let stderr = '';
@@ -289,6 +323,9 @@ async function askCli(key, prompt) {
     if (res.stdout.trim()) return res.stdout.trim();
     throw new Error('빈 응답');
   } catch (firstErr) {
+    // Windows cmd.exe 는 줄바꿈·%·! 등이 든 인자를 실행하지 못한다 — 표준입력이 유일한 길이다.
+    const blocked = process.platform === 'win32' ? cmdArgProblem(prompt) : '';
+    if (blocked) throw new Error(`${firstErr.message} — 인자로 재시도할 수 없음 (${blocked})`);
     const res = await runCommand(bin, [flag, prompt], '');
     const out = (res.stdout || '').trim();
     if (!out) throw firstErr;
@@ -392,11 +429,29 @@ const KANJI_DATA = {
   charTtlMs: 7 * 24 * 60 * 60 * 1000,
 };
 
+/**
+ * 지시문에서 레벨 범위(`N5~N1`, `N5-N1`, `N5 ~ N1`, `N5부터 N1`)를 펼친다.
+ * 범위를 먼저 처리하고, 범위에 들어가지 않은 단일 레벨(`N3`)만 따로 더한다.
+ */
+const KANJI_LEVEL_RANGE_RE = /N\s*([1-5])\s*(?:~|～|〜|-|‐|–|—|−|부터|에서)\s*(?:N\s*)?([1-5])(?![0-9])/gi;
+
+function expandKanjiLevels(text) {
+  const levels = new Set();
+  for (const m of text.matchAll(KANJI_LEVEL_RANGE_RE)) {
+    const a = Number(m[1]);
+    const b = Number(m[2]);
+    const lo = Math.min(a, b);
+    const hi = Math.max(a, b);
+    for (let level = lo; level <= hi; level += 1) levels.add(level);
+  }
+  for (const m of text.matchAll(/\bN\s*([1-5])\b/gi)) levels.add(Number(m[1]));
+  return levels;
+}
+
 /** 지시문에서 레벨 필터(N5 등)와 배치 크기(배치 40자, 40자씩)를 읽는다 */
 function parseKanjiRequest(prompt) {
   const text = String(prompt || '');
-  const levels = new Set();
-  for (const m of text.matchAll(/\bN\s*([1-5])\b/gi)) levels.add(Number(m[1]));
+  const levels = expandKanjiLevels(text);
   if (!levels.size) {
     for (const n of String(process.env.KANJI_LEVELS || '').match(/[1-5]/g) || []) levels.add(Number(n));
   }
@@ -406,7 +461,9 @@ function parseKanjiRequest(prompt) {
     ? Math.min(120, Math.max(5, Number(batchMatch[1]) || KANJI_DATA.batchSize))
     : KANJI_DATA.batchSize;
   const list = levels.size ? KANJI_LEVEL_ORDER.filter((l) => levels.has(l)) : KANJI_LEVEL_ORDER.slice();
-  return { levels: list, batchSize, filtered: levels.size > 0 || list.length < KANJI_LEVEL_ORDER.length };
+  // 다섯 레벨을 모두 고른 것은 좁힌 것이 아니다 (`N5~N1` → 전수)
+  const filtered = levels.size > 0 && list.length < KANJI_LEVEL_ORDER.length;
+  return { levels: list, batchSize, filtered };
 }
 
 const kanjiRawUrl = (rel) =>
@@ -739,16 +796,28 @@ function buildKanjiBatches(items, size) {
   return batches;
 }
 
+/**
+ * Gemini CLI 에 지시를 넘기는 방식들 (순서대로 시도)
+ *
+ * 1) 표준입력 : 짧은 한 줄 지시만 `-p` 로 주고, 본문은 stdin 으로 보낸다.
+ *    → 20KB 배치 프롬프트가 명령줄 길이(8191자)를 넘거나 줄바꿈에서 끊기는 일이 없다.
+ *    → Windows cmd.exe 코드페이지에서 깨지지 않게 `-p` 지시는 **영어 한 줄(ASCII)** 만 쓴다.
+ * 2) 인자    : Linux/macOS 에서만 현실적. Windows 에서는 runCommand 가 미리 걸러낸다.
+ */
+const GEMINI_STDIN_HEAD =
+  'Follow the instructions provided above exactly. Output only the format those instructions require.';
+
+function geminiKanjiAttempts(prompt) {
+  return [
+    { args: ['-p', GEMINI_STDIN_HEAD], input: prompt, label: '표준입력' },
+    { args: ['-p', prompt], input: '', label: '인자' },
+  ];
+}
+
 async function runKanjiModelText(model, prompt) {
   if (model === 'gemini') {
-    // Gemini CLI는 표준입력 본문 + 짧은 -p 지시를 우선 쓰고, 안 되면 프롬프트를 인자로 넘긴다.
-    // (한자 배치 프롬프트는 20KB 안팎이라 Windows 명령줄 길이 제한을 피해야 한다)
     const bin = clis.gemini.path || process.env.GEMINI_CMD || 'gemini';
-    const head = '아래 표준입력으로 전달되는 지시문을 그대로 수행해라. 출력은 지시문이 정한 형식만 지켜라.';
-    const attempts = [
-      { args: ['-p', head], input: prompt, label: '표준입력' },
-      { args: ['-p', prompt], input: '', label: '인자' },
-    ];
+    const attempts = geminiKanjiAttempts(prompt);
     let lastError = 'Gemini CLI 응답 없음';
     let emptyAnswer = '';
     for (const attempt of attempts) {
@@ -1113,7 +1182,7 @@ function buildKanjiReport(ctx) {
   L.push('## 이 검수를 다시 돌리는 방법');
   L.push('');
   L.push('- 사무실에서 `🔍 빛나는 일본어 교차검수` 프리셋을 누르면 같은 방식으로 다시 돕니다.');
-  L.push('- 레벨만 좁히려면 지시에 `N1`처럼 레벨을 적습니다. (예: `빛나는 일본어 교차검수 N5 N4`)');
+  L.push('- 레벨만 좁히려면 지시에 `N1`처럼 레벨을 적습니다. (예: `빛나는 일본어 교차검수 N5 N4`, 범위로는 `N5~N3`)');
   L.push('- 배치 크기는 `배치 40자`처럼 지시문에 적거나 `KANJI_BATCH_SIZE` 환경변수로 바꿉니다 (기본 50자).');
   L.push('- 데이터는 로컬 클론(`KANJI_DATA_DIR`) → `bridge/cache/kanji` → GitHub raw 순으로 읽습니다.');
   L.push('');
@@ -1341,7 +1410,16 @@ async function kanjiSelftest() {
   };
   const levels = arg('levels', '');
   const batch = arg('batch', '');
-  const prompt = ['빛나는 일본어 교차검수', levels, batch ? `배치 ${batch}자씩` : ''].filter(Boolean).join(' ');
+  const promptArg = arg('prompt', '');
+  const prompt = promptArg || ['빛나는 일본어 교차검수', levels, batch ? `배치 ${batch}자씩` : ''].filter(Boolean).join(' ');
+  // 지시문 해석만 확인하고 끝난다 (데이터를 읽지 않는다) — 레벨 범위 회귀 테스트용
+  if (process.argv.includes('--parse-only')) {
+    const def = parseKanjiRequest(prompt);
+    console.log(
+      `KANJI_PARSE_RESULT ${JSON.stringify({ prompt, levels: def.levels, levelLabels: def.levels.map((l) => KANJI_LEVEL_LABEL[l]), batchSize: def.batchSize, filtered: def.filtered })}`,
+    );
+    process.exit(0);
+  }
   const task = {
     id: 'kanji-selftest',
     prompt,
@@ -1377,6 +1455,39 @@ async function kanjiSelftest() {
 
 function stagePrompts(prompt) {
   return officePrompts(prompt);
+}
+
+/**
+ * CLI 실행 계획만 출력하는 셀프테스트 — 실제 CLI 를 부르지 않는다.
+ * (Linux/macOS 에서 Windows 인용·인자 규칙을 회귀 검사할 수 있게 한다)
+ */
+function cliPlanSelftest() {
+  const samplePrompt = [
+    '너는 일본어 학습 데이터 검수자다.',
+    '아래 한자 배치를 보고 JSON 으로만 답해라.',
+    '  1. 日  N5  음독 ニチ・ジツ',
+    '  2. 月  N5  음독 ゲツ・ガツ',
+  ].join('\n');
+  const attempts = geminiKanjiAttempts(samplePrompt);
+  console.log(
+    `KANJI_CLI_PLAN_RESULT ${JSON.stringify({
+      platform: process.platform,
+      geminiHead: GEMINI_STDIN_HEAD,
+      headArgProblem: cmdArgProblem(GEMINI_STDIN_HEAD),
+      promptChars: samplePrompt.length,
+      promptHasNewline: /[\r\n]/.test(samplePrompt),
+      promptArgProblem: cmdArgProblem(samplePrompt),
+      attempts: attempts.map((a) => ({
+        label: a.label,
+        args: a.args,
+        stdinChars: a.input.length,
+        argProblems: a.args.map((arg) => cmdArgProblem(arg)),
+      })),
+      winCmdLine: buildWinCmdLine('C:\\Users\\user\\AppData\\Roaming\\npm\\gemini.cmd', attempts[0].args),
+      winCmdLineWithSpaces: buildWinCmdLine('C:\\Program Files\\nodejs\\gemini.cmd', ['-p', 'Analyze stdin']),
+    })}`,
+  );
+  process.exit(0);
 }
 
 function dryRunText(stage, prompt, mode) {
@@ -2407,6 +2518,10 @@ async function pollInbox() {
 /* ───────────── boot ───────────── */
 
 async function boot() {
+  if (process.argv.includes('--cli-plan-selftest')) {
+    cliPlanSelftest();
+    return;
+  }
   if (KANJI_SELFTEST) {
     await ensureDirs();
     await kanjiSelftest();

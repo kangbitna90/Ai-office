@@ -127,10 +127,19 @@ Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽�
 | `KANJI_REPO` / `KANJI_BRANCH` | `kangbitna90/kanji-warrior-game` / `main` | GitHub에서 받을 때 쓸 저장소 |
 | `KANJI_CACHE_DIR` | `bridge/cache/kanji` | 내려받은 index.js·k/*.js 캐시 폴더 |
 | `KANJI_BATCH_SIZE` | `50` | 한 번에 보낼 한자 수 (5~120) |
-| `KANJI_LEVELS` | `N5,N4,N3,N2,N1` | 검수할 레벨 (지시문에 `N1` 처럼 적어도 됨) |
+| `KANJI_LEVELS` | `N5,N4,N3,N2,N1` | 검수할 레벨 (지시문에 `N1` · `N5~N3` 처럼 적어도 됨) |
 
 데이터는 **로컬 클론 → `bridge/cache/kanji` 캐시 → GitHub raw** 순으로 읽습니다.
 집에 클론이 없어도 GitHub에서 받아 캐시하므로 그대로 돌아갑니다. (한 번 받으면 다음부터는 캐시 사용)
+
+**레벨 범위 지시**: `N5~N1` · `N5-N1` · `N5 ~ N1` · `N5부터 N1` 은 다섯 레벨 전부로,
+`N5~N3` 은 N5·N4·N3 로 펼쳐집니다. (예전에는 `N5~N1` 이 `N5`·`N1` 두 레벨만 잡았습니다)
+
+**윈도우 실행 방식**: 제미나이·클로드는 `cmd.exe` 의 `.cmd` 실행 파일을 거쳐 부릅니다.
+긴 지시문(한자 배치 하나가 20KB 안팎)은 `-p` 인자로 넘기지 않고 **표준입력(stdin)** 으로 보내고,
+`-p` 에는 `Follow the instructions provided above exactly. …` 같은 **영어 한 줄**만 넣습니다.
+이유: `cmd.exe` 는 명령줄의 줄바꿈에서 끊기고, 8,191자 제한이 있으며, 인용이 한 겹 빠지면
+`'...\npm\gemini" "-p" "너는' is not recognized` 처럼 실행 파일 경로와 인자가 붙어버립니다.
 
 ```bat
 :: 모델 없이 데이터 로딩·배치·병합·보고서 경로만 확인 (가짜 모델)
@@ -281,6 +290,7 @@ setx GITHUB_TOKEN "ghp_여기에붙여넣기"
 | Gemini가 "미설치" | `gemini -p "안녕"` 확인. PowerShell 실행 정책 오류면 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
 | OpenAI가 "키 없음" | `setx OPENAI_API_KEY "sk-..."` 후 **새 터미널**에서 브릿지 재실행 |
 | 결과가 30초 넘게 안 옴 | CLI가 로그인 대기 중일 수 있습니다. 해당 터미널에서 한 번 직접 실행해 로그인하세요 |
+| `'...\npm\gemini" "-p" "...' is not recognized` | 예전 버전(1.3.0 이전)의 윈도우 인용 버그입니다. `git pull` 로 최신 `bridge/server.mjs` · `bridge/lib/win-cmd.mjs` 를 받으세요 |
 | 포트 충돌 | `set PORT=3460` 후 실행, 사무실 화면에서 주소를 `http://localhost:3460` 로 변경 |
 
 ### 다른 PC/폰에서 접속
@@ -306,6 +316,9 @@ node server.mjs
 ```
 bridge/
 ├─ server.mjs          브릿지 본체 (HTTP + WebSocket + CLI 실행 + inbox 감시 + GitHub 우체통)
+├─ lib/
+│  ├─ win-cmd.mjs      윈도우 cmd.exe 인용·인자 안전 검사 (긴 지시문은 stdin 으로)
+│  └─ win-cmd.test.mjs 단위 테스트 (node --test bridge/lib/win-cmd.test.mjs)
 ├─ start-windows.bat   윈도우 실행 파일
 ├─ tasks/
 │  ├─ inbox.json       파일로 지시 넣는 곳 (이 PC 에서만)
