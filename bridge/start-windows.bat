@@ -28,11 +28,9 @@ rem   · ZIP 으로 받아 git 이 없어도 동작합니다. (바뀐 파일만 
 rem   · bridge\out · cache · tasks · sync 편지함 같은 사용 기록은 건드리지 않습니다.
 rem   · 오프라인이거나 GitHub 이 응답하지 않아도 그냥 지금 파일로 시작합니다.
 rem   · 끄는 방법:  start-windows.bat --skip-update   또는   set NO_AUTO_UPDATE=1
-if exist "%ROOT%\bridge\auto-update.mjs" (
-  node "%ROOT%\bridge\auto-update.mjs" %*
-) else (
-  echo  [안내] bridge\auto-update.mjs 가 없어 자동 업데이트를 건너뜁니다.
-)
+rem   (괄호 블록 대신 한 줄 if 를 씁니다 — 폴더 경로에 괄호가 있어도 깨지지 않게)
+if not exist "%ROOT%\bridge\auto-update.mjs" echo  [안내] bridge\auto-update.mjs 가 없어 자동 업데이트를 건너뜁니다.
+if exist "%ROOT%\bridge\auto-update.mjs" node "%ROOT%\bridge\auto-update.mjs" %*
 
 rem 이미 빌드된 사무실 화면이 있으면 바로 실행
 if exist "%ROOT%\dist\index.html" goto :office_ready
