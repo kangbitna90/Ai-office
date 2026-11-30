@@ -161,7 +161,7 @@ def windows_cmdline_test():
     stdin_attempt = plan["attempts"][0]
     check(
         "first gemini attempt passes the prompt on stdin",
-        stdin_attempt["stdinChars"] == plan["promptChars"] and stdin_attempt["args"] == ["-p", head],
+        stdin_attempt["stdinChars"] == plan["promptChars"] and stdin_attempt["args"] == ["--skip-trust", "-p", head],
         stdin_attempt,
     )
     check(
@@ -177,14 +177,25 @@ def windows_cmdline_test():
     bare_stdin = plan["attempts"][1]
     check(
         "second gemini attempt is pure stdin without -p",
-        bare_stdin["args"] == [] and bare_stdin["stdinChars"] == plan["promptChars"],
+        bare_stdin["args"] == ["--skip-trust"] and bare_stdin["stdinChars"] == plan["promptChars"],
         bare_stdin,
     )
     arg_attempt = next((a for a in plan["attempts"] if a["stdinChars"] == 0), {})
     check(
         "multiline prompt is refused as a Windows argument",
-        bool(plan["promptArgProblem"]) and bool((arg_attempt.get("argProblems") or ["", ""])[1]),
+        bool(plan["promptArgProblem"]) and bool((arg_attempt.get("argProblems") or ["", "", ""])[-1]),
         plan["promptArgProblem"],
+    )
+    # 새로 풀린 폴더(신뢰 목록에 없음)에서 headless 호출이 종료 코드 55 로 죽지 않게 — 모든 시도에 --skip-trust
+    check(
+        "every gemini attempt carries --skip-trust (untrusted-folder headless exit 55)",
+        all(a["args"] and a["args"][0] == "--skip-trust" for a in plan["attempts"]),
+        [a["args"] for a in plan["attempts"]],
+    )
+    check(
+        "--skip-trust is cmd-safe on the fallback path too",
+        all(a["argProblems"][0] == "" for a in plan["attempts"]),
+        [a["argProblems"] for a in plan["attempts"]],
     )
 
     # npm 셔틀(.cmd) → 진입 JS 파일 → cmd.exe 없이 node 로 실행 (2026-12-01 수정의 핵심)
@@ -196,7 +207,7 @@ def windows_cmdline_test():
         spawn["kind"] == "node"
         and spawn["command"].endswith("node.exe")
         and spawn["usesCmdExe"] is False
-        and spawn["args"][:3] == [entry, "-p", head],
+        and spawn["args"][:4] == [entry, "--skip-trust", "-p", head],
         spawn,
     )
     spaced = plan["winSpawnWithSpaces"]
@@ -216,8 +227,8 @@ def windows_cmdline_test():
     bin_path = "C:\\Users\\user\\AppData\\Roaming\\npm\\gemini.cmd"
     argv = argv_from_command_line(cmd_slash_c_strip(plan["winCmdLine"]))
     check(
-        "cmd /s /c keeps bin + -p + head as separate argv (fallback path)",
-        argv == [bin_path, "-p", head],
+        "cmd /s /c keeps bin + --skip-trust + -p + head as separate argv (fallback path)",
+        argv == [bin_path, "--skip-trust", "-p", head],
         argv,
     )
     spaced = argv_from_command_line(cmd_slash_c_strip(plan["winCmdLineWithSpaces"]))
@@ -296,6 +307,11 @@ const args = process.argv.slice(2);
 const log = process.env.FAKE_ARGV_LOG || '';
 if (args.includes('--version') || args.includes('-v')) { console.log('fake-gemini 9.9.9'); process.exit(0); }
 if (log) appendFileSync(log, 'ARGV: ' + JSON.stringify(args) + '\\n');
+// 신뢰하지 않는 폴더(새로 풀린 ZIP) + headless → 진짜 gemini 처럼 종료 코드 55
+if (!args.includes('--skip-trust')) {
+  console.log('Gemini CLI is not running in a trusted directory. To proceed, either use `--skip-trust`, set the `GEMINI_CLI_TRUST_WORKSPACE=true` environment variable, or trust this directory in interactive mode.');
+  process.exit(55);
+}
 if (args.length && args[args.length - 1] === '-p') {
   console.log('Not enough arguments following: p');
   console.log('Usage: gemini [options] [command]');
@@ -423,8 +439,13 @@ console.log(JSON.stringify({ checked: ['日', '本'], findings: [] }));
         check("win32: the resolved entry js actually ran", bool(argv_lines), lines[:4])
         check("win32: never a bare -p", not [line for line in argv_lines if line.strip() == 'ARGV: ["-p"]'], argv_lines[:4])
         check(
-            "win32: every call is -p + the short head",
-            bool(argv_lines) and all(json.loads(line[len("ARGV: ") :]) == ["-p", head] for line in argv_lines),
+            "win32: every call is --skip-trust -p + the short head",
+            bool(argv_lines) and all(json.loads(line[len("ARGV: ") :]) == ["--skip-trust", "-p", head] for line in argv_lines),
+            argv_lines[:3],
+        )
+        check(
+            "win32: no headless call is left without --skip-trust",
+            bool(argv_lines) and all("--skip-trust" in json.loads(line[len("ARGV: ") :]) for line in argv_lines),
             argv_lines[:3],
         )
         check("win32: the batch prompt arrived on stdin", any(n > 500 for n in stdin_sizes), stdin_sizes)
@@ -462,6 +483,7 @@ LOG="{shim_dir}"
   printf '\\n'
 }} >> "$LOG/argv.log"
 if [ "$1" = "--version" ]; then echo "fake-gemini 9.9.9"; exit 0; fi
+case " $* " in *" --skip-trust "*) ;; *) echo "Gemini CLI is not running in a trusted directory. To proceed, either use --skip-trust."; exit 55;; esac
 f=$(mktemp "$LOG/stdin.XXXXXX")
 cat > "$f"
 printf '%s\\n' '{{"checked":["日","本"],"findings":[]}}'
@@ -543,7 +565,7 @@ printf '%s\\n' '{{"checked":["日","本"],"findings":[]}}'
         head_line = calls[-1] if calls else ""
         check(
             "only a short single-line -p instruction is in argv",
-            head_line.startswith("ARGV: [-p] [Follow the instructions") and "지시" not in head_line and "한자" not in head_line,
+            head_line.startswith("ARGV: [--skip-trust] [-p] [Follow the instructions") and "지시" not in head_line and "한자" not in head_line,
             head_line,
         )
         stdin_files = sorted(
@@ -578,8 +600,13 @@ printf '%s\\n' '{{"checked":["日","本"],"findings":[]}}'
         bare = [line for line in office_calls if line.strip() == "ARGV: [-p]"]
         check("no bare -p is ever sent to gemini", not bare, bare)
         check(
+            "every gemini call carries --skip-trust",
+            bool(calls) and all("--skip-trust" in line for line in calls),
+            calls[-3:],
+        )
+        check(
             "office gemini call carries a short -p instruction",
-            bool(office_calls) and office_calls[-1].startswith("ARGV: [-p] [Follow the instructions"),
+            bool(office_calls) and office_calls[-1].startswith("ARGV: [--skip-trust] [-p] [Follow the instructions"),
             office_calls[-1] if office_calls else "",
         )
     finally:

@@ -170,6 +170,11 @@ Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽�
 인자는 CreateProcess 로 그대로 전달되므로 인용·줄바꿈·`%`·셔틀의 `%*` 재해석 문제가 없습니다.
 (셔틀에서 진입 파일을 못 찾을 때만 예전처럼 `cmd.exe` 로 물러나고, 그때만 인자를 미리 검사합니다.)
 
+**폴더 신뢰 (2026-12-01 추가)**: Gemini CLI 는 신뢰 목록에 없는 폴더에서는 비대화형 실행을
+`Gemini CLI is not running in a trusted directory… use --skip-trust` 와 함께 **종료 코드 55** 로 끊습니다.
+새로 내려받아 ZIP 을 푼 폴더가 늘 그렇습니다. → 브릿지는 제미나이를 부를 때마다 `--skip-trust` 를 붙입니다
+(`gemini --skip-trust -p …`). 폴더를 영구히 신뢰하지 않고 그 실행 한 번만 통과시킵니다.
+
 긴 지시문(한자 배치 하나가 20KB 안팎)은 인자가 아니라 **표준입력(stdin)** 으로 보내고,
 `-p` 에는 `Follow the instructions provided above exactly. …` 같은 **영어 한 줄**만 넣습니다.
 `-p` 에는 **반드시 값이 있어야 합니다.** 값을 빼고 `-p` 만 주면 Gemini CLI 가 인자를 거부하고
@@ -328,6 +333,7 @@ setx GITHUB_TOKEN "ghp_여기에붙여넣기"
 | 결과가 30초 넘게 안 옴 | CLI가 로그인 대기 중일 수 있습니다. 해당 터미널에서 한 번 직접 실행해 로그인하세요 |
 | `'...\npm\gemini" "-p" "...' is not recognized` | 예전 버전(1.3.1 이전)의 윈도우 인용 버그입니다. `git pull` 로 최신 `bridge/server.mjs` · `bridge/lib/win-cmd.mjs` 를 받으세요 |
 | `종료 코드 1` + `--help` 목록(`--accept-raw-output-risk …`)이 찍힘 | Gemini CLI 가 인자를 거부한 것입니다. 예전 브릿지가 `-p` 에 값을 주지 않아 생겼습니다. `git pull` 로 최신 `bridge/server.mjs` 를 받으세요 (이제 셔틀을 거치지 않고 `-p` 에 항상 값을 넣습니다) |
+| `Gemini CLI is not running in a trusted directory` (종료 코드 55) | 신뢰 목록에 없는 폴더(새로 푼 ZIP)에서 비대화형으로 부른 경우입니다. 최신 `bridge/server.mjs` 는 모든 제미나이 호출에 `--skip-trust` 를 붙입니다 → `git pull` 후 다시 실행. 직접 확인은 `gemini --skip-trust -p "안녕"` |
 | Gemini가 "미설치"인데 `gemini -v` 는 됨 | 셔틀(`gemini.cmd`) 안의 진입 파일을 찾지 못한 경우입니다. `npm i -g @google/gemini-cli` 로 다시 설치하거나 `set GEMINI_CMD=<gemini.js 전체 경로>` 로 지정하세요 |
 | 포트 충돌 | `set PORT=3460` 후 실행, 사무실 화면에서 주소를 `http://localhost:3460` 로 변경 |
 | 시작할 때 `[자동 업데이트]` 가 오래 걸림 | 새 버전을 내려받아 압축을 푸는 중입니다. 한 번만 걸립니다. 계속 느리면 `set NO_AUTO_UPDATE=1` 로 끄고 실행 |

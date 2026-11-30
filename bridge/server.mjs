@@ -285,7 +285,12 @@ function runCommand(bin, args, input, timeoutMs = CLI_TIMEOUT) {
       if (code === 0) resolve({ stdout, stderr, code });
       else {
         // gemini 는 인자 해석에 실패하면 도움말을 찍고 종료 코드 1 로 끝난다 (stdout·stderr 양쪽 다 확인)
-        const hint = isCliHelpOutput(`${stdout}\n${stderr}`) ? ' — CLI가 인자를 거부하고 도움말을 출력했습니다 (--prompt/-p 값 확인)' : '';
+        const hint =
+          code === 55
+            ? ' — 폴더가 신뢰되지 않아 중단되었습니다 (--skip-trust 확인)'
+            : isCliHelpOutput(`${stdout}\n${stderr}`)
+              ? ' — CLI가 인자를 거부하고 도움말을 출력했습니다 (--prompt/-p 값 확인)'
+              : '';
         const detail = stderr.trim() ? ` — ${stderr.trim().slice(-300)}` : stdout.trim() ? ` — ${stdout.trim().slice(-200)}` : '';
         reject(new Error(`${bin} 종료 코드 ${code}${detail}${hint}`));
       }
@@ -324,10 +329,14 @@ const GEMINI_STDIN_HEAD =
   'Follow the instructions provided above exactly. Output only the format those instructions require.';
 
 function geminiAttempts(prompt) {
+  // `--skip-trust`: gemini 는 신뢰하지 않는 폴더에서 비대화형(headless) 실행을 종료 코드 55 로 끊는다
+  //   (`Gemini CLI is not running in a trusted directory… use --skip-trust`).
+  //   이 서버는 항상 비대화형으로 부르고, 새로 내려받아 푼 폴더(윈도우 ZIP 등)는 신뢰 목록에 없다.
+  //   → 폴더를 영구 신뢰하지 않고 이 실행 한 번만 통과시키도록 매 호출에 붙인다. (2026-12-01)
   return [
-    { args: ['-p', GEMINI_STDIN_HEAD], input: prompt, label: '표준입력(-p 짧은 지시)' },
-    { args: [], input: prompt, label: '표준입력(-p 없이)' },
-    { args: ['-p', prompt], input: '', label: '인자' },
+    { args: ['--skip-trust', '-p', GEMINI_STDIN_HEAD], input: prompt, label: '표준입력(-p 짧은 지시)' },
+    { args: ['--skip-trust'], input: prompt, label: '표준입력(-p 없이)' },
+    { args: ['--skip-trust', '-p', prompt], input: '', label: '인자' },
   ];
 }
 
