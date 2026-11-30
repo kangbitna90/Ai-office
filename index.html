@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+    <meta name="theme-color" content="#eef2f7" />
+    <meta
+      name="description"
+      content="빛나님 AI 사무실 — 호시 부장이 제미나이·챗지피티·클로드와 협업하는 2D 사무실 시뮬레이터"
+    />
+    <title>빛나님 AI 사무실 · 호시 부장</title>
+    <script type="module" crossorigin src="./assets/index-Dv0vb2NG.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D0QCXBwT.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="stage" aria-label="빛나님 AI 사무실 평면도"></canvas>
+      <div class="stage-vignette" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><span>ㅎ</span><i></i></div>
+          <div class="brand-text">
+            <h1>빛나님 AI 사무실</h1>
+            <p><b>호시 부장</b><span class="sep">·</span>AI 팀 협업 시뮬레이터</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="modeBtn" class="mode-pill" type="button" data-mode="demo" title="데모 모드 / 로컬 브릿지 전환">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="mode-label">데모 모드</span>
+          </button>
+          <button id="helpBtn" class="ghost-btn" type="button" title="도움말" aria-label="도움말">?</button>
+        </div>
+      </header>
+
+      <aside class="team-panel" id="teamPanel" aria-label="팀 현황">
+        <div class="panel-head">
+          <h2>팀 현황</h2>
+          <span id="taskState" class="task-state" data-state="idle">대기 중</span>
+        </div>
+        <ul class="team-list" id="teamList"></ul>
+        <div class="log-head">
+          <h3>진행 로그</h3>
+          <button id="logClear" class="mini-btn" type="button">지우기</button>
+        </div>
+        <ol class="log-feed" id="logFeed" aria-live="polite"></ol>
+      </aside>
+
+      <button id="logToggle" class="log-toggle" type="button" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+        <span>로그</span><b id="logBadge" hidden>0</b>
+      </button>
+
+      <section id="logSheet" class="log-sheet" hidden aria-label="진행 로그">
+        <div class="sheet-grip" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <h3>진행 로그</h3>
+          <button id="logSheetClose" class="mini-btn" type="button">닫기</button>
+        </div>
+        <ol class="log-feed" id="logFeedMobile"></ol>
+      </section>
+
+      <div class="dock" id="dock">
+        <div class="dock-top">
+          <span class="dock-eyebrow">
+            대표님 지시
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M12 6l6 6-6 6" /></svg>
+            호시 부장
+          </span>
+          <span class="dock-hint">버튼을 누르면 부장이 팀을 움직여요</span>
+        </div>
+        <div class="preset-row" id="presetRow"></div>
+        <form id="cmdForm" class="cmd-form" autocomplete="off">
+          <input
+            id="cmdInput"
+            type="text"
+            maxlength="140"
+            placeholder="예: 다음 주 숏츠 주제 3개만 뽑아줘"
+            aria-label="대표님 지시 입력"
+          />
+          <button type="submit" id="cmdSubmit">
+            <span>지시하기</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+          </button>
+        </form>
+      </div>
+
+      <button id="recenterBtn" class="recenter-btn" type="button" hidden title="전체 보기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5" /></svg>
+        전체 보기
+      </button>
+
+      <div id="modalRoot"></div>
+      <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+    </div>
+  </body>
+</html>
