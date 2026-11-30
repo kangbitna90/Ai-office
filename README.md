@@ -145,6 +145,8 @@ python3 scripts/verify.py
 
 ## 6. 배포 (GitHub Pages 등)
 
+**라이브 데모:** <https://kangbitna90.github.io/Ai-office/> (GitHub Pages · `gh-pages` 브랜치가 `dist/` 를 서빙)
+
 `vite.config.ts` 에 `base: './'` 로 설정되어 있어 **어느 하위 경로에 올려도** 그대로 동작합니다.
 
 ```bash
