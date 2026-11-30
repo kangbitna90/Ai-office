@@ -832,6 +832,7 @@ async function runKanjiModelText(model, prompt) {
     const attempts = geminiAttempts(prompt);
     let lastError = 'Gemini CLI 응답 없음';
     let emptyAnswer = '';
+    const failures = [];
     for (const attempt of attempts) {
       try {
         const res = await runCommand(bin, attempt.args, attempt.input);
@@ -845,14 +846,17 @@ async function runKanjiModelText(model, prompt) {
         // JSON이지만 아무것도 못 본 응답 — 다른 전달 방식으로 한 번 더 시도한다
         emptyAnswer = text;
         lastError = '내용이 빈 응답 (지시가 전달되지 않았을 수 있음)';
+        failures.push(`${attempt.label}: ${lastError}`);
         console.log(`[gemini] ${attempt.label} 전달 결과가 비어 있음 — 다음 방식 시도`);
       } catch (err) {
         lastError = String(err?.message || err);
+        failures.push(`${attempt.label}: ${lastError.slice(0, 200)}`);
         console.log(`[gemini] ${attempt.label} 전달 실패: ${lastError.slice(0, 120)}`);
       }
     }
     if (emptyAnswer) return emptyAnswer;
-    throw new Error(lastError);
+    // 마지막 오류만 보이면 첫 방식이 왜 실패했는지 알 수 없다 — 시도별 오류를 모두 남긴다
+    throw new Error(failures.length ? failures.join(' / ') : lastError);
   }
   return askOpenAI(prompt, {
     system: '너는 일본어·한국어 학습 데이터 검수자다. 지시한 JSON 형식만 출력하고 다른 말은 하지 않는다.',
