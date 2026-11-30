@@ -17,6 +17,8 @@
    - AI Studio 엔드포인트 · x-goog-api-key · generationConfig(JSON·temperature 0.1)
    - `AQ.` Vertex Express 키가 401/403(API_KEY_SERVICE_BLOCKED)이면 Vertex 엔드포인트로 재시도(role: user)
    - 둘 다 거절하면 어느 쪽이 어떤 본문으로 거절했는지 그대로 남김 · GOOGLE_API_KEY 별칭
+   - 모델이 내려가 404 NOT_FOUND 면 다음 후보(`gemini-3.8-flash` → `gemini-3-flash` → `gemini-2.5-flash`)로 자동 재시도
+     (`GEMINI_MODEL` 을 직접 지정했을 때는 그 모델만 부른다)
 
 결과: scripts/kanji-test-results.json
 """
@@ -836,8 +838,8 @@ def gemini_api_test():
     run1 = gemini_case(studio_ok, {**base_env, "GEMINI_API_KEY": "AIzaFAKE-test-key-1234"}, kanji_task)
     gem = (run1["health"].get("clis") or {}).get("gemini") or {}
     check(
-        "health reports Gemini API (gemini-2.5-flash)",
-        gem.get("mode") == "api" and gem.get("detail") == "Gemini API (gemini-2.5-flash)",
+        "health reports Gemini API (gemini-3.8-flash)",
+        gem.get("mode") == "api" and gem.get("detail") == "Gemini API (gemini-3.8-flash)",
         gem,
     )
     check("health marks gemini ready without the CLI", gem.get("installed") is True, gem)
@@ -849,7 +851,7 @@ def gemini_api_test():
     reqs = run1["requests"]
     check("exactly one Gemini REST call for one batch", len(reqs) == 1, [r["path"] for r in reqs])
     r0 = reqs[0] if reqs else {"path": "", "headers": {}, "body": {}}
-    check("AI Studio generateContent endpoint is used", r0["path"] == "/v1beta/models/gemini-2.5-flash:generateContent", r0["path"])
+    check("AI Studio generateContent endpoint is used", r0["path"] == "/v1beta/models/gemini-3.8-flash:generateContent", r0["path"])
     check("key travels in the x-goog-api-key header", r0["headers"].get("x-goog-api-key") == "AIzaFAKE-test-key-1234", r0["headers"].get("x-goog-api-key"))
     gc = r0["body"].get("generationConfig") or {}
     check("jsonMode sets responseMimeType=application/json", gc.get("responseMimeType") == "application/json", gc)
@@ -863,7 +865,7 @@ def gemini_api_test():
     )
     md = (((run1["detail"] or {}).get("deliverable") or {}).get("body")) or ""
     check("report is built from the API JSON answer", "## 검수 범위" in md and "日" in md, md[:200])
-    check("bridge log shows the API answer", "Gemini API (gemini-2.5-flash) 응답" in "".join(run1["logs"]), "".join(run1["logs"])[-300:])
+    check("bridge log shows the API answer", "Gemini API (gemini-3.8-flash) 응답" in "".join(run1["logs"]), "".join(run1["logs"])[-300:])
 
     # ── 2. `AQ.` Vertex Express 키: AI Studio 403 → Vertex 재시도 ──
     def aq_responder(path, body):
@@ -933,6 +935,56 @@ def gemini_api_test():
         "vertex-blocked" in joined3 and "/v1/publishers/google/models" in joined3,
         joined3[-600:],
     )
+
+    # ── 4. 모델이 내려간 경우(404 NOT_FOUND) → 다음 후보 모델로 자동 재시도 ──
+    #   윈도우 터미널 실제 오류: models/gemini-2.5-flash is no longer available to new users
+    def retired_model(path, body):
+        if "/gemini-3.8-flash" in path:
+            return 404, {
+                "error": {
+                    "code": 404,
+                    "status": "NOT_FOUND",
+                    "message": "This model models/gemini-3.8-flash is no longer available to new users.",
+                }
+            }
+        return 200, gemini_candidates(["日"], GEMINI_FINDINGS)
+
+    plain_task = {"prompt": "제미나이로 한 줄 요약만 해줘", "activeAgents": ["gemini"]}
+    run4 = gemini_case(retired_model, {**base_env, "GEMINI_API_KEY": "AIzaFAKE-retired-key"}, plain_task)
+    reqs4 = run4["requests"]
+    check(
+        "404 NOT_FOUND: default model (gemini-3.8-flash) is tried first",
+        bool(reqs4) and reqs4[0]["path"] == "/v1beta/models/gemini-3.8-flash:generateContent",
+        [r["path"] for r in reqs4],
+    )
+    check(
+        "404 NOT_FOUND: the next model (gemini-3-flash) is tried automatically",
+        len(reqs4) > 1 and reqs4[1]["path"] == "/v1beta/models/gemini-3-flash:generateContent",
+        [r["path"] for r in reqs4],
+    )
+    check(
+        "404 NOT_FOUND: task finishes on the fallback model",
+        (run4["detail"] or {}).get("status") == "done",
+        (run4["detail"] or {}).get("status") or "".join(run4["logs"])[-400:],
+    )
+    check("bridge log says it moved to the next model", "gemini-3-flash 로 다시 시도" in "".join(run4["logs"]), "".join(run4["logs"])[-400:])
+
+    # ── 5. GEMINI_MODEL 을 직접 지정했으면 404 라도 다른 모델로 바꾸지 않는다 ──
+    def all_missing(path, body):
+        return 404, {"error": {"code": 404, "status": "NOT_FOUND", "message": "model not found"}}
+
+    run5 = gemini_case(
+        all_missing,
+        {**base_env, "GEMINI_API_KEY": "AIzaFAKE-retired-key", "GEMINI_MODEL": "gemini-2.5-pro"},
+        plain_task,
+    )
+    reqs5 = run5["requests"]
+    check(
+        "explicit GEMINI_MODEL: only that model is called",
+        bool(reqs5) and all("gemini-2.5-pro" in r["path"] for r in reqs5),
+        [r["path"] for r in reqs5],
+    )
+    check("explicit GEMINI_MODEL: no silent switch to another model", "다시 시도" not in "".join(run5["logs"]), "".join(run5["logs"])[-400:])
 
 
 def main():

@@ -49,7 +49,7 @@ const CLI_TIMEOUT = Number(process.env.CLI_TIMEOUT_MS || 240000);
  *   · GEMINI_API_BASE/GEMINI_VERTEX_BASE 는 시험용 주소 바꾸기 (기본값은 구글 주소).
  */
 const geminiApiKey = () => String(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
-const geminiModel = () => String(process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+const geminiModel = () => String(process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim();
 const geminiApiBase = () =>
   String(process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com').replace(/\/+$/, '');
 const geminiVertexBase = () =>
@@ -414,6 +414,25 @@ function geminiAnswerText(raw) {
   throw new Error(`Gemini 응답이 비었습니다 — ${String(raw).slice(0, 200)}`);
 }
 
+/* 기본 모델이 내려가면(404 NOT_FOUND) 다음 후보로 넘어간다 — 구글의 모델 이름 변경 대응
+ *   윈도우 터미널에서 실제로 난 오류 (2026-12-01):
+ *   404 NOT_FOUND: This model models/gemini-2.5-flash is no longer available to new users.
+ *   Please update your code to use models/gemini-3.8-flash for the latest features and improvements.
+ */
+const GEMINI_MODEL_FALLBACKS = ['gemini-3.8-flash', 'gemini-3-flash', 'gemini-2.5-flash'];
+const geminiModelMissing = (res) =>
+  !!res && res.status === 404 && /NOT_FOUND|not\s*found|no longer available/i.test(String(res.raw || ''));
+
+/**
+ * 이번 호출에서 시도할 모델 목록 — 첫 번째가 요청한 모델, 뒤는 404 NOT_FOUND 때 넘어갈 다음 후보.
+ *   · GEMINI_MODEL 을 직접 지정했으면 그 모델만 쓴다 (사용자가 고른 모델을 조용히 바꾸지 않는다).
+ */
+function geminiModelChain(requested) {
+  const explicit = String(process.env.GEMINI_MODEL || '').trim();
+  if (explicit) return [requested];
+  return [requested, ...GEMINI_MODEL_FALLBACKS.filter((m) => m !== requested)];
+}
+
 /**
  * Gemini 를 REST API 로 직접 부른다 (gemini.cmd · cmd.exe · TTY 없이).
  *
@@ -422,6 +441,8 @@ function geminiAnswerText(raw) {
  *    `aiplatform.googleapis.com/v1/publishers/google/models/<model>:generateContent` 로 한 번 더
  *    (이때 contents 에 `role: 'user'` 를 붙인다 — Vertex 형식)
  * 3) 둘 다 실패하면 어느 쪽이 어떤 본문으로 거절했는지 그대로 남긴다.
+ * 4) 404 NOT_FOUND(모델이 더 이상 없음)면 GEMINI_MODEL_FALLBACKS 의 다음 모델로 한 번 더 시도한다.
+ *    (GEMINI_MODEL 을 직접 지정했다면 그 모델만 쓴다)
  */
 async function askGeminiApi(prompt, opts = {}) {
   const key = geminiApiKey();
@@ -439,10 +460,12 @@ async function askGeminiApi(prompt, opts = {}) {
     if (system) body.systemInstruction = { parts: [{ text: system }] };
     return body;
   };
-  const boom = (message) => {
+  const boom = (message, extra = null) => {
     // 태스크 로그는 120자에서 잘린다 — 원문은 브릿지 콘솔에 그대로 남긴다
     console.log(`[gemini] ${message}`);
-    return new Error(message);
+    const err = new Error(message);
+    if (extra) Object.assign(err, extra);
+    return err;
   };
   const post = async (url, withRole) => {
     const res = await fetch(url, {
@@ -455,40 +478,61 @@ async function askGeminiApi(prompt, opts = {}) {
     return { ok: res.ok, status: res.status, raw };
   };
 
-  const studioUrl = `${geminiApiBase()}/v1beta/models/${model}:generateContent`;
-  let first;
-  try {
-    first = await post(studioUrl, false);
-  } catch (err) {
-    throw boom(`Gemini API 연결 실패 (${studioUrl}) — ${String(err?.message || err)}`);
-  }
-  if (first.ok) {
-    const text = geminiAnswerText(first.raw);
-    console.log(`[gemini] Gemini API (${model}) 응답 ${text.length}자`);
-    return text;
-  }
-
-  const blocked = /API_KEY_SERVICE_BLOCKED|ACCESS_TOKEN_TYPE_UNSUPPORTED/i.test(first.raw);
-  if ((first.status === 401 || first.status === 403) && (blocked || /^AQ\./.test(key))) {
-    const vertexUrl = `${geminiVertexBase()}/v1/publishers/google/models/${model}:generateContent`;
-    let second;
+  // 한 모델로 부른다: AI Studio → (권한 거절이면) Vertex
+  const attemptModel = async (modelName) => {
+    const studioUrl = `${geminiApiBase()}/v1beta/models/${modelName}:generateContent`;
+    let first;
     try {
-      second = await post(vertexUrl, true);
+      first = await post(studioUrl, false);
     } catch (err) {
-      throw boom(
-        `Gemini API 실패 — AI Studio(${studioUrl}) ${first.status}: ${first.raw.slice(0, 400)} / Vertex(${vertexUrl}) 연결 실패: ${String(err?.message || err)}`,
-      );
+      throw boom(`Gemini API 연결 실패 (${studioUrl}) — ${String(err?.message || err)}`);
     }
-    if (second.ok) {
-      const text = geminiAnswerText(second.raw);
-      console.log(`[gemini] Gemini API (${model}) Vertex 경로로 응답 ${text.length}자`);
+    if (first.ok) {
+      const text = geminiAnswerText(first.raw);
+      console.log(`[gemini] Gemini API (${modelName}) 응답 ${text.length}자`);
       return text;
     }
+
+    const blocked = /API_KEY_SERVICE_BLOCKED|ACCESS_TOKEN_TYPE_UNSUPPORTED/i.test(first.raw);
+    if ((first.status === 401 || first.status === 403) && (blocked || /^AQ\./.test(key))) {
+      const vertexUrl = `${geminiVertexBase()}/v1/publishers/google/models/${modelName}:generateContent`;
+      let second;
+      try {
+        second = await post(vertexUrl, true);
+      } catch (err) {
+        throw boom(
+          `Gemini API 실패 — AI Studio(${studioUrl}) ${first.status}: ${first.raw.slice(0, 400)} / Vertex(${vertexUrl}) 연결 실패: ${String(err?.message || err)}`,
+        );
+      }
+      if (second.ok) {
+        const text = geminiAnswerText(second.raw);
+        console.log(`[gemini] Gemini API (${modelName}) Vertex 경로로 응답 ${text.length}자`);
+        return text;
+      }
+      throw boom(
+        `Gemini API 실패 — AI Studio(${studioUrl}) ${first.status}: ${first.raw.slice(0, 400)} / Vertex(${vertexUrl}) ${second.status}: ${second.raw.slice(0, 400)}`,
+        geminiModelMissing(second) ? { modelMissing: true } : null,
+      );
+    }
     throw boom(
-      `Gemini API 실패 — AI Studio(${studioUrl}) ${first.status}: ${first.raw.slice(0, 400)} / Vertex(${vertexUrl}) ${second.status}: ${second.raw.slice(0, 400)}`,
+      `Gemini API ${first.status} (AI Studio ${studioUrl}): ${first.raw.slice(0, 400)}`,
+      geminiModelMissing(first) ? { modelMissing: true } : null,
     );
+  };
+
+  const models = geminiModelChain(model);
+  let lastError = null;
+  for (let i = 0; i < models.length; i += 1) {
+    try {
+      return await attemptModel(models[i]);
+    } catch (err) {
+      lastError = err;
+      const next = models[i + 1];
+      if (!err?.modelMissing || !next) throw err;
+      console.log(`[gemini] ${models[i]} 모델을 쓸 수 없습니다 (404 NOT_FOUND) — ${next} 로 다시 시도`);
+    }
   }
-  throw boom(`Gemini API ${first.status} (AI Studio ${studioUrl}): ${first.raw.slice(0, 400)}`);
+  throw lastError || boom('Gemini API 실패');
 }
 
 /** Gemini 를 쓸 수 없는 이유 — 태스크 로그·보고서에 그대로 싣는다 */

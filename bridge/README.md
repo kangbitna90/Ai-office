@@ -41,8 +41,11 @@ setx GEMINI_API_KEY "AIza...발급받은키"
 rem Vertex Express 키(AQ. 로 시작)도 같은 자리에 넣으면 됩니다
 ```
 
-`setx` 후에는 **새 터미널**에서 브릿지를 실행하세요. 시작 화면에 `Gemini    Gemini API (gemini-2.5-flash)` 로 나오면 연결된 것입니다.
+`setx` 후에는 **새 터미널**에서 브릿지를 실행하세요. 시작 화면에 `Gemini    Gemini API (gemini-3.8-flash)` 로 나오면 연결된 것입니다.
 모델을 바꾸려면 `setx GEMINI_MODEL "gemini-2.5-pro"`.
+
+> 기본 모델은 `gemini-3.8-flash` 입니다. 구글이 모델을 내리면(`404 NOT_FOUND: ... is no longer available`) 브릿지가
+> `gemini-3-flash` → `gemini-2.5-flash` 순서로 다음 후보를 한 번 더 시도합니다. `GEMINI_MODEL` 로 직접 지정했다면 그 모델만 씁니다.
 
 > `AQ.` 로 시작하는 Vertex Express 키가 AI Studio 주소에서 403(`API_KEY_SERVICE_BLOCKED`)으로 막히면
 > 브릿지가 Vertex 주소(`aiplatform.googleapis.com`)로 한 번 더 부릅니다. 둘 다 실패하면 두 응답 본문을 그대로 보여 줍니다.
