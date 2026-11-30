@@ -133,6 +133,29 @@ def run():
             page.click(".modal .modal-close")
             page.wait_for_timeout(300)
 
+            # 로컬 브릿지 모달 — GitHub 공용 우체통 상태 줄
+            page.click("#modeBtn")
+            page.wait_for_timeout(600)
+            bridge_text = page.inner_text("#bridgeStatus")
+            check(
+                "bridge modal lists GitHub 공용 우체통",
+                "GitHub 공용 우체통" in bridge_text,
+                bridge_text.replace("\n", " | "),
+            )
+            check(
+                "sync row explains it needs GITHUB_TOKEN or git",
+                "브릿지 연결 후 확인" in bridge_text or "GITHUB_TOKEN" in bridge_text,
+                bridge_text.replace("\n", " | "),
+            )
+            sync_hint = page.inner_text("#syncHint")
+            check(
+                "sync hint line exists",
+                bool(sync_hint.strip()),
+                sync_hint,
+            )
+            page.click(".modal .modal-close")
+            page.wait_for_timeout(300)
+
             # dispatch a preset
             page.click('.preset-chip[data-preset="kaimono"]')
             page.wait_for_timeout(500)

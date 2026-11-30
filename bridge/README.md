@@ -118,10 +118,111 @@ Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽�
 | --- | --- |
 | `bridge/out/<작업id>.md` | 마크다운 결과물 (그대로 복사해 사용) |
 | `bridge/tasks/outbox/<작업id>.json` | 프롬프트·본문·상태가 담긴 JSON |
+| `bridge/sync/outbox/<id>.md` · `.json` | GitHub 공용 우체통으로 같이 올라가는 사본 |
 
 ---
 
-## 5. `tasks/inbox.json` 으로 지시하기
+## 5. GitHub 공용 우체통 — 호시와 복붙 없이 주고받기
+
+브릿지가 `kangbitna90/Ai-office` 저장소의 **`bridge/sync/` 폴더를 공용 책상**으로 씁니다.
+윈도우 PC와 호시(폰)가 같은 폴더를 보기 때문에 복사·붙여넣기가 필요 없습니다.
+
+```
+호시(폰)
+  └─ bridge/sync/inbox/hoshi-001.json  올림
+        ↓  브릿지가 15초마다 확인
+     윈도우 PC: 제미나이 → 챗지피티 → 클로드 실행
+        ↓
+  └─ bridge/sync/outbox/hoshi-001.md · hoshi-001.json  자동 업로드
+        ↓  호시가 읽고 3차 교차검수 → 폰으로 보고
+```
+
+- **PC 사무실 화면에서 시킨 작업도** 끝나면 자동으로 `bridge/sync/outbox/<작업id>.md` · `.json` 으로 올라갑니다.
+- 받은 지시는 한 번만 실행됩니다. 처리 기록은 `bridge/sync/.state.json`(내 PC에만 저장, GitHub 에는 안 올라감)에 남습니다.
+- 올리기 직전에 `ghp_...` · `sk-...` 처럼 보이는 토큰·키 문자열은 `[REDACTED]` 로 가립니다. **그래도 저장소는 공개이니 지시문에 개인정보나 비밀번호를 쓰지 마세요.**
+
+### ① 한 번만 설정 (윈도우)
+
+브릿지는 두 가지 방법 중 **되는 것을 자동으로** 고릅니다.
+
+| 방법 | 준비 | 언제 쓰나 |
+| --- | --- | --- |
+| **A. 토큰 (권장)** | `setx GITHUB_TOKEN "ghp_..."` | ZIP 으로 받아서 `git` 이 없어도 됨 |
+| **B. git** | 그냥 `git clone` 으로 받고 GitHub 로그인 돼 있으면 끝 | 이미 git 으로 쓰는 경우 |
+
+#### A. 토큰 만들기 (`GITHUB_TOKEN`)
+
+1. <https://github.com/settings/tokens> 접속 → **Generate new token**
+   - **Tokens (classic)** → 이름 `ai-office-bridge`, 만료일 원하는 대로 → 권한 **`repo`** 체크 → Generate
+   - 또는 **Fine-grained tokens** → Repository access: **Only select repositories → `Ai-office`**
+     → Permissions → **Contents: Read and write** 만 켜면 됩니다.
+2. 만들어진 `ghp_...` 값을 윈도우 명령 프롬프트(cmd)에서 한 번만 등록:
+
+```bat
+setx GITHUB_TOKEN "ghp_여기에붙여넣기"
+```
+
+3. **새 터미널**을 열고 `bridge\start-windows.bat` 을 다시 실행합니다. (`setx` 는 새 창부터 적용)
+
+> 토큰은 이 PC의 환경변수에만 저장되고 저장소에는 절대 올라가지 않습니다.
+> 채팅·메모·`bridge/sync/` 어디에도 토큰을 적지 마세요.
+
+#### B. git 으로 쓰기
+
+`git clone https://github.com/kangbitna90/Ai-office.git` 로 받은 폴더라면
+`GITHUB_TOKEN` 없이도 `origin` 으로 commit/push 해서 주고받습니다.
+(Windows Git Credential Manager 에 로그인돼 있어야 합니다. 처음 push 할 때 로그인 창이 뜹니다.)
+
+### ② 확인
+
+브릿지를 켜면 검은 창에 한 줄이 나옵니다.
+
+```
+우체통    GitHub 토큰 연결 · kangbitna90/Ai-office@main (15초마다 확인)
+```
+
+사무실 화면 오른쪽 위 **모드 버튼 → 로컬 브릿지 연결** 창에서도 볼 수 있습니다.
+
+| 표시 | 뜻 |
+| --- | --- |
+| `연결됨 (token)` | `GITHUB_TOKEN` 으로 연결됨 |
+| `연결됨 (git)` | git 저장소로 연결됨 |
+| `미설정 — GITHUB_TOKEN 또는 git 로그인 필요` | 위 A 또는 B 를 하면 됩니다 |
+
+`http://localhost:3456/api/health` 의 `sync` 항목에서도 같은 상태(`mode`, `lastSyncAt`, `lastError`)를 볼 수 있습니다.
+
+### ③ 지시 파일 형식 (`bridge/sync/inbox/*.json`)
+
+호시가 올리는 파일은 아래 모양입니다. `id` 가 결과 파일 이름이 됩니다.
+
+```json
+{
+  "id": "hoshi-20261130-001",
+  "prompt": "다음 주 유튜브 숏츠 주제 3개 뽑아줘",
+  "title": "숏츠 주제",
+  "skipAgents": ["claude"],
+  "mode": "kanji-crosscheck",
+  "createdAt": "2026-11-30T22:00:00.000Z"
+}
+```
+
+- `prompt` 만 있으면 실행됩니다. `skipAgents` · `mode` 는 생략 가능합니다.
+- 결과는 `bridge/sync/outbox/<id>.md`(보고서) 와 `<id>.json`(`status`, `body`, `prompt` 포함)으로 올라갑니다.
+- 접수되면 먼저 `status: "running"` 이 올라가고, 끝나면 `status: "done"`(또는 `error`)으로 바뀝니다.
+
+### ④ 잘 안 될 때
+
+| 증상 | 확인할 것 |
+| --- | --- |
+| `미설정 — GITHUB_TOKEN 또는 git 로그인 필요` | `setx` 후 **새 터미널**에서 브릿지를 다시 켰는지. `echo %GITHUB_TOKEN%` 로 확인 |
+| `최근 문제: GitHub GET ... → 401` | 토큰 오타·만료. 새 토큰으로 `setx` 다시 |
+| `→ 403` / `→ 404` | 토큰 권한에 **Contents: Read and write** 가 있는지, 저장소 이름이 `Ai-office` 가 맞는지 |
+| 지시를 올렸는데 반응이 없음 | 브릿지 창이 켜져 있는지, 15초 정도 기다렸는지. `bridge/sync/inbox` 파일 이름이 `.json` 인지 |
+| 결과가 안 올라감 | 브릿지 로그의 `GitHub 우체통 업로드 실패` 줄 확인. 인터넷·방화벽 확인 |
+
+---
+
+## 6. `tasks/inbox.json` 으로 지시하기
 
 화면을 열지 않고 파일로 지시할 수도 있습니다. `bridge/tasks/inbox.json`:
 
@@ -139,7 +240,7 @@ Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽�
 
 ---
 
-## 6. 문제 해결
+## 7. 문제 해결
 
 | 증상 | 확인할 것 |
 | --- | --- |
@@ -172,15 +273,19 @@ node server.mjs
 
 ---
 
-## 7. 구조
+## 8. 구조
 
 ```
 bridge/
-├─ server.mjs          브릿지 본체 (HTTP + WebSocket + CLI 실행 + inbox 감시)
+├─ server.mjs          브릿지 본체 (HTTP + WebSocket + CLI 실행 + inbox 감시 + GitHub 우체통)
 ├─ start-windows.bat   윈도우 실행 파일
 ├─ tasks/
-│  ├─ inbox.json       파일로 지시 넣는 곳
-│  └─ outbox/          결과 JSON
+│  ├─ inbox.json       파일로 지시 넣는 곳 (이 PC 에서만)
+│  └─ outbox/          결과 JSON (이 PC 에서만)
+├─ sync/
+│  ├─ inbox/           호시가 올리는 지시 JSON (GitHub 와 같은 폴더)
+│  ├─ outbox/          결과 MD·JSON (자동 업로드)
+│  └─ .state.json      처리 기록 (이 PC 에만, .gitignore)
 └─ out/                결과 마크다운
 ```
 
@@ -188,11 +293,13 @@ bridge/
 
 | 메서드 | 경로 | 설명 |
 | --- | --- | --- |
-| GET | `/api/health` | 상태 + 설치된 CLI 확인 |
+| GET | `/api/health` | 상태 + 설치된 CLI + GitHub 우체통(`sync`) 상태 |
 | POST | `/api/task` | `{ "prompt": "...", "skipAgents": ["claude"], "mode": "kanji-crosscheck" }` → 작업 생성 |
 | GET | `/api/task/:id` | 진행 상태·로그·결과물 |
 | POST | `/api/task/:id/revision` | `{ "instruction": "...", "skipAgents": ["claude"] }` → 수정 재실행 (skip 설정은 원 작업에서 이어받음) |
 | GET | `/api/tasks` | 최근 작업 목록 |
+| GET | `/api/sync` | GitHub 우체통 상태만 보기 |
+| POST | `/api/sync/now` | 15초를 기다리지 않고 지금 한 번 확인 |
 | WS | `/ws` | 작업 상태 실시간 브로드캐스트 |
 
 ---
@@ -202,3 +309,5 @@ bridge/
 - 기본 바인딩은 `127.0.0.1` 입니다. 이 PC 밖에서는 접근할 수 없습니다.
 - 브릿지는 **이 PC의 CLI를 실행**할 수 있으므로, 신뢰하는 네트워크에서만 `HOST=0.0.0.0` 을 사용하세요.
 - 사무실 화면은 브릿지에 작업을 보낼 뿐, 파일을 임의로 읽거나 지우지 않습니다. 결과물은 `out/` 에만 저장됩니다.
+- `.gitignore` 는 `GITHUB_TOKEN`·`.state.json`·업로드 사본을 GitHub 에 올리지 않도록 막습니다.
+  (`git` 모드에서는 우체통 파일만 `git add -f` 로 골라 commit 합니다.)

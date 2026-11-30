@@ -111,6 +111,18 @@ export interface BridgeHealth {
     gemini?: BridgeAgentStatus;
     openai?: { installed: boolean; model?: string; detail?: string };
   };
+  /** GitHub 공용 우체통 (호시 ↔ PC) 상태 */
+  sync?: {
+    enabled: boolean;
+    mode: 'token' | 'git' | 'none';
+    repo?: string;
+    branch?: string;
+    lastSyncAt?: string | null;
+    lastCheckAt?: string | null;
+    lastError?: string | null;
+    pending?: number;
+    reason?: string | null;
+  };
 }
 
 export interface BridgeTaskResult {

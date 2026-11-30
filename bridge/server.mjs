@@ -10,6 +10,8 @@
  *  2) POST /api/task 로 받은 지시를 Claude Code · Gemini CLI · OpenAI 로 실행
  *  3) tasks/inbox.json 에 적어둔 지시도 감시해서 실행
  *  4) 결과를 out/<id>.md, tasks/outbox/<id>.json 으로 저장
+ *  5) GitHub 공용 우체통(bridge/sync/inbox → outbox)을 15초마다 확인해
+ *     호시(폰)가 올린 지시를 실행하고 결과를 되돌려 올림 (복붙 없이 주고받기)
  *
  * 외부 패키지 없이 Node 18+ 만으로 동작합니다.
  */
@@ -21,7 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const argPort = (() => {
   const i = process.argv.indexOf('--port');
   return i >= 0 ? Number(process.argv[i + 1]) : NaN;
@@ -37,6 +39,21 @@ const OUTBOX = path.join(TASKS_DIR, 'outbox');
 const STATE_FILE = path.join(TASKS_DIR, '.state.json');
 const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 const CLI_TIMEOUT = Number(process.env.CLI_TIMEOUT_MS || 240000);
+
+/* GitHub 공용 우체통 — 저장소·경로·인증 방식 */
+const SYNC_ALLOW_DRY = /^(1|true|yes|on)$/i.test(String(process.env.SYNC_ALLOW_DRY || ''));
+const SYNC = {
+  repo: String(process.env.SYNC_REPO || 'kangbitna90/Ai-office').trim(),
+  branch: String(process.env.SYNC_BRANCH || 'main').trim(),
+  inboxDir: 'bridge/sync/inbox',
+  outboxDir: 'bridge/sync/outbox',
+  repoRoot: process.env.SYNC_REPO_ROOT ? path.resolve(process.env.SYNC_REPO_ROOT) : path.join(__dirname, '..'),
+  api: String(process.env.GITHUB_API_BASE || 'https://api.github.com').replace(/\/+$/, ''),
+  token: String(process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '').trim(),
+  intervalMs: Math.max(500, Number(process.env.SYNC_INTERVAL_MS || 15000)),
+};
+const SYNC_STATE_FILE = path.join(__dirname, 'sync', '.state.json');
+const SYNC_MIRROR_OUTBOX = path.join(SYNC.repoRoot, 'bridge', 'sync', 'outbox');
 
 const STAGES = ['gemini', 'gpt', 'claude'];
 const AGENT_LABEL = { gemini: '제미나이', gpt: '챗지피티', claude: '클로드' };
@@ -73,6 +90,7 @@ function publicTask(t) {
     deliverable: t.deliverable || null,
     skipped: t.skippedAgents || [],
     mode: t.mode || null,
+    source: t.source || 'pc',
     error: t.error || null,
     createdAt: t.createdAt,
     updatedAt: t.updatedAt,
@@ -545,6 +563,12 @@ async function executeTask(task) {
     } catch (err) {
       log(task, 'system', `결과 저장 실패: ${err.message}`);
     }
+    try {
+      // GitHub 공용 우체통에도 결과를 되돌려 올린다 (미설정이면 로그만 남기고 로컬은 그대로)
+      await publishTask(task);
+    } catch (err) {
+      log(task, 'sync', `GitHub 우체통 업로드 실패: ${String(err?.message || err).slice(0, 200)}`);
+    }
     broadcast({ type: 'task', task: publicTask(task) });
   }
 }
@@ -571,6 +595,8 @@ function createTask(prompt, title, options = {}) {
     stages,
     skippedAgents: STAGES.filter((s) => !stages.includes(s)),
     mode,
+    source: options.source || 'pc',
+    syncId: options.syncId || null,
     claudeSkipped: false,
     deliverable: null,
     error: null,
@@ -586,6 +612,468 @@ function createTask(prompt, title, options = {}) {
     log(task, 'system', '빛나는 일본어 교차검수 — 오류 후보·개선점·확인 필요 형식으로 정리합니다');
   }
   return enqueue(task);
+}
+
+/* ───────────── GitHub 공용 우체통 (호시 ↔ 이 PC, 양방향) ─────────────
+ *
+ *  호시(폰)                GitHub kangbitna90/Ai-office (main)          이 PC 브릿지
+ *  지시 작성   ──▶   bridge/sync/inbox/<id>.json   ──▶   15초마다 확인 → 실행
+ *  결과 확인   ◀──   bridge/sync/outbox/<id>.md ·json ◀──   모든 작업 결과 자동 업로드
+ *
+ *  · GITHUB_TOKEN 이 있으면 REST Contents API 사용 (git 없이 ZIP 으로 받아도 동작)
+ *  · 토큰이 없고 이 폴더가 git 저장소면 git CLI 로 fetch / commit / push
+ *  · 저장소가 공개(public)이므로 올리기 직전에 토큰·키 모양의 문자열을 가림
+ */
+
+const syncState = {
+  mode: 'none', // 'token' | 'git' | 'none'
+  enabled: false,
+  reason: '',
+  lastSyncAt: null,
+  lastCheckAt: null,
+  lastError: null,
+  processed: {},
+  busy: false,
+};
+
+function syncStatus() {
+  const pending = Object.values(syncState.processed || {}).filter(
+    (p) => p && (p.status === 'queued' || p.status === 'running' || p.status === 'uploading'),
+  ).length;
+  return {
+    enabled: syncState.enabled,
+    mode: syncState.mode,
+    repo: SYNC.repo,
+    branch: SYNC.branch,
+    inbox: SYNC.inboxDir,
+    outbox: SYNC.outboxDir,
+    lastSyncAt: syncState.lastSyncAt,
+    lastCheckAt: syncState.lastCheckAt,
+    lastError: syncState.lastError,
+    pending,
+    reason: syncState.reason || null,
+    intervalSec: Math.round(SYNC.intervalMs / 1000),
+  };
+}
+
+/** 공개 저장소에 올리기 직전, 토큰·키 모양 문자열을 가린다 */
+function redactSecrets(text) {
+  return String(text)
+    .replace(/gh[pousr]_[A-Za-z0-9]{20,}/g, '[REDACTED_GITHUB_TOKEN]')
+    .replace(/github_pat_[A-Za-z0-9_]{20,}/g, '[REDACTED_GITHUB_TOKEN]')
+    .replace(/sk-[A-Za-z0-9_-]{20,}/g, '[REDACTED_API_KEY]')
+    .replace(/AKIA[0-9A-Z]{16}/g, '[REDACTED_AWS_KEY]')
+    .replace(/xox[baprs]-[A-Za-z0-9-]{10,}/g, '[REDACTED_SLACK_TOKEN]')
+    .replace(/(Bearer\s+)[A-Za-z0-9._-]{20,}/g, '$1[REDACTED]')
+    .replace(/((?:--?|\b)token\s*[=:]\s*)[A-Za-z0-9._-]{16,}/gi, '$1[REDACTED]');
+}
+
+async function loadSyncState() {
+  try {
+    const data = JSON.parse(await fs.readFile(SYNC_STATE_FILE, 'utf8'));
+    if (data && typeof data === 'object') {
+      if (data.processed && typeof data.processed === 'object') syncState.processed = data.processed;
+      if (data.lastSyncAt) syncState.lastSyncAt = data.lastSyncAt;
+    }
+  } catch {
+    /* first run */
+  }
+}
+
+async function saveSyncState() {
+  try {
+    await fs.mkdir(path.dirname(SYNC_STATE_FILE), { recursive: true });
+    const entries = Object.entries(syncState.processed || {});
+    if (entries.length > 400) syncState.processed = Object.fromEntries(entries.slice(-400));
+    await fs.writeFile(
+      SYNC_STATE_FILE,
+      JSON.stringify({ processed: syncState.processed, lastSyncAt: syncState.lastSyncAt }, null, 2),
+      'utf8',
+    );
+  } catch {
+    /* local state is best-effort */
+  }
+}
+
+/* ── git 모드 ── */
+
+function git(args, timeoutMs = 60000) {
+  return new Promise((resolve, reject) => {
+    execFile('git', args, { cwd: SYNC.repoRoot, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 }, (err, stdout, stderr) => {
+      if (err) {
+        const tail = String(stderr || '').trim().slice(0, 300);
+        reject(new Error(`${err.message}${tail ? ` — ${tail}` : ''}`));
+        return;
+      }
+      resolve({ stdout: String(stdout || ''), stderr: String(stderr || '') });
+    });
+  });
+}
+
+/** origin 이 우리 우체통 저장소를 가리키는 git 작업 폴더인지 확인 */
+async function gitUsable() {
+  if (!existsSync(path.join(SYNC.repoRoot, '.git'))) {
+    return { ok: false, why: 'git 저장소가 아닙니다 (.git 없음)' };
+  }
+  try {
+    await git(['rev-parse', '--is-inside-work-tree'], 15000);
+    const remote = (await git(['remote', 'get-url', 'origin'], 15000)).stdout.trim();
+    if (!remote) return { ok: false, why: 'git origin 원격이 없습니다' };
+    const norm = remote.replace(/\.git$/i, '').replace(/^.*github\.com[/:]/i, '').toLowerCase();
+    const base = path.basename(remote).replace(/\.git$/i, '').toLowerCase();
+    const repoName = SYNC.repo.split('/').pop().toLowerCase();
+    if (norm !== SYNC.repo.toLowerCase() && base !== repoName) {
+      return { ok: false, why: `origin(${remote}) 이 ${SYNC.repo} 가 아닙니다` };
+    }
+    await git(['fetch', '--quiet', 'origin', SYNC.branch], 30000);
+    return { ok: true, remote };
+  } catch (err) {
+    return { ok: false, why: `git 사용 불가: ${String(err?.message || err).split('\n')[0].slice(0, 180)}` };
+  }
+}
+
+/** 우체통 파일만 골라 커밋하고 push (다른 변경은 건드리지 않음) */
+async function gitCommitPush(paths, message) {
+  await git(['add', '-f', '--', ...paths]);
+  try {
+    await git(['commit', '-m', message, '--only', '--', ...paths]);
+  } catch (err) {
+    const detail = String(err?.message || '').toLowerCase();
+    if (!detail.includes('nothing to commit') && !detail.includes('no changes added')) throw err;
+    return; // 내용이 그대로면 커밋할 것이 없다
+  }
+  try {
+    await git(['push', '--quiet', 'origin', `HEAD:${SYNC.branch}`], 45000);
+  } catch (pushErr) {
+    // 호시가 그사이 새 지시를 올렸을 수 있다 → 원격을 따라가고 한 번만 재시도
+    await git(['fetch', '--quiet', 'origin', SYNC.branch], 30000);
+    const changed = (await git(['status', '--porcelain'])).stdout
+      .split('\n')
+      .map((line) => line.slice(3).trim())
+      .filter(Boolean)
+      .filter((p) => !paths.includes(p));
+    if (changed.length) {
+      throw new Error(
+        `원격에 새 커밋이 있고 작업 폴더에 다른 변경(${changed.length}개)이 있어 자동 병합을 멈췄습니다: ${pushErr.message.slice(0, 160)}`,
+      );
+    }
+    await git(['rebase', `origin/${SYNC.branch}`], 45000);
+    await git(['push', '--quiet', 'origin', `HEAD:${SYNC.branch}`], 45000);
+  }
+}
+
+/* ── 원격 읽기 / 쓰기 (모드별) ── */
+
+function ghHeaders() {
+  return {
+    Authorization: `Bearer ${SYNC.token}`,
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'bna-ai-office-bridge',
+  };
+}
+
+async function ghRequest(method, remotePath, body) {
+  const qs = method === 'GET' ? `?ref=${encodeURIComponent(SYNC.branch)}` : '';
+  const res = await fetch(`${SYNC.api}/repos/${SYNC.repo}/contents/${remotePath}${qs}`, {
+    method,
+    headers: body ? { ...ghHeaders(), 'Content-Type': 'application/json' } : ghHeaders(),
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (method === 'GET' && res.status === 404) return { res, notFound: true };
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`GitHub ${method} ${remotePath} → ${res.status} ${text.slice(0, 160)}`);
+  }
+  return { res };
+}
+
+async function remoteRead(remotePath) {
+  if (syncState.mode === 'token') {
+    const { res, notFound } = await ghRequest('GET', remotePath);
+    if (notFound) return null;
+    const data = await res.json();
+    if (Array.isArray(data) || data.type !== 'file') return null;
+    const text = data.content
+      ? Buffer.from(String(data.content).replace(/\s+/g, ''), data.encoding === 'base64' ? 'base64' : 'utf8').toString('utf8')
+      : '';
+    return { text, sha: data.sha };
+  }
+  if (syncState.mode === 'git') {
+    try {
+      const out = await git(['show', `origin/${SYNC.branch}:${remotePath}`], 20000);
+      return { text: out.stdout, sha: '' };
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+async function remoteList(remoteDir) {
+  if (syncState.mode === 'token') {
+    const { res, notFound } = await ghRequest('GET', remoteDir);
+    if (notFound) return [];
+    const data = await res.json();
+    if (!Array.isArray(data)) return [];
+    return data.filter((e) => e && e.type === 'file').map((e) => ({ name: e.name, path: e.path, sha: e.sha }));
+  }
+  if (syncState.mode === 'git') {
+    await git(['fetch', '--quiet', 'origin', SYNC.branch], 30000);
+    const out = await git(['ls-tree', '-r', '--name-only', `origin/${SYNC.branch}`, '--', remoteDir], 20000);
+    return out.stdout
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((p) => ({ name: path.posix.basename(p), path: p }));
+  }
+  return [];
+}
+
+async function tokenPut(files, message) {
+  for (const file of files) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const existing = await remoteRead(file.path).catch(() => null);
+      if (existing && existing.text === file.text) break;
+      const body = {
+        message,
+        content: Buffer.from(file.text, 'utf8').toString('base64'),
+        branch: SYNC.branch,
+      };
+      if (existing?.sha) body.sha = existing.sha;
+      try {
+        await ghRequest('PUT', file.path, body);
+        break;
+      } catch (err) {
+        if (attempt === 0) continue; // sha 충돌 · 일시 오류 → 한 번 더
+        throw err;
+      }
+    }
+  }
+}
+
+async function uploadFiles(files, message) {
+  if (!syncState.enabled) throw new Error('GitHub 우체통이 설정되지 않았습니다');
+  if (syncState.mode === 'token') return tokenPut(files, message);
+  const written = [];
+  for (const file of files) {
+    const abs = path.join(SYNC.repoRoot, file.path);
+    await fs.mkdir(path.dirname(abs), { recursive: true });
+    await fs.writeFile(abs, file.text, 'utf8');
+    written.push(file.path);
+  }
+  return gitCommitPush(written, message);
+}
+
+/** 같은 id 의 결과가 이미 완료/실패로 올라와 있으면 다시 실행하지 않는다 */
+async function remoteOutboxStatus(id) {
+  const found = await remoteRead(`${SYNC.outboxDir}/${id}.json`).catch(() => null);
+  if (!found) return null;
+  try {
+    const parsed = JSON.parse(found.text);
+    return { status: String(parsed?.status || ''), at: parsed?.finishedAt || parsed?.receivedAt || null };
+  } catch {
+    return { status: 'unreadable', at: null };
+  }
+}
+
+/* ── 연결 판별 ── */
+
+async function detectSync() {
+  syncState.lastError = null;
+  syncState.reason = '';
+  if (DRY && !SYNC_ALLOW_DRY) {
+    syncState.mode = 'none';
+    syncState.enabled = false;
+    syncState.reason = 'dry-run 모드에서는 자동 연결하지 않습니다 (start-windows.bat 로 실행하면 연결)';
+    return;
+  }
+  if (SYNC.token) {
+    syncState.mode = 'token';
+    syncState.enabled = true;
+    syncState.reason = 'GITHUB_TOKEN 으로 연결';
+    try {
+      const list = await remoteList(SYNC.inboxDir);
+      syncState.reason = `GITHUB_TOKEN 으로 연결 (받은편지함 ${list.length}개)`;
+    } catch (err) {
+      syncState.lastError = `GitHub 확인 실패: ${String(err?.message || err).slice(0, 220)}`;
+    }
+    return;
+  }
+  const usable = await gitUsable();
+  if (usable.ok) {
+    syncState.mode = 'git';
+    syncState.enabled = true;
+    syncState.reason = `git 저장소로 연결 (${usable.remote})`;
+    return;
+  }
+  syncState.mode = 'none';
+  syncState.enabled = false;
+  syncState.reason = usable.why || 'GITHUB_TOKEN 없음 · git 저장소 아님';
+}
+
+/* ── 받은편지함 확인 → 실행 ── */
+
+async function readInboxItem(item) {
+  const prompt = String(item?.prompt || item?.text || '').trim().slice(0, 20000);
+  const title = item?.title ? String(item.title).slice(0, 200) : undefined;
+  return {
+    prompt,
+    title,
+    options: {
+      skipAgents: Array.isArray(item?.skipAgents) ? item.skipAgents : undefined,
+      activeAgents: Array.isArray(item?.activeAgents) ? item.activeAgents : undefined,
+      mode: item?.mode || (item?.preset === 'kanji' ? KANJI_MODE : null),
+    },
+  };
+}
+
+async function syncTick(manual = false) {
+  if (!syncState.enabled || syncState.busy) return syncStatus();
+  syncState.busy = true;
+  try {
+    const entries = (await remoteList(SYNC.inboxDir)).filter(
+      (e) => e.name.endsWith('.json') && !e.name.startsWith('.') && !e.name.startsWith('_'),
+    );
+    for (const entry of entries) {
+      const id = entry.name.replace(/\.json$/i, '');
+      if (!id || syncState.processed[id]) continue;
+      const done = await remoteOutboxStatus(id).catch(() => null);
+      if (done && (done.status === 'done' || done.status === 'error')) {
+        syncState.processed[id] = { at: nowIso(), status: done.status, taskId: null };
+        await saveSyncState();
+        continue;
+      }
+      const file = await remoteRead(entry.path);
+      if (!file) continue;
+      let item = {};
+      try {
+        item = JSON.parse(file.text);
+      } catch {
+        syncState.processed[id] = { at: nowIso(), status: 'error', error: 'JSON 아님' };
+        await saveSyncState();
+        console.log(`[sync] ${entry.path} 를 JSON 으로 읽지 못했습니다`);
+        continue;
+      }
+      const parsed = await readInboxItem(item);
+      if (!parsed.prompt) {
+        syncState.processed[id] = { at: nowIso(), status: 'error', error: 'prompt 없음' };
+        await saveSyncState();
+        console.log(`[sync] ${entry.path} 에 prompt 가 없습니다`);
+        continue;
+      }
+      // 먼저 기록해 두어 다음 주기에 두 번 실행되지 않게 한다
+      syncState.processed[id] = { at: nowIso(), status: 'queued', taskId: null };
+      await saveSyncState();
+      const task = createTask(parsed.prompt, parsed.title, {
+        ...parsed.options,
+        source: 'github',
+        syncId: id,
+      });
+      syncState.processed[id] = { at: nowIso(), status: 'running', taskId: task.id };
+      await saveSyncState();
+      console.log(`[sync] GitHub 우체통 지시 접수 ${id} → ${task.id} — ${task.title}`);
+      try {
+        await uploadFiles(
+          [
+            {
+              path: `${SYNC.outboxDir}/${id}.json`,
+              text: redactSecrets(
+                JSON.stringify(
+                  {
+                    id,
+                    source: 'github-mailbox',
+                    status: 'running',
+                    title: parsed.title || task.title,
+                    prompt: parsed.prompt,
+                    mode: task.mode || null,
+                    agents: task.stages,
+                    skippedAgents: task.skippedAgents || [],
+                    taskId: task.id,
+                    receivedAt: nowIso(),
+                    bridgeVersion: VERSION,
+                  },
+                  null,
+                  2,
+                ),
+              ),
+            },
+          ],
+          `sync: picked up ${id}`,
+        );
+      } catch (err) {
+        // 접수 표시는 실패해도 작업은 계속한다
+        console.log(`[sync] 접수 표시 실패 ${id}: ${String(err?.message || err).slice(0, 160)}`);
+      }
+    }
+    syncState.lastCheckAt = nowIso();
+    if (entries.length || manual) syncState.lastSyncAt = nowIso();
+    syncState.lastError = null;
+  } catch (err) {
+    syncState.lastError = String(err?.message || err).slice(0, 300);
+    console.log(`[sync] 확인 실패: ${syncState.lastError}`);
+  } finally {
+    syncState.busy = false;
+  }
+  return syncStatus();
+}
+
+/* ── 작업 완료 → outbox 업로드 (PC 에서 시작한 작업도 포함) ── */
+
+async function writeLocalMirror(files) {
+  try {
+    await fs.mkdir(SYNC_MIRROR_OUTBOX, { recursive: true });
+    for (const file of files) {
+      await fs.writeFile(path.join(SYNC_MIRROR_OUTBOX, path.basename(file.path)), file.text, 'utf8');
+    }
+  } catch {
+    /* mirror is best-effort */
+  }
+}
+
+async function publishTask(task) {
+  const key = task.syncId || task.id;
+  const title = task.deliverable?.title || task.title;
+  const body = task.deliverable?.body || buildBody(task);
+  const payload = {
+    id: key,
+    source: task.syncId ? 'github-mailbox' : 'pc',
+    status: task.status,
+    title,
+    prompt: task.prompt,
+    mode: task.mode || null,
+    agents: task.stages,
+    skippedAgents: task.skippedAgents || [],
+    warnings: task.warnings,
+    createdAt: task.createdAt,
+    finishedAt: task.finishedAt,
+    taskId: task.id,
+    bridgeVersion: VERSION,
+    body,
+  };
+  const md = `# ${title}\n\n${body}`;
+  const files = [
+    { path: `${SYNC.outboxDir}/${key}.md`, text: redactSecrets(md) },
+    { path: `${SYNC.outboxDir}/${key}.json`, text: redactSecrets(JSON.stringify(payload, null, 2)) },
+  ];
+  await writeLocalMirror(files);
+  if (!syncState.enabled) {
+    log(task, 'sync', 'GitHub 우체통 미설정 — 결과는 이 PC(bridge/out)에만 저장했습니다');
+    return;
+  }
+  try {
+    await uploadFiles(files, `sync: result ${key} (${task.status})`);
+    syncState.lastSyncAt = nowIso();
+    syncState.lastError = null;
+    if (task.syncId) syncState.processed[task.syncId] = { at: nowIso(), status: task.status, taskId: task.id };
+    await saveSyncState();
+    log(task, 'sync', `GitHub 우체통에 결과를 올렸습니다 — ${SYNC.outboxDir}/${key}.md`);
+  } catch (err) {
+    syncState.lastError = String(err?.message || err).slice(0, 300);
+    if (task.syncId) syncState.processed[task.syncId] = { at: nowIso(), status: 'error', taskId: task.id };
+    await saveSyncState();
+    log(task, 'sync', `GitHub 우체통 업로드 실패: ${syncState.lastError}`);
+  }
 }
 
 /* ───────────── websocket (최소 구현) ───────────── */
@@ -712,6 +1200,7 @@ const healthPayload = () => ({
       detail: process.env.OPENAI_API_KEY ? '키 설정됨' : 'OPENAI_API_KEY 없음',
     },
   },
+  sync: syncStatus(),
 });
 
 function statusPage() {
@@ -728,6 +1217,7 @@ function statusPage() {
 <li>Claude Code: ${clis.claude.installed ? '설치됨 ' + clis.claude.version : '미설치'}</li>
 <li>Gemini CLI: ${clis.gemini.installed ? '설치됨 ' + clis.gemini.version : '미설치'}</li>
 <li>OpenAI API: ${process.env.OPENAI_API_KEY ? '키 설정됨' : '키 없음'}</li>
+<li>GitHub 공용 우체통: ${syncState.enabled ? `${syncState.mode === 'token' ? 'GitHub 토큰' : 'git'} 연결 (${SYNC.repo})` : `미설정 — ${syncState.reason}`}</li>
 </ul>
 <p><a href="/api/health">/api/health</a> · <a href="/api/tasks">/api/tasks</a></p>
 </div></body></html>`;
@@ -829,6 +1319,13 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/inbox') {
       return json(res, 200, { ok: true, inbox: INBOX, outbox: OUTBOX });
     }
+    if (pathname === '/api/sync') {
+      return json(res, 200, { ok: true, sync: syncStatus() });
+    }
+    if (pathname === '/api/sync/now' && req.method === 'POST') {
+      const sync = await syncTick(true);
+      return json(res, 200, { ok: true, sync });
+    }
     return await serveStatic(req, res, pathname);
   } catch (err) {
     return json(res, 500, { ok: false, error: String(err.message || err) });
@@ -848,6 +1345,15 @@ async function ensureDirs() {
   await fs.mkdir(TASKS_DIR, { recursive: true });
   await fs.mkdir(OUTBOX, { recursive: true });
   await fs.mkdir(OUT_DIR, { recursive: true });
+  // GitHub 우체통 폴더는 저장소에 그대로 두어 git 모드에서도 커밋된다
+  for (const dir of [
+    path.join(SYNC.repoRoot, 'bridge', 'sync', 'inbox'),
+    path.join(SYNC.repoRoot, 'bridge', 'sync', 'outbox'),
+  ]) {
+    await fs.mkdir(dir, { recursive: true }).catch(() => {});
+    const keep = path.join(dir, '.gitkeep');
+    if (!existsSync(keep)) await fs.writeFile(keep, '', 'utf8').catch(() => {});
+  }
   if (!existsSync(INBOX)) {
     await fs.writeFile(
       INBOX,
@@ -910,6 +1416,8 @@ async function pollInbox() {
 
 async function boot() {
   await ensureDirs();
+  await loadSyncState();
+  await detectSync();
   await detectCli('claude', 'CLAUDE_CMD');
   await detectCli('gemini', 'GEMINI_CMD');
   console.log(`빛나님 AI 사무실 브릿지 v${VERSION}`);
@@ -919,12 +1427,25 @@ async function boot() {
   console.log(`  Claude    ${clis.claude.installed ? clis.claude.version || '설치됨' : '미설치'}`);
   console.log(`  Gemini    ${clis.gemini.installed ? clis.gemini.version || '설치됨' : '미설치'}`);
   console.log(`  OpenAI    ${process.env.OPENAI_API_KEY ? OPENAI_MODEL : '키 없음'}`);
+  console.log(
+    `  우체통    ${
+      syncState.enabled
+        ? `${syncState.mode === 'token' ? 'GitHub 토큰' : 'git'} 연결 · ${SYNC.repo}@${SYNC.branch} (${Math.round(SYNC.intervalMs / 1000)}초마다 확인)`
+        : `미설정 — ${syncState.reason}`
+    }`,
+  );
   if (DRY) console.log('  모드      dry-run (실제 CLI 호출 없음)');
   server.listen(PORT, HOST, () => {
     console.log(`\n준비 완료 — 브라우저에서 http://localhost:${PORT} 를 여세요.`);
   });
   setInterval(pollInbox, 1200);
   pollInbox();
+  if (syncState.enabled) {
+    setInterval(() => {
+      syncTick().catch(() => {});
+    }, SYNC.intervalMs);
+    syncTick().catch(() => {});
+  }
 }
 
 boot();

@@ -88,6 +88,16 @@ npm run preview    # http://localhost:4173
 브릿지는 `bridge/` 폴더에 있고, **외부 패키지 없이** Node 18+ 만으로 동작합니다.
 자세한 윈도우 설치·실행 방법은 **[bridge/README.md](bridge/README.md)** 를 보세요.
 
+### 호시와 복붙 없이 주고받기 — GitHub 공용 우체통
+
+브릿지는 `kangbitna90/Ai-office` 의 **`bridge/sync/`** 폴더를 공용 책상으로 씁니다.
+호시가 `bridge/sync/inbox/<id>.json` 으로 지시를 올리면 PC 브릿지가 15초 안에 받아 실행하고,
+결과를 `bridge/sync/outbox/<id>.md` · `.json` 으로 되돌려 올립니다. PC 사무실에서 시킨 작업도 자동 업로드됩니다.
+
+- 토큰 방식: `setx GITHUB_TOKEN "ghp_..."` (저장소 Contents 읽기/쓰기) → git 없이 ZIP 으로 받아도 동작
+- git 방식: `git clone` 으로 받았고 GitHub 로그인이 돼 있으면 그대로 동작
+- 자세한 설정·문제 해결: **[bridge/README.md](bridge/README.md) 5장**
+
 ```bat
 :: 사무실 빌드 + 브릿지 실행 (한 번에)
 cd ai-office\bridge
@@ -117,8 +127,10 @@ ai-office/
 │  └─ styles.css       UI 스타일 (다크 아님 · 따뜻한 종이 톤)
 ├─ scripts/
 │  ├─ verify.py        헤드리스 Chromium E2E 검증 (데스크톱+모바일)
+│  ├─ sync_mock_test.py 가짜 GitHub API·로컬 git 저장소로 양방향 우체통 검증
 │  └─ verify-results.json
 └─ bridge/             윈도우 로컬 브릿지 (server.mjs · start-windows.bat · README)
+   └─ sync/inbox · sync/outbox   호시와 주고받는 GitHub 공용 우체통
 ```
 
 ### 이동 경로

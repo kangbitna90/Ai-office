@@ -80,6 +80,18 @@ export class BridgeClient {
     this.health = null;
   }
 
+  /** 다시 연결하지 않고 상태만 새로 읽는다 (우체통 동기화 상태 확인용) */
+  async refreshHealth(): Promise<BridgeHealth | null> {
+    if (this.mode !== 'live') return this.health;
+    try {
+      const health = await fetchJson<BridgeHealth>(`${this.endpoints.http}/api/health`, {}, 3500);
+      if (health && health.ok === true) this.health = health;
+    } catch {
+      /* keep the last known health */
+    }
+    return this.health;
+  }
+
   async runTask(
     prompt: string,
     title?: string,

@@ -669,13 +669,16 @@ export class UI {
           <div class="status-row"><span class="led"></span>Claude Code <em>-</em></div>
           <div class="status-row"><span class="led"></span>Gemini CLI <em>-</em></div>
           <div class="status-row"><span class="led"></span>OpenAI API <em>-</em></div>
+          <div class="status-row"><span class="led"></span>GitHub 공용 우체통 <em>-</em></div>
         </div>
+        <p class="field-help" id="syncHint">브릿지를 연결하면 호시와 주고받는 GitHub 우체통 상태도 여기서 보여요.</p>
         <div class="section-title">브릿지 준비 순서 (윈도우)</div>
         <ol class="steps-list">
           <li>Node.js LTS 설치 — <code>nodejs.org</code></li>
           <li><code>npm i -g @anthropic-ai/claude-code</code> 후 <code>claude</code> 로그인 (Claude Max)</li>
           <li><code>npm i -g @google/gemini-cli</code> 후 <code>gemini</code> 로그인</li>
           <li>선택: <code>setx OPENAI_API_KEY "sk-..."</code></li>
+          <li>선택: <code>setx GITHUB_TOKEN "ghp_..."</code> → 호시와 GitHub 우체통 자동 연결</li>
           <li><code>bridge\\start-windows.bat</code> 실행 → 창을 켜둔 채로</li>
           <li>여기서 <b>연결 테스트</b> → 사무실에서 지시</li>
         </ol>
@@ -690,6 +693,7 @@ export class UI {
 
     const input = card.querySelector('#bridgeUrl') as HTMLInputElement;
     const status = card.querySelector('#bridgeStatus') as HTMLElement;
+    const syncHint = card.querySelector('#syncHint') as HTMLElement;
     const connectBtn = card.querySelector('[data-act="connect"]') as HTMLButtonElement;
 
     const paint = (): void => {
@@ -706,6 +710,8 @@ export class UI {
         set(1, null, 'Claude Code', '-');
         set(2, null, 'Gemini CLI', '-');
         set(3, null, 'OpenAI API', '-');
+        set(4, null, 'GitHub 공용 우체통', '브릿지 연결 후 확인');
+        syncHint.textContent = '브릿지를 연결하면 호시와 주고받는 GitHub 우체통 상태도 여기서 보여요.';
         return;
       }
       set(0, true, '브릿지 서버', `연결됨 · ${h.platform ?? 'win32'}`);
@@ -715,8 +721,42 @@ export class UI {
       set(1, !!claude?.installed, 'Claude Code', claude?.installed ? claude.version || '설치됨' : '미설치 (데모 응답)');
       set(2, !!gem?.installed, 'Gemini CLI', gem?.installed ? gem.version || '설치됨' : '미설치 (데모 응답)');
       set(3, !!oai?.installed, 'OpenAI API', oai?.installed ? oai.model || '키 설정됨' : '키 없음 (선택)');
+
+      // GitHub 공용 우체통 (호시 ↔ PC)
+      const sy = h.sync;
+      const syncMode = sy?.mode ?? 'none';
+      const syncOn = !!sy?.enabled;
+      set(
+        4,
+        syncOn,
+        'GitHub 공용 우체통',
+        syncOn
+          ? syncMode === 'git'
+            ? '연결됨 (git)'
+            : syncMode === 'token'
+              ? '연결됨 (token)'
+              : '연결됨'
+          : '미설정 — GITHUB_TOKEN 또는 git 로그인 필요',
+      );
+      if (syncOn) {
+        const when = sy?.lastSyncAt ? new Date(sy.lastSyncAt) : null;
+        const time = when && !Number.isNaN(when.getTime())
+          ? when.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+          : null;
+        const pending = sy?.pending ? ` · 처리 중 ${sy.pending}건` : '';
+        syncHint.textContent = sy?.lastError
+          ? `최근 문제: ${sy.lastError.slice(0, 90)}`
+          : `호시가 올린 지시를 15초마다 받아 실행하고, 결과를 GitHub(${sy?.repo ?? 'kangbitna90/Ai-office'})에 되돌려 올립니다${time ? ` · 마지막 ${time}` : ''}${pending}`;
+      } else {
+        syncHint.textContent = `자동 주고받기 설정: 윈도우에서 setx GITHUB_TOKEN "ghp_..." 후 새 터미널로 브릿지 재실행 (저장소 Contents 읽기/쓰기 권한). ${sy?.reason ? String(sy.reason).slice(0, 80) : ''}`.trim();
+      }
     };
     paint();
+
+    // 모달을 열 때 최신 상태(우체통 동기화 포함)를 한 번 더 읽는다
+    if (this.bridge.mode === 'live') {
+      void this.bridge.refreshHealth().then(() => paint());
+    }
 
     connectBtn.addEventListener('click', async () => {
       connectBtn.disabled = true;

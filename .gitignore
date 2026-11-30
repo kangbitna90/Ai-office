@@ -3,6 +3,10 @@ dist/
 bridge/out/
 bridge/tasks/outbox/
 bridge/tasks/.state.json
+bridge/sync/.state.json
+bridge/sync/outbox/*
+!bridge/sync/outbox/.gitkeep
 scripts/__pycache__/
 scripts/verify-results.json
+scripts/sync-test-results.json
 *.log
