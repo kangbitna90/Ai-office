@@ -1,0 +1,14 @@
+{
+  "name": "ai-office-bridge",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "빛나님 AI 사무실 로컬 브릿지 — Claude Code / Gemini CLI / OpenAI",
+  "scripts": {
+    "start": "node server.mjs",
+    "dry": "node server.mjs --dry"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

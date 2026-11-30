@@ -1,0 +1,118 @@
+export type AgentId = 'hoshi' | 'gemini' | 'gpt' | 'claude';
+
+export type Pose =
+  | 'idle'
+  | 'walk'
+  | 'type'
+  | 'think'
+  | 'listen'
+  | 'talk'
+  | 'rest'
+  | 'coffee'
+  | 'cheer'
+  | 'bow'
+  | 'present';
+
+export interface Vec {
+  x: number;
+  y: number;
+}
+
+export interface AgentDef {
+  id: AgentId;
+  name: string;
+  short: string;
+  role: string;
+  tag: string;
+  emojiFallback: string;
+  color: string;
+  color2: string;
+  home: Vec;
+  desk: Vec;
+  idleSpot: Vec;
+  loungeSpot?: Vec;
+  /** name tag width hint */
+  zone: string;
+}
+
+export interface Deliverable {
+  id: string;
+  taskId: string;
+  title: string;
+  body: string;
+  author: AgentId;
+  version: number;
+  createdAt: number;
+  revisions: string[];
+}
+
+export interface TaskPreset {
+  id: string;
+  chip: string;
+  label: string;
+  prompt: string;
+}
+
+export interface LogEntry {
+  id: string;
+  ts: number;
+  agent: AgentId | 'system';
+  text: string;
+  key?: boolean;
+}
+
+export interface FlowStep {
+  agent: AgentId;
+  /** spoken when the task is handed over */
+  assign: string;
+  /** spoken when the piece of work is done */
+  done: string;
+  log: string;
+  workMs: number;
+  /** what the worker is doing on their screen */
+  workLabel: string;
+  /** work somewhere other than the desk (e.g. the meeting table) */
+  seat?: Vec;
+}
+
+export interface TaskDef {
+  id: string;
+  label: string;
+  prompt: string;
+  /** Hoshi's opening line when the order arrives */
+  intro: string;
+  /** Hoshi's line when the finished work comes back */
+  report: string;
+  steps: FlowStep[];
+  deliverable: { title: string; body: string };
+}
+
+export type BridgeMode = 'demo' | 'connecting' | 'live';
+
+export interface BridgeAgentStatus {
+  installed: boolean;
+  version?: string;
+  detail?: string;
+}
+
+export interface BridgeHealth {
+  ok: boolean;
+  version?: string;
+  platform?: string;
+  cwd?: string;
+  outDir?: string;
+  clis?: {
+    claude?: BridgeAgentStatus;
+    gemini?: BridgeAgentStatus;
+    openai?: { installed: boolean; model?: string; detail?: string };
+  };
+}
+
+export interface BridgeTaskResult {
+  id: string;
+  status: 'queued' | 'running' | 'done' | 'error';
+  prompt: string;
+  logs: { ts: number; agent: string; text: string }[];
+  deliverable?: { title: string; body: string; author?: string };
+  error?: string;
+}

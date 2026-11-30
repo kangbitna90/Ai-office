@@ -1,0 +1,8 @@
+node_modules/
+dist/
+bridge/out/
+bridge/tasks/outbox/
+bridge/tasks/.state.json
+scripts/__pycache__/
+scripts/verify-results.json
+*.log
