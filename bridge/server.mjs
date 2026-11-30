@@ -566,36 +566,52 @@ async function loadKanjiIndex(task) {
   return { entries, source: res.source };
 }
 
-/** 각 한자의 예문(k/<코드포인트>.js)을 6개씩 동시에 받아 붙인다 */
+/** 각 한자의 예문(k/<코드포인트>.js)을 6개씩 동시에 받아 붙인다. 한 번에 실패한 것은 마지막에 한 번 더 시도한다. */
 async function attachKanjiExamples(items, task) {
-  const queue = items.slice();
   const total = items.length;
   let done = 0;
   let failed = 0;
-  const worker = async () => {
-    for (;;) {
-      const item = queue.shift();
-      if (!item) return;
-      const rel = `k/${item.c.codePointAt(0).toString(16)}.js`;
-      const res = await readKanjiFile(rel, KANJI_DATA.charTtlMs);
-      if (!res.text) {
-        item.exampleError = res.source;
-        failed += 1;
-        continue;
-      }
-      try {
-        item.examples = parseKanjiCharFile(res.text);
-        done += 1;
-      } catch (err) {
-        item.exampleError = `예문 파싱 실패: ${String(err?.message || err).slice(0, 80)}`;
-        failed += 1;
-      }
-      if ((done + failed) % 500 === 0) {
-        log(task, 'system', `예문 데이터 준비 ${done + failed}/${total}자`);
-      }
+  const grab = async (item) => {
+    const rel = `k/${item.c.codePointAt(0).toString(16)}.js`;
+    const res = await readKanjiFile(rel, KANJI_DATA.charTtlMs);
+    if (!res.text) {
+      item.exampleError = res.source;
+      return false;
+    }
+    try {
+      item.examples = parseKanjiCharFile(res.text);
+      item.exampleError = '';
+      return true;
+    } catch (err) {
+      item.exampleError = `예문 파싱 실패: ${String(err?.message || err).slice(0, 80)}`;
+      return false;
     }
   };
-  await Promise.all(Array.from({ length: 6 }, () => worker()));
+  const runPool = async (list, workers) => {
+    const queue = list.slice();
+    await Promise.all(
+      Array.from({ length: workers }, async () => {
+        for (;;) {
+          const item = queue.shift();
+          if (!item) return;
+          const ok = await grab(item);
+          if (ok) done += 1;
+          else failed += 1;
+          if ((done + failed) % 500 === 0) log(task, 'system', `예문 데이터 준비 ${done + failed}/${total}자`);
+        }
+      }),
+    );
+  };
+  await runPool(items, 6);
+  const retry = items.filter((it) => it.exampleError);
+  if (retry.length) {
+    log(task, 'system', `예문 ${retry.length}자를 한 번 더 받아봅니다`);
+    done = 0;
+    failed = 0;
+    await runPool(retry, 3);
+    done = items.length - retry.filter((it) => it.exampleError).length;
+    failed = items.length - done;
+  }
   return { done, failed, total };
 }
 
