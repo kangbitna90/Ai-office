@@ -130,13 +130,18 @@ def argv_from_command_line(line):
 
 
 def windows_cmdline_test():
-    """윈도우에서 제미나이·클로드 호출이 깨지던 문제의 회귀 검사."""
+    """윈도우에서 제미나이·클로드 호출이 깨지던 문제의 회귀 검사.
+
+    실제 실패 두 건:
+      · tmx3ggx1z72c4      — cmd.exe 인용이 한 겹 빠져 `'...gemini" "-p" "너는' is not recognized`
+      · hoshi-ping-20261201-1 — gemini.cmd 가 종료 코드 1 로 --help 출력 (`-p` 에 값이 없었고 셔틀을 거쳤다)
+    """
     proc = run_node(["--test", "lib/win-cmd.test.mjs"])
     passed = re.search(r"# pass (\d+)", proc.stdout)
     failed = re.search(r"# fail (\d+)", proc.stdout)
     check(
-        "win-cmd unit tests pass (6)",
-        proc.returncode == 0 and passed and passed.group(1) == "6" and failed and failed.group(1) == "0",
+        "win-cmd unit tests pass (13)",
+        proc.returncode == 0 and passed and passed.group(1) == "13" and failed and failed.group(1) == "0",
         (proc.stdout + proc.stderr).strip().splitlines()[-1] if (proc.stdout or proc.stderr) else "",
     )
 
@@ -165,15 +170,53 @@ def windows_cmdline_test():
         stdin_attempt["argProblems"],
     )
     check(
+        "gemini always gets a value after -p (bare -p made the CLI print --help)",
+        all(not (a["args"] and a["args"][-1] == "-p") for a in plan["attempts"]),
+        [a["args"] for a in plan["attempts"]],
+    )
+    bare_stdin = plan["attempts"][1]
+    check(
+        "second gemini attempt is pure stdin without -p",
+        bare_stdin["args"] == [] and bare_stdin["stdinChars"] == plan["promptChars"],
+        bare_stdin,
+    )
+    arg_attempt = next((a for a in plan["attempts"] if a["stdinChars"] == 0), {})
+    check(
         "multiline prompt is refused as a Windows argument",
-        bool(plan["promptArgProblem"]) and bool(plan["attempts"][1]["argProblems"][1]),
+        bool(plan["promptArgProblem"]) and bool((arg_attempt.get("argProblems") or ["", ""])[1]),
         plan["promptArgProblem"],
+    )
+
+    # npm 셔틀(.cmd) → 진입 JS 파일 → cmd.exe 없이 node 로 실행 (2026-12-01 수정의 핵심)
+    entry = "C:\\Users\\user\\AppData\\Roaming\\npm\\node_modules\\@google\\gemini-cli\\bundle\\gemini.js"
+    spawn = plan["winSpawn"]
+    check("shim .cmd resolves to the gemini entry js", plan["shimEntry"] == entry, plan["shimEntry"])
+    check(
+        "windows spawn plan runs node + entry js directly (no cmd.exe)",
+        spawn["kind"] == "node"
+        and spawn["command"].endswith("node.exe")
+        and spawn["usesCmdExe"] is False
+        and spawn["args"][:3] == [entry, "-p", head],
+        spawn,
+    )
+    spaced = plan["winSpawnWithSpaces"]
+    check(
+        "a shim under 'C:\\Program Files' keeps its entry path in one piece",
+        spaced["kind"] == "node"
+        and spaced["args"][0] == "C:\\Program Files\\nodejs\\node_modules\\@google\\gemini-cli\\bundle\\gemini.js",
+        spaced,
+    )
+    fallback = plan["winSpawnFallback"]
+    check(
+        "only an unresolvable shim falls back to cmd.exe",
+        fallback["kind"] == "cmd" and fallback["usesCmdExe"] is True and fallback["args"][:3] == ["/d", "/s", "/c"],
+        fallback,
     )
 
     bin_path = "C:\\Users\\user\\AppData\\Roaming\\npm\\gemini.cmd"
     argv = argv_from_command_line(cmd_slash_c_strip(plan["winCmdLine"]))
     check(
-        "cmd /s /c keeps bin + -p + head as separate argv",
+        "cmd /s /c keeps bin + -p + head as separate argv (fallback path)",
         argv == [bin_path, "-p", head],
         argv,
     )
@@ -227,6 +270,178 @@ def level_range_test():
 
 
 STDIN_PORT = 3482
+WIN_PORT = 3483
+
+
+def windows_shim_test():
+    """윈도우 실행 경로 그대로: `gemini.cmd` 셔틀 → 진입 JS 파일 → cmd.exe 없이 node.
+
+    실제 윈도우가 없어도 `process.platform` 을 'win32' 로 바꿔 띄우면
+    planWinSpawn → resolveShimEntry → spawn(node, [진입파일, ...]) 경로를 진짜로 지나간다.
+    (2026-12-01 실제 윈도우 실패 hoshi-ping-20261201-1: gemini.cmd 종료 코드 1 + --help)
+    """
+    root = f"{OUT}/winshim"
+    npm = f"{root}/npm"
+    pkg = f"{npm}/node_modules/@google/gemini-cli"
+    os.makedirs(f"{pkg}/bundle", exist_ok=True)
+    argv_log = f"{root}/argv.log"
+    if os.path.exists(argv_log):
+        os.remove(argv_log)
+
+    # 진짜 gemini 처럼 굴는 가짜 CLI: `-p` 에 값이 없으면 --help 를 찍고 종료 코드 1
+    with open(f"{pkg}/bundle/gemini.js", "w", encoding="utf-8") as f:
+        f.write(
+            """import { appendFileSync } from 'node:fs';
+const args = process.argv.slice(2);
+const log = process.env.FAKE_ARGV_LOG || '';
+if (args.includes('--version') || args.includes('-v')) { console.log('fake-gemini 9.9.9'); process.exit(0); }
+if (log) appendFileSync(log, 'ARGV: ' + JSON.stringify(args) + '\\n');
+if (args.length && args[args.length - 1] === '-p') {
+  console.log('Not enough arguments following: p');
+  console.log('Usage: gemini [options] [command]');
+  console.log('  --accept-raw-output-risk  Suppress the security warning');
+  console.log('  -p, --prompt  Run in non-interactive (headless) mode');
+  process.exit(1);
+}
+let input = '';
+process.stdin.setEncoding('utf8');
+for await (const chunk of process.stdin) input += chunk;
+if (log) appendFileSync(log, 'STDIN_CHARS: ' + input.length + '\\n');
+console.log(JSON.stringify({ checked: ['日', '本'], findings: [] }));
+"""
+        )
+    with open(f"{pkg}/package.json", "w", encoding="utf-8") as f:
+        f.write('{"name":"@google/gemini-cli","type":"module","version":"9.9.9"}\n')
+    # npm 7+ 가 만드는 셔틀 그대로
+    with open(f"{npm}/gemini.cmd", "w", encoding="utf-8") as f:
+        f.write(
+            "@ECHO off\r\n"
+            "GOTO start\r\n"
+            ":find_dp0\r\n"
+            "SET dp0=%~dp0\r\n"
+            "EXIT /b\r\n"
+            ":start\r\n"
+            "SETLOCAL\r\n"
+            "CALL :find_dp0\r\n"
+            "\r\n"
+            'IF EXIST "%dp0%\\node.exe" (\r\n'
+            '  SET "_prog=%dp0%\\node.exe"\r\n'
+            ") ELSE (\r\n"
+            '  SET "_prog=node"\r\n'
+            "  SET PATHEXT=%PATHEXT:;.JS;=;%\r\n"
+            ")\r\n"
+            "\r\n"
+            'endLocal & goto #_undefined_# 2>NUL || title %COMSPEC% & "%_prog%"  "%dp0%\\node_modules\\@google\\gemini-cli\\bundle\\gemini.js" %*\r\n'
+        )
+
+    env = os.environ.copy()
+    env["PATH"] = NODE + ":" + env.get("PATH", "")
+    for key in ("GITHUB_TOKEN", "GH_TOKEN", "OPENAI_API_KEY", "KANJI_MOCK_AGENTS", "KANJI_LEVELS"):
+        env.pop(key, None)
+    env["GEMINI_CMD"] = f"{npm}/gemini.cmd"
+    env["FAKE_ARGV_LOG"] = argv_log
+    env["SYNC_REPO_ROOT"] = root
+    env["SYNC_INTERVAL_MS"] = "600000"
+    env["PORT"] = str(WIN_PORT)
+    proc = subprocess.Popen(
+        [
+            NODE,
+            "--input-type=module",
+            "-e",
+            "Object.defineProperty(process,'platform',{value:'win32'}); await import('./server.mjs');",
+        ],
+        cwd=BRIDGE,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
+
+    def http_json(path, body=None):
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{WIN_PORT}{path}",
+            data=json.dumps(body).encode() if body is not None else None,
+            headers={"Content-Type": "application/json"},
+            method="POST" if body is not None else "GET",
+        )
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return json.loads(r.read().decode())
+
+    def wait_task(body):
+        created = http_json("/api/task", body)
+        task_id = created.get("id")
+        detail = {}
+        deadline = time.time() + 180
+        while task_id and time.time() < deadline:
+            detail = http_json(f"/api/task/{task_id}")
+            if detail.get("status") in ("done", "error"):
+                break
+            time.sleep(0.5)
+        return detail
+
+    try:
+        deadline = time.time() + 40
+        ready = False
+        while time.time() < deadline:
+            try:
+                if http_json("/api/health").get("ok"):
+                    ready = True
+                    break
+            except Exception:
+                time.sleep(0.5)
+        if not check("win32 bridge starts with a .cmd shim", ready, "" if ready else "health check failed"):
+            return
+        health = http_json("/api/health")
+        gem = (health.get("clis") or {}).get("gemini") or {}
+        check("win32: gemini detected through the .cmd shim", bool(gem.get("installed")), gem)
+        check("win32: --version runs through the resolved entry js", "fake-gemini 9.9.9" in str(gem.get("version")), gem.get("version"))
+
+        # 일반(사무실) 작업 — hoshi-ping-20261201-1 이 `-p` 값 없이 죽던 바로 그 경로
+        office = wait_task({"prompt": "제미나이 한 줄 인사만 해줘", "activeAgents": ["gemini"]})
+        check("win32: office gemini task finishes", office.get("status") == "done", office.get("status"))
+        office_body = ((office.get("deliverable") or {}).get("body") or "")
+        check(
+            "win32: office gemini produced real output (no sample fallback)",
+            "dry-run 샘플" not in office_body and "샘플 응답" not in office_body,
+            office_body[:200],
+        )
+
+        # 한자 교차검수 — 20KB 지시문이 stdin 으로
+        kanji = wait_task({"prompt": "빛나는 일본어 교차검수 N5 배치 120자씩", "mode": "kanji-crosscheck", "activeAgents": ["gemini"]})
+        check("win32: kanji task finishes through the shim path", kanji.get("status") == "done", kanji.get("status"))
+        kanji_body = ((kanji.get("deliverable") or {}).get("body") or "")
+        check("win32: kanji report has 검수 범위", "## 검수 범위" in kanji_body, kanji_body[:200])
+        check("win32: kanji report covers N5 only", "N5만" in kanji_body, kanji_body[:400])
+
+        lines = []
+        if os.path.exists(argv_log):
+            with open(argv_log, encoding="utf-8") as f:
+                lines = [line.rstrip("\n") for line in f]
+        argv_lines = [line for line in lines if line.startswith("ARGV:")]
+        stdin_sizes = [int(line.split(":")[1]) for line in lines if line.startswith("STDIN_CHARS:")]
+        head = plan_head()
+        check("win32: the resolved entry js actually ran", bool(argv_lines), lines[:4])
+        check("win32: never a bare -p", not [line for line in argv_lines if line.strip() == 'ARGV: ["-p"]'], argv_lines[:4])
+        check(
+            "win32: every call is -p + the short head",
+            bool(argv_lines) and all(json.loads(line[len("ARGV: ") :]) == ["-p", head] for line in argv_lines),
+            argv_lines[:3],
+        )
+        check("win32: the batch prompt arrived on stdin", any(n > 500 for n in stdin_sizes), stdin_sizes)
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=6)
+        except Exception:
+            proc.kill()
+
+
+def plan_head():
+    proc = run_node(["server.mjs", "--cli-plan-selftest"])
+    for line in proc.stdout.splitlines():
+        if line.startswith("KANJI_CLI_PLAN_RESULT "):
+            return json.loads(line[len("KANJI_CLI_PLAN_RESULT ") :])["geminiHead"]
+    return ""
 
 
 def stdin_call_test():
@@ -340,6 +555,33 @@ printf '%s\\n' '{{"checked":["日","本"],"findings":[]}}'
                 stdin_text = f.read()
         check("the batch prompt arrived on stdin", "한자" in stdin_text and len(stdin_text) > 500, f"{len(stdin_text)}자")
         check("stdin prompt has no multi-KB argv", len(head_line) < 200, len(head_line))
+
+        # ── 일반(사무실) 작업도 `-p` 에 값이 붙어야 한다 ──
+        #   hoshi-ping-20261201-1 이 바로 여기서 죽었다: bare `-p` → gemini yargs 가 --help 찍고 종료 코드 1
+        before = len(calls)
+        office = http_json("/api/task", {"prompt": "제미나이 한 줄 인사만 해줘", "activeAgents": ["gemini"]})
+        office_id = office.get("id")
+        office_detail = {}
+        deadline = time.time() + 120
+        while office_id and time.time() < deadline:
+            office_detail = http_json(f"/api/task/{office_id}")
+            if office_detail.get("status") in ("done", "error"):
+                break
+            time.sleep(0.5)
+        check("office gemini task finishes", office_detail.get("status") == "done", office_detail.get("status"))
+        argv_lines = []
+        if os.path.exists(f"{shim_dir}/argv.log"):
+            with open(f"{shim_dir}/argv.log", encoding="utf-8") as f:
+                argv_lines = [line.rstrip("\n") for line in f if line.startswith("ARGV:")]
+        office_calls = [line for line in argv_lines if "--version" not in line][before:]
+        check("office gemini call happened", bool(office_calls), argv_lines[-3:])
+        bare = [line for line in office_calls if line.strip() == "ARGV: [-p]"]
+        check("no bare -p is ever sent to gemini", not bare, bare)
+        check(
+            "office gemini call carries a short -p instruction",
+            bool(office_calls) and office_calls[-1].startswith("ARGV: [-p] [Follow the instructions"),
+            office_calls[-1] if office_calls else "",
+        )
     finally:
         proc.terminate()
         try:
@@ -421,6 +663,9 @@ def main():
 
     # ── 6. 진짜 호출 경로: 지시문은 stdin, `-p` 는 짧은 한 줄 ──
     stdin_call_test()
+
+    # ── 6b. 윈도우 경로: .cmd 셔틀 → 진입 js → cmd.exe 없이 node (platform=win32 시뮬레이션) ──
+    windows_shim_test()
 
     # ── 7. 우체통(GitHub) 지시 → 한자 교차검수 → outbox 업로드 ──
     outbox_test()

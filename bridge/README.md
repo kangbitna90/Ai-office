@@ -1,7 +1,7 @@
 # 빛나님 AI 사무실 · 로컬 브릿지 (Windows)
 
 사무실 화면에서 내린 지시를 **이 PC의 진짜 AI CLI**로 실행해 주는 작은 서버입니다.
-추가 설치 패키지는 없고, Node.js 18 이상만 있으면 됩니다.
+추가 설치 패키지는 없고, Node.js **20 이상**만 있으면 됩니다. (최신 Gemini CLI 가 Node 20+ 를 요구합니다)
 
 ```
 빛나님 (브라우저)  →  빛나님 AI 사무실 화면  →  이 브릿지 (localhost:3456)
@@ -164,11 +164,18 @@ Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽�
 **레벨 범위 지시**: `N5~N1` · `N5-N1` · `N5 ~ N1` · `N5부터 N1` 은 다섯 레벨 전부로,
 `N5~N3` 은 N5·N4·N3 로 펼쳐집니다. (예전에는 `N5~N1` 이 `N5`·`N1` 두 레벨만 잡았습니다)
 
-**윈도우 실행 방식**: 제미나이·클로드는 `cmd.exe` 의 `.cmd` 실행 파일을 거쳐 부릅니다.
-긴 지시문(한자 배치 하나가 20KB 안팎)은 `-p` 인자로 넘기지 않고 **표준입력(stdin)** 으로 보내고,
+**윈도우 실행 방식 (2026-12-01 수정)**: 제미나이·클로드의 `gemini.cmd` · `claude.cmd` 셔틀은 **거치지 않습니다.**
+셔틀 파일 안에 적힌 진입 JS 파일(`…\node_modules\@google\gemini-cli\bundle\gemini.js`, `…\@anthropic-ai\claude-code\cli.js`)을
+읽어내서 `node <진입파일> <인자…>` 로 **`cmd.exe` 없이** 바로 실행합니다 (`bridge/lib/win-cmd.mjs` 의 `planWinSpawn`).
+인자는 CreateProcess 로 그대로 전달되므로 인용·줄바꿈·`%`·셔틀의 `%*` 재해석 문제가 없습니다.
+(셔틀에서 진입 파일을 못 찾을 때만 예전처럼 `cmd.exe` 로 물러나고, 그때만 인자를 미리 검사합니다.)
+
+긴 지시문(한자 배치 하나가 20KB 안팎)은 인자가 아니라 **표준입력(stdin)** 으로 보내고,
 `-p` 에는 `Follow the instructions provided above exactly. …` 같은 **영어 한 줄**만 넣습니다.
-이유: `cmd.exe` 는 명령줄의 줄바꿈에서 끊기고, 8,191자 제한이 있으며, 인용이 한 겹 빠지면
-`'...\npm\gemini" "-p" "너는' is not recognized` 처럼 실행 파일 경로와 인자가 붙어버립니다.
+`-p` 에는 **반드시 값이 있어야 합니다.** 값을 빼고 `-p` 만 주면 Gemini CLI 가 인자를 거부하고
+`--help` 목록을 찍은 뒤 종료 코드 1 로 끝납니다 (실제 윈도우 실행 `hoshi-ping-20261201-1` 에서 난 문제).
+그래서 브릿지는 `-p <짧은 지시>` → `-p 없이 순수 stdin` → `-p <지시 전문>` 순으로 시도합니다.
+Gemini CLI 최신 버전은 Node.js **20 이상**이 필요합니다.
 
 ```bat
 :: 모델 없이 데이터 로딩·배치·병합·보고서 경로만 확인 (가짜 모델)
@@ -319,7 +326,9 @@ setx GITHUB_TOKEN "ghp_여기에붙여넣기"
 | Gemini가 "미설치" | `gemini -p "안녕"` 확인. PowerShell 실행 정책 오류면 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
 | OpenAI가 "키 없음" | `setx OPENAI_API_KEY "sk-..."` 후 **새 터미널**에서 브릿지 재실행 |
 | 결과가 30초 넘게 안 옴 | CLI가 로그인 대기 중일 수 있습니다. 해당 터미널에서 한 번 직접 실행해 로그인하세요 |
-| `'...\npm\gemini" "-p" "...' is not recognized` | 예전 버전(1.3.0 이전)의 윈도우 인용 버그입니다. `git pull` 로 최신 `bridge/server.mjs` · `bridge/lib/win-cmd.mjs` 를 받으세요 |
+| `'...\npm\gemini" "-p" "...' is not recognized` | 예전 버전(1.3.1 이전)의 윈도우 인용 버그입니다. `git pull` 로 최신 `bridge/server.mjs` · `bridge/lib/win-cmd.mjs` 를 받으세요 |
+| `종료 코드 1` + `--help` 목록(`--accept-raw-output-risk …`)이 찍힘 | Gemini CLI 가 인자를 거부한 것입니다. 예전 브릿지가 `-p` 에 값을 주지 않아 생겼습니다. `git pull` 로 최신 `bridge/server.mjs` 를 받으세요 (이제 셔틀을 거치지 않고 `-p` 에 항상 값을 넣습니다) |
+| Gemini가 "미설치"인데 `gemini -v` 는 됨 | 셔틀(`gemini.cmd`) 안의 진입 파일을 찾지 못한 경우입니다. `npm i -g @google/gemini-cli` 로 다시 설치하거나 `set GEMINI_CMD=<gemini.js 전체 경로>` 로 지정하세요 |
 | 포트 충돌 | `set PORT=3460` 후 실행, 사무실 화면에서 주소를 `http://localhost:3460` 로 변경 |
 | 시작할 때 `[자동 업데이트]` 가 오래 걸림 | 새 버전을 내려받아 압축을 푸는 중입니다. 한 번만 걸립니다. 계속 느리면 `set NO_AUTO_UPDATE=1` 로 끄고 실행 |
 | `[자동 업데이트] 업데이트를 확인하지 못했습니다` | 인터넷이 없거나 GitHub 이 막힌 상태입니다. 지금 있는 파일로 그대로 시작하므로 브릿지는 정상 동작합니다 |
@@ -351,7 +360,7 @@ bridge/
 ├─ auto-update.mjs     시작할 때 GitHub 최신 코드로 맞추는 자동 업데이트
 ├─ auto-update.test.mjs 자동 업데이트 테스트 (node --test bridge/auto-update.test.mjs)
 ├─ lib/
-│  ├─ win-cmd.mjs      윈도우 cmd.exe 인용·인자 안전 검사 (긴 지시문은 stdin 으로)
+│  ├─ win-cmd.mjs      윈도우 인용 도우미 + npm `.cmd` 셔틀 → 진입 JS 파일 해석 (cmd.exe 없이 node 로 실행)
 │  └─ win-cmd.test.mjs 단위 테스트 (node --test bridge/lib/win-cmd.test.mjs)
 ├─ start-windows.bat   윈도우 실행 파일
 ├─ tasks/

@@ -21,10 +21,10 @@ import { createHash, randomUUID } from 'node:crypto';
 import { promises as fs, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildWinCmdLine, cmdArgProblem } from './lib/win-cmd.mjs';
+import { buildWinCmdLine, cmdArgProblem, planWinSpawn, resolveShimEntry } from './lib/win-cmd.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const VERSION = '1.3.0';
+const VERSION = '1.3.1';
 const argPort = (() => {
   const i = process.argv.indexOf('--port');
   return i >= 0 ? Number(process.argv[i + 1]) : NaN;
@@ -228,36 +228,16 @@ async function detectCli(key, envName) {
 }
 
 /**
- * 윈도우에서 cmd.exe 를 거치지 않고 실행할 수 있는지, 거쳐야 하는지 판단한다.
- *  · .exe        → CreateProcess 로 바로 실행 (줄바꿈 포함 인자도 안전)
- *  · .cmd/.bat   → cmd.exe 로 실행하되 인용을 한 겹 더 감싼다 (줄바꿈·% 등은 미리 걸러냄)
+ * CLI 실행 계획을 띄운다. 계획은 lib/win-cmd.mjs 의 planWinSpawn() 이 세운다.
+ *
+ *  · 윈도우에서 npm 셔틀(.cmd/.bat)을 만나면 셔틀 안의 진입 JS 파일을 찾아
+ *    `node <진입파일> <인자…>` 로 **cmd.exe 없이** 바로 실행한다 (2026-12-01 수정).
+ *    → 인용·줄바꿈·`%`·셔틀의 `%*` 재해석 문제가 원천적으로 사라진다.
+ *  · 진입 파일을 못 찾았을 때만 cmd.exe 로 부르고, 그때는 인자 안전 검사를 한다.
  */
 function spawnFor(bin, args) {
-  if (process.platform !== 'win32') return spawn(bin, args, { env: process.env });
-  const opts = { env: process.env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] };
-  // npm 설치는 `gemini`(sh) · `gemini.cmd` 를 함께 만든다 — 확장자가 없으면 .cmd 를 찾아 쓴다
-  let target = String(bin);
-  if (!path.extname(target) && /[\\/]/.test(target)) {
-    for (const ext of ['.cmd', '.exe', '.bat']) {
-      if (existsSync(target + ext)) {
-        target += ext;
-        break;
-      }
-    }
-  }
-  if (/\.exe$/i.test(target)) return spawn(target, args, opts);
-  for (const arg of args) {
-    const problem = cmdArgProblem(arg);
-    if (problem) {
-      throw new Error(
-        `Windows 명령줄로는 이 인자를 넘길 수 없습니다 (${problem}) — 지시문은 표준입력으로 보내야 합니다`,
-      );
-    }
-  }
-  return spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', buildWinCmdLine(target, args)], {
-    ...opts,
-    windowsVerbatimArguments: true,
-  });
+  const plan = planWinSpawn(bin, args);
+  return spawn(plan.command, plan.args, plan.options);
 }
 
 function runCommand(bin, args, input, timeoutMs = CLI_TIMEOUT) {
@@ -303,7 +283,12 @@ function runCommand(bin, args, input, timeoutMs = CLI_TIMEOUT) {
       settled = true;
       clearTimeout(timer);
       if (code === 0) resolve({ stdout, stderr, code });
-      else reject(new Error(`${bin} 종료 코드 ${code}${stderr ? ` — ${stderr.trim().slice(-300)}` : ''}`));
+      else {
+        // gemini 는 인자 해석에 실패하면 도움말을 찍고 종료 코드 1 로 끝난다 (stdout·stderr 양쪽 다 확인)
+        const hint = isCliHelpOutput(`${stdout}\n${stderr}`) ? ' — CLI가 인자를 거부하고 도움말을 출력했습니다 (--prompt/-p 값 확인)' : '';
+        const detail = stderr.trim() ? ` — ${stderr.trim().slice(-300)}` : stdout.trim() ? ` — ${stdout.trim().slice(-200)}` : '';
+        reject(new Error(`${bin} 종료 코드 ${code}${detail}${hint}`));
+      }
     });
     if (input && child.stdin) {
       child.stdin.write(input);
@@ -314,23 +299,68 @@ function runCommand(bin, args, input, timeoutMs = CLI_TIMEOUT) {
   });
 }
 
-/** CLI에 프롬프트를 넘긴다. 표준입력 우선, 실패하면 인자 방식으로 재시도. */
+/**
+ * CLI 가 도움말을 찍고 끝났는지 — `gemini -p` 처럼 값이 빠진 인자를 주면
+ * yargs 가 `--help` 목록을 stdout 에 찍고 종료 코드 1 로 끝난다.
+ * (2026-12-01 실제 윈도우 실행 hoshi-ping-20261201-1 에서 확인)
+ */
+function isCliHelpOutput(text) {
+  const s = String(text || '');
+  if (!s.trim() || s.length > 20000) return false;
+  return /--accept-raw-output-risk/.test(s) || /Usage: gemini/.test(s) || /(?<![\w-])-p, --prompt/.test(s) && /--prompt-interactive/.test(s);
+}
+
+/**
+ * CLI 에 지시를 넘기는 방식들 (순서대로 시도)
+ *
+ * 1) 표준입력 : 짧은 한 줄 지시만 `-p` 로 주고, 본문은 stdin 으로 보낸다.
+ *    → 20KB 배치 프롬프트가 명령줄 길이(8191자)를 넘거나 줄바꿈에서 끊기는 일이 없다.
+ *    → Windows cmd.exe 코드페이지에서 깨지지 않게 `-p` 지시는 **영어 한 줄(ASCII)** 만 쓴다.
+ *    → gemini CLI 는 `-p` 값을 받으면 비대화형으로 돌고, stdin 내용 뒤에 그 값을 붙인다.
+ * 2) 표준입력(-p 없이) : `-p` 를 거부하는 CLI 버전을 위한 예비 경로 (순수 stdin).
+ * 3) 인자    : Linux/macOS 에서만 현실적. Windows 에서는 runCommand 가 미리 걸러낸다.
+ */
+const GEMINI_STDIN_HEAD =
+  'Follow the instructions provided above exactly. Output only the format those instructions require.';
+
+function geminiAttempts(prompt) {
+  return [
+    { args: ['-p', GEMINI_STDIN_HEAD], input: prompt, label: '표준입력(-p 짧은 지시)' },
+    { args: [], input: prompt, label: '표준입력(-p 없이)' },
+    { args: ['-p', prompt], input: '', label: '인자' },
+  ];
+}
+
+/** CLI 별 시도 순서 — claude 의 `-p` 는 플래그이고, 프롬프트 인자가 없으면 stdin 을 읽는다 */
+function cliAttempts(key, prompt) {
+  if (key === 'claude') {
+    return [
+      { args: ['-p'], input: prompt, label: '표준입력' },
+      { args: ['-p', prompt], input: '', label: '인자' },
+    ];
+  }
+  return geminiAttempts(prompt);
+}
+
+/** CLI에 프롬프트를 넘긴다. 표준입력 우선, 실패하면 표준입력(-p 없이) → 인자 순으로 재시도. */
 async function askCli(key, prompt) {
   const bin = clis[key].path || (process.env[key === 'claude' ? 'CLAUDE_CMD' : 'GEMINI_CMD'] || key);
-  const flag = key === 'claude' ? '-p' : '-p';
-  try {
-    const res = await runCommand(bin, [flag], prompt);
-    if (res.stdout.trim()) return res.stdout.trim();
-    throw new Error('빈 응답');
-  } catch (firstErr) {
-    // Windows cmd.exe 는 줄바꿈·%·! 등이 든 인자를 실행하지 못한다 — 표준입력이 유일한 길이다.
-    const blocked = process.platform === 'win32' ? cmdArgProblem(prompt) : '';
-    if (blocked) throw new Error(`${firstErr.message} — 인자로 재시도할 수 없음 (${blocked})`);
-    const res = await runCommand(bin, [flag, prompt], '');
-    const out = (res.stdout || '').trim();
-    if (!out) throw firstErr;
-    return out;
+  let lastError = null;
+  for (const attempt of cliAttempts(key, prompt)) {
+    try {
+      const res = await runCommand(bin, attempt.args, attempt.input);
+      const text = (res.stdout || '').trim();
+      if (!text) throw new Error('빈 응답');
+      if (isCliHelpOutput(text)) throw new Error('CLI가 인자를 거부하고 도움말을 출력했습니다');
+      return text;
+    } catch (err) {
+      lastError = err;
+      // 시간 초과는 방식만 바꿔 다시 걸어도 같은 시간이 또 걸린다 — 바로 알린다
+      if (/시간 초과/.test(String(err?.message || ''))) throw err;
+      console.log(`[${key}] ${attempt.label} 전달 실패: ${String(err?.message || err).slice(0, 140)}`);
+    }
   }
+  throw lastError || new Error(`${key} 응답 없음`);
 }
 
 async function askOpenAI(prompt, opts = {}) {
@@ -796,28 +826,10 @@ function buildKanjiBatches(items, size) {
   return batches;
 }
 
-/**
- * Gemini CLI 에 지시를 넘기는 방식들 (순서대로 시도)
- *
- * 1) 표준입력 : 짧은 한 줄 지시만 `-p` 로 주고, 본문은 stdin 으로 보낸다.
- *    → 20KB 배치 프롬프트가 명령줄 길이(8191자)를 넘거나 줄바꿈에서 끊기는 일이 없다.
- *    → Windows cmd.exe 코드페이지에서 깨지지 않게 `-p` 지시는 **영어 한 줄(ASCII)** 만 쓴다.
- * 2) 인자    : Linux/macOS 에서만 현실적. Windows 에서는 runCommand 가 미리 걸러낸다.
- */
-const GEMINI_STDIN_HEAD =
-  'Follow the instructions provided above exactly. Output only the format those instructions require.';
-
-function geminiKanjiAttempts(prompt) {
-  return [
-    { args: ['-p', GEMINI_STDIN_HEAD], input: prompt, label: '표준입력' },
-    { args: ['-p', prompt], input: '', label: '인자' },
-  ];
-}
-
 async function runKanjiModelText(model, prompt) {
   if (model === 'gemini') {
     const bin = clis.gemini.path || process.env.GEMINI_CMD || 'gemini';
-    const attempts = geminiKanjiAttempts(prompt);
+    const attempts = geminiAttempts(prompt);
     let lastError = 'Gemini CLI 응답 없음';
     let emptyAnswer = '';
     for (const attempt of attempts) {
@@ -1459,7 +1471,7 @@ function stagePrompts(prompt) {
 
 /**
  * CLI 실행 계획만 출력하는 셀프테스트 — 실제 CLI 를 부르지 않는다.
- * (Linux/macOS 에서 Windows 인용·인자 규칙을 회귀 검사할 수 있게 한다)
+ * (Linux/macOS 에서 Windows 인용·인자 규칙·셔틀 우회를 회귀 검사할 수 있게 한다)
  */
 function cliPlanSelftest() {
   const samplePrompt = [
@@ -1468,7 +1480,36 @@ function cliPlanSelftest() {
     '  1. 日  N5  음독 ニチ・ジツ',
     '  2. 月  N5  음독 ゲツ・ガツ',
   ].join('\n');
-  const attempts = geminiKanjiAttempts(samplePrompt);
+  const attempts = geminiAttempts(samplePrompt);
+  // npm 7+ 가 만드는 `gemini.cmd` 셔틀 모양 (실제 파일 없이 계획만 세운다)
+  const shimText = [
+    '@ECHO off',
+    'GOTO start',
+    ':find_dp0',
+    'SET dp0=%~dp0',
+    'EXIT /b',
+    ':start',
+    'SETLOCAL',
+    'CALL :find_dp0',
+    '',
+    'IF EXIST "%dp0%\\node.exe" (',
+    '  SET "_prog=%dp0%\\node.exe"',
+    ') ELSE (',
+    '  SET "_prog=node"',
+    '  SET PATHEXT=%PATHEXT:;.JS;=;%',
+    ')',
+    '',
+    'endLocal & goto #_undefined_# 2>NUL || title %COMSPEC% & "%_prog%"  "%dp0%\\node_modules\\@google\\gemini-cli\\bundle\\gemini.js" %*',
+    '',
+  ].join('\r\n');
+  const shimPath = 'C:\\Users\\user\\AppData\\Roaming\\npm\\gemini.cmd';
+  const spacedShim = 'C:\\Program Files\\nodejs\\gemini.cmd';
+  const ioOk = { readFile: () => shimText, exists: (p) => /bundle[\\/]gemini\.js$/i.test(p) };
+  const ioMissing = { readFile: () => shimText, exists: () => false };
+  const winBase = { platform: 'win32', execPath: 'C:\\Program Files\\nodejs\\node.exe', env: {}, comSpec: 'C:\\Windows\\system32\\cmd.exe' };
+  const spawnPlan = planWinSpawn(shimPath, attempts[0].args, { ...winBase, ...ioOk });
+  const spawnPlanSpaced = planWinSpawn(spacedShim, ['-p', 'Follow the instructions provided above exactly. Output only the format those instructions require.'], { ...winBase, ...ioOk });
+  const spawnPlanFallback = planWinSpawn(shimPath, attempts[0].args, { ...winBase, ...ioMissing });
   console.log(
     `KANJI_CLI_PLAN_RESULT ${JSON.stringify({
       platform: process.platform,
@@ -1483,8 +1524,12 @@ function cliPlanSelftest() {
         stdinChars: a.input.length,
         argProblems: a.args.map((arg) => cmdArgProblem(arg)),
       })),
-      winCmdLine: buildWinCmdLine('C:\\Users\\user\\AppData\\Roaming\\npm\\gemini.cmd', attempts[0].args),
-      winCmdLineWithSpaces: buildWinCmdLine('C:\\Program Files\\nodejs\\gemini.cmd', ['-p', 'Analyze stdin']),
+      shimEntry: resolveShimEntry(shimPath, ioOk),
+      winSpawn: { kind: spawnPlan.kind, command: spawnPlan.command, args: spawnPlan.args, entry: spawnPlan.entry || '', usesCmdExe: spawnPlan.kind === 'cmd' },
+      winSpawnWithSpaces: { kind: spawnPlanSpaced.kind, command: spawnPlanSpaced.command, args: spawnPlanSpaced.args, entry: spawnPlanSpaced.entry || '' },
+      winSpawnFallback: { kind: spawnPlanFallback.kind, command: spawnPlanFallback.command, args: spawnPlanFallback.args, usesCmdExe: spawnPlanFallback.kind === 'cmd' },
+      winCmdLine: buildWinCmdLine(shimPath, attempts[0].args),
+      winCmdLineWithSpaces: buildWinCmdLine(spacedShim, ['-p', 'Analyze stdin']),
     })}`,
   );
   process.exit(0);
