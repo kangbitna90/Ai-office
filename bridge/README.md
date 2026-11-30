@@ -66,6 +66,19 @@ npm run build
 
 빌드가 끝나면 `ai-office\dist` 폴더가 생깁니다. 브릿지가 이 폴더를 `/` 에서 서빙합니다.
 
+### 코드 업데이트 (수정된 브릿지 받기)
+
+이미 받아 둔 폴더를 쓰고 있다면, 브릿지를 끄고 저장소 폴더에서 한 번만:
+
+```bat
+cd ai-office
+git pull
+```
+
+다시 `bridge\start-windows.bat` 을 실행하면 최신 브릿지가 돌아갑니다.
+(ZIP 으로 받으셨다면 <https://github.com/kangbitna90/Ai-office> 에서 새 ZIP 을 받아
+`bridge` 폴더를 바꿔 넣으면 됩니다. `bridge\sync\` 와 `tasks\` 는 그대로 두세요.)
+
 ---
 
 ## 3. 브릿지 실행
