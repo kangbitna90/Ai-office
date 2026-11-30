@@ -207,6 +207,7 @@ setx GITHUB_TOKEN "ghp_여기에붙여넣기"
 ```
 
 - `prompt` 만 있으면 실행됩니다. `skipAgents` · `mode` 는 생략 가능합니다.
+- `id` 는 **주문마다 새로** 지어 주세요. 같은 `id` 는 한 번만 실행되므로, 다시 시키려면 새 `id` 를 씁니다.
 - 결과는 `bridge/sync/outbox/<id>.md`(보고서) 와 `<id>.json`(`status`, `body`, `prompt` 포함)으로 올라갑니다.
 - 접수되면 먼저 `status: "running"` 이 올라가고, 끝나면 `status: "done"`(또는 `error`)으로 바뀝니다.
 
