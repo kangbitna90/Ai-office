@@ -12,3 +12,6 @@ scripts/sync-test-results.json
 *.log
 scripts/kanji-test-results.json
 bridge/cache/
+bridge/.last-update-sha
+bridge/start-windows.bat.new
+bridge/.update.lock

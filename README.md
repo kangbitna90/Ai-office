@@ -107,6 +107,10 @@ start-windows.bat
 `dist` 가 없으면 `start-windows.bat` 이 `npm install` → `npm run build` 를 자동으로 먼저 실행합니다.
 (처음 한 번만, 1~3분)
 
+`start-windows.bat` 은 실행할 때마다 GitHub(`kangbitna90/Ai-office@main`)의 **최신 버전으로 자동 업데이트**한 뒤 브릿지를 켭니다.
+ZIP 으로 받아 `git` 이 없어도 되고, `bridge/out` · `tasks` · `sync` 같은 사용 기록은 건드리지 않습니다.
+(끄기: `start-windows.bat --skip-update` · 자세히: **[bridge/README.md](bridge/README.md) 2장**)
+
 브라우저가 `http://localhost:3456` 을 열고, 오른쪽 위 상태가 **로컬 브릿지**로 바뀌면 끝입니다.
 
 ---

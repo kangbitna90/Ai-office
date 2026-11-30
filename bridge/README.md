@@ -66,18 +66,34 @@ npm run build
 
 빌드가 끝나면 `ai-office\dist` 폴더가 생깁니다. 브릿지가 이 폴더를 `/` 에서 서빙합니다.
 
-### 코드 업데이트 (수정된 브릿지 받기)
+### 코드 업데이트 (자동)
 
-이미 받아 둔 폴더를 쓰고 있다면, 브릿지를 끄고 저장소 폴더에서 한 번만:
+`start-windows.bat` 은 **실행할 때마다** GitHub 의 `kangbitna90/Ai-office@main` 을 확인해서
+이 PC 의 파일을 최신으로 맞춘 뒤 브릿지를 켭니다. ZIP 으로 받아 `git` 이 없어도 됩니다.
+(`bridge/auto-update.mjs` 가 이 일을 합니다. 추가 설치 패키지는 없습니다.)
 
-```bat
-cd ai-office
-git pull
-```
+- 이미 받은 파일과 **같은 커밋**이면 아무것도 내려받지 않고 바로 시작합니다.
+- **새 커밋**이 있으면 `main.zip` 을 임시 폴더에 받아 **바뀐 파일만** 덮어씁니다.
+- 화면 코드(`src/` · `index.html` · `package.json` · `vite.config.ts`)가 바뀌면 `dist` 를 지워서
+  바로 다음 단계에서 `npm install` · `npm run build` 를 다시 합니다. (1~3분)
+- **이 PC 의 기록은 그대로 둡니다**: `bridge/out` · `bridge/cache` · `bridge/tasks` ·
+  `bridge/sync` 편지함 · `bridge/sync/.state.json` · `node_modules`
+- 오프라인이거나 GitHub 이 응답하지 않으면 조용히 지금 파일로 시작합니다. (시작을 막지 않습니다)
+- `git clone` 으로 받은 폴더라면 `git pull --ff-only origin main` 으로 맞춥니다.
+- `start-windows.bat` 자체가 새로워졌으면 실행 중인 파일을 건드리지 않고
+  `start-windows.bat.new` 로 받아 둔 뒤, 이 창을 닫으면 다음 실행부터 새 파일로 시작합니다.
 
-다시 `bridge\start-windows.bat` 을 실행하면 최신 브릿지가 돌아갑니다.
-(ZIP 으로 받으셨다면 <https://github.com/kangbitna90/Ai-office> 에서 새 ZIP 을 받아
-`bridge` 폴더를 바꿔 넣으면 됩니다. `bridge\sync\` 와 `tasks\` 는 그대로 두세요.)
+| 하고 싶은 것 | 명령 |
+| --- | --- |
+| 이번만 건너뛰기 | `start-windows.bat --skip-update` |
+| 계속 끄기 | `set NO_AUTO_UPDATE=1` (그 창에서만) · `setx NO_AUTO_UPDATE 1` (계속) |
+| 실행 않고 확인만 | `node bridge\auto-update.mjs --check` |
+| 강제로 다시 맞추기 | `node bridge\auto-update.mjs --force` |
+
+> **처음 한 번만** 이 기능이 들어 있는 ZIP 을 새로 받아 `bridge` 폴더를 바꿔 넣어 주세요.
+> (예전 `start-windows.bat` 은 자동 업데이트를 부르지 않습니다.) 그 다음부터는 자동입니다.
+>
+> 업데이트 기록은 `bridge/.last-update-sha` 에 남습니다. (내 PC 에만 저장, GitHub 에는 안 올라감)
 
 ---
 
@@ -305,6 +321,9 @@ setx GITHUB_TOKEN "ghp_여기에붙여넣기"
 | 결과가 30초 넘게 안 옴 | CLI가 로그인 대기 중일 수 있습니다. 해당 터미널에서 한 번 직접 실행해 로그인하세요 |
 | `'...\npm\gemini" "-p" "...' is not recognized` | 예전 버전(1.3.0 이전)의 윈도우 인용 버그입니다. `git pull` 로 최신 `bridge/server.mjs` · `bridge/lib/win-cmd.mjs` 를 받으세요 |
 | 포트 충돌 | `set PORT=3460` 후 실행, 사무실 화면에서 주소를 `http://localhost:3460` 로 변경 |
+| 시작할 때 `[자동 업데이트]` 가 오래 걸림 | 새 버전을 내려받아 압축을 푸는 중입니다. 한 번만 걸립니다. 계속 느리면 `set NO_AUTO_UPDATE=1` 로 끄고 실행 |
+| `[자동 업데이트] 업데이트를 확인하지 못했습니다` | 인터넷이 없거나 GitHub 이 막힌 상태입니다. 지금 있는 파일로 그대로 시작하므로 브릿지는 정상 동작합니다 |
+| `[자동 업데이트] 파일을 바꾸지 못했습니다` | 폴더 쓰기 권한(예: Program Files 안) 문제일 수 있습니다. 압축을 `C:\ai-office` 처럼 내 문서 폴더에 풀어 주세요 |
 
 ### 다른 PC/폰에서 접속
 기본값은 **이 PC 안에서만**(`127.0.0.1`) 접속됩니다. 같은 와이파이의 폰에서 쓰려면:
@@ -329,6 +348,8 @@ node server.mjs
 ```
 bridge/
 ├─ server.mjs          브릿지 본체 (HTTP + WebSocket + CLI 실행 + inbox 감시 + GitHub 우체통)
+├─ auto-update.mjs     시작할 때 GitHub 최신 코드로 맞추는 자동 업데이트
+├─ auto-update.test.mjs 자동 업데이트 테스트 (node --test bridge/auto-update.test.mjs)
 ├─ lib/
 │  ├─ win-cmd.mjs      윈도우 cmd.exe 인용·인자 안전 검사 (긴 지시문은 stdin 으로)
 │  └─ win-cmd.test.mjs 단위 테스트 (node --test bridge/lib/win-cmd.test.mjs)

@@ -22,15 +22,27 @@ echo.
 echo   dry-run 으로 먼저 확인하려면: start-windows.bat --dry
 echo  ==============================================
 
+rem ── 자동 업데이트 ────────────────────────────────────────────────
+rem   실행할 때마다 GitHub(kangbitna90/Ai-office@main) 의 최신 코드와 맞춥니다.
+rem   · ZIP 으로 받아 git 이 없어도 동작합니다. (바뀐 파일만 덮어씀)
+rem   · bridge\out · cache · tasks · sync 편지함 같은 사용 기록은 건드리지 않습니다.
+rem   · 오프라인이거나 GitHub 이 응답하지 않아도 그냥 지금 파일로 시작합니다.
+rem   · 끄는 방법:  start-windows.bat --skip-update   또는   set NO_AUTO_UPDATE=1
+if exist "%ROOT%\bridge\auto-update.mjs" (
+  node "%ROOT%\bridge\auto-update.mjs" %*
+) else (
+  echo  [안내] bridge\auto-update.mjs 가 없어 자동 업데이트를 건너뜁니다.
+)
+
 rem 이미 빌드된 사무실 화면이 있으면 바로 실행
 if exist "%ROOT%\dist\index.html" goto :office_ready
 
 if not exist "%ROOT%\package.json" goto :no_repo
 
 echo.
-echo  [자동 설치] 사무실 화면이 아직 없습니다.
-echo              처음 한 번만 설치하고 빌드합니다.
-echo              1~3분 정도 걸릴 수 있으니 창을 닫지 마세요.
+echo  [자동 설치] 사무실 화면을 새로 만듭니다.
+echo              처음 설치이거나, 방금 자동 업데이트로 화면 코드가
+echo              바뀐 경우입니다. 1~3분 정도 걸릴 수 있으니 창을 닫지 마세요.
 echo.
 
 where npm >nul 2>nul
