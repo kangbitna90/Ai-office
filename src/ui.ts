@@ -182,6 +182,8 @@ export class UI {
   private modal: { el: HTMLElement; close: () => void; openedAt: number } | null = null;
   private logSeq = 0;
   private unread = 0;
+  private progressAgent: AgentId | 'system' | null = null;
+  private progressRows: HTMLElement[] = [];
 
   private el = {
     teamList: document.getElementById('teamList') as HTMLElement,
@@ -329,23 +331,47 @@ export class UI {
   }
 
   log(agent: AgentId | 'system', text: string, key = false): void {
+    const time = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    // 한자 교차검수처럼 배치가 길게 도는 작업은 진행 줄을 새로 쌓지 않고 한 줄로 갱신한다
+    const isProgress = /검수 중\.\.\.|배치 \d+\/\d+ 완료|예문 데이터 준비 \d+\//.test(text);
+    if (isProgress && this.progressAgent === agent) {
+      const rows = this.progressRows.filter((li) => li.isConnected);
+      if (rows.length) {
+        for (const li of rows) {
+          const t = li.querySelector('time');
+          const s = li.querySelector('.log-text');
+          if (t) t.textContent = time;
+          if (s) s.textContent = text;
+        }
+        const last = this.logs[this.logs.length - 1];
+        if (last && last.agent === agent && /진행|검수 중|배치|예문 데이터 준비/.test(last.text)) {
+          last.text = text;
+          last.ts = Date.now();
+        }
+        return;
+      }
+    }
     const entry: LogEntry = { id: `l${this.logSeq++}`, ts: Date.now(), agent, text, key };
     this.logs.push(entry);
     if (this.logs.length > 80) this.logs.shift();
+    const created: HTMLElement[] = [];
     for (const feed of [this.el.logFeed, this.el.logFeedMobile]) {
       const empty = feed.querySelector('.log-empty');
       if (empty) empty.remove();
       const li = document.createElement('li');
       li.className = `log-entry${key ? ' is-key' : ''}`;
+      li.dataset.progress = isProgress ? '1' : '0';
       const name = agent === 'system' ? '시스템' : AGENTS[agent].name;
       const color = agent === 'system' ? '#9aa7b8' : AGENTS[agent].color;
-      const time = new Date(entry.ts).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
       li.style.setProperty('--c', color);
-      li.innerHTML = `<time>${time}</time><b>${name}</b> · ${esc(text)}`;
+      li.innerHTML = `<time>${time}</time><b>${name}</b> · <span class="log-text">${esc(text)}</span>`;
       feed.appendChild(li);
+      created.push(li);
       while (feed.children.length > 60) feed.removeChild(feed.firstElementChild!);
       feed.scrollTop = feed.scrollHeight;
     }
+    this.progressAgent = isProgress ? agent : null;
+    this.progressRows = isProgress ? created : [];
     if (window.innerWidth < 900 && this.el.logSheet.hidden) {
       this.unread += 1;
       this.el.logBadge.textContent = String(this.unread);

@@ -23,7 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const argPort = (() => {
   const i = process.argv.indexOf('--port');
   return i >= 0 ? Number(process.argv[i + 1]) : NaN;
@@ -296,20 +296,27 @@ async function askCli(key, prompt) {
   }
 }
 
-async function askOpenAI(prompt) {
+async function askOpenAI(prompt, opts = {}) {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new Error('OPENAI_API_KEY 없음');
+  const body = {
+    model: opts.model || OPENAI_MODEL,
+    messages: [
+      {
+        role: 'system',
+        content:
+          opts.system || '너는 한국어로 짧고 실행 가능한 결과를 쓰는 마케팅 파트너다. 마크다운으로 답한다.',
+      },
+      { role: 'user', content: prompt },
+    ],
+    temperature: opts.temperature ?? 0.7,
+  };
+  if (opts.maxTokens) body.max_tokens = opts.maxTokens;
+  if (opts.jsonMode) body.response_format = { type: 'json_object' };
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model: OPENAI_MODEL,
-      messages: [
-        { role: 'system', content: '너는 한국어로 짧고 실행 가능한 결과를 쓰는 마케팅 파트너다. 마크다운으로 답한다.' },
-        { role: 'user', content: prompt },
-      ],
-      temperature: 0.7,
-    }),
+    body: JSON.stringify(body),
   });
   if (!res.ok) {
     const body = await res.text();
@@ -350,59 +357,1009 @@ function officePrompts(prompt) {
   };
 }
 
-/** 빛나는 일본어 교차검수: Gemini = UI/UX, ChatGPT = 일본어 데이터 */
-function kanjiPrompts(prompt) {
+/* ───────────── 빛나는 일본어 한자·예문 교차검수 (N5~N1) ─────────────
+ *
+ *  kangbitna90/kanji-warrior-game 의 kanji_site/data 를 그대로 읽어
+ *  한자 표제어·음독·훈독·한국어 뜻·훈·예문·후리가나·예문 번역을
+ *  제미나이(Gemini CLI)와 챗지피티(OpenAI API)에게 '같은 배치'로 보내 교차검수한다.
+ *
+ *  · 데이터: 로컬 클론(KANJI_DATA_DIR) → 캐시(bridge/cache/kanji) → GitHub raw 순
+ *  · 배치: JLPT 레벨별로 나누고 KANJI_BATCH_SIZE(기본 50)자씩 호출 (전수 검수)
+ *  · 결과: 두 모델이 함께 지적한 항목과 한쪽만 지적한 항목을 나눠 마크다운 한 장으로
+ */
+const KANJI_LEVEL_LABEL = { 1: 'N1', 2: 'N2', 3: 'N3', 4: 'N4', 5: 'N5' };
+const KANJI_LEVEL_ORDER = [5, 4, 3, 2, 1];
+const KANJI_SELFTEST = process.argv.includes('--kanji-selftest');
+const KANJI_MOCK = KANJI_SELFTEST || /^(1|true|yes|on)$/i.test(String(process.env.KANJI_MOCK_AGENTS || ''));
+const KANJI_DATA = {
+  repo: String(process.env.KANJI_REPO || 'kangbitna90/kanji-warrior-game').trim(),
+  branch: String(process.env.KANJI_BRANCH || 'main').trim(),
+  dataPath: 'kanji_site/data',
+  cacheDir: process.env.KANJI_CACHE_DIR
+    ? path.resolve(process.env.KANJI_CACHE_DIR)
+    : path.join(__dirname, 'cache', 'kanji'),
+  localDirs: /^(1|true|yes|on)$/i.test(String(process.env.KANJI_FORCE_REMOTE || ''))
+    ? []
+    : [
+        process.env.KANJI_DATA_DIR,
+        path.join(__dirname, '..', '..', 'kanji-warrior-game', 'kanji_site', 'data'),
+        path.join(process.cwd(), 'kanji-warrior-game', 'kanji_site', 'data'),
+      ]
+        .filter(Boolean)
+        .map((p) => path.resolve(String(p))),
+  batchSize: Math.min(120, Math.max(5, Number(process.env.KANJI_BATCH_SIZE || 50) || 50)),
+  indexTtlMs: 6 * 60 * 60 * 1000,
+  charTtlMs: 7 * 24 * 60 * 60 * 1000,
+};
+
+/** 지시문에서 레벨 필터(N5 등)와 배치 크기(배치 40자, 40자씩)를 읽는다 */
+function parseKanjiRequest(prompt) {
+  const text = String(prompt || '');
+  const levels = new Set();
+  for (const m of text.matchAll(/\bN\s*([1-5])\b/gi)) levels.add(Number(m[1]));
+  if (!levels.size) {
+    for (const n of String(process.env.KANJI_LEVELS || '').match(/[1-5]/g) || []) levels.add(Number(n));
+  }
+  const batchMatch =
+    /(?:배치|한\s*번에|batch)\s*([0-9]{1,3})\s*(?:자|개|건|char)?/i.exec(text) || /([0-9]{2,3})\s*자씩/.exec(text);
+  const batchSize = batchMatch
+    ? Math.min(120, Math.max(5, Number(batchMatch[1]) || KANJI_DATA.batchSize))
+    : KANJI_DATA.batchSize;
+  const list = levels.size ? KANJI_LEVEL_ORDER.filter((l) => levels.has(l)) : KANJI_LEVEL_ORDER.slice();
+  return { levels: list, batchSize, filtered: levels.size > 0 || list.length < KANJI_LEVEL_ORDER.length };
+}
+
+const kanjiRawUrl = (rel) =>
+  `https://raw.githubusercontent.com/${KANJI_DATA.repo}/${KANJI_DATA.branch}/${KANJI_DATA.dataPath}/${rel}`;
+
+/** 문자열 안의 { } 짝을 지켜가며 첫 JSON 오브젝트를 잘라낸다 */
+function extractJsonObject(text, from) {
+  let depth = 0;
+  let inStr = false;
+  let esc = false;
+  for (let i = from; i < text.length; i++) {
+    const ch = text[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (ch === '\\') esc = true;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"') inStr = true;
+    else if (ch === '{') depth += 1;
+    else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) return text.slice(from, i + 1);
+    }
+  }
+  return null;
+}
+
+async function fileAgeMs(full) {
+  try {
+    const st = await fs.stat(full);
+    return Date.now() - st.mtimeMs;
+  } catch {
+    return Infinity;
+  }
+}
+
+/** 로컬 클론 → 신선한 캐시 → GitHub raw(캐시 저장) → 오래된 캐시 순으로 읽는다 */
+async function readKanjiFile(rel, ttlMs) {
+  for (const dir of KANJI_DATA.localDirs) {
+    const full = path.join(dir, rel);
+    try {
+      const text = await fs.readFile(full, 'utf8');
+      if (text && text.trim()) return { text, source: `local:${full}` };
+    } catch {
+      /* try next */
+    }
+  }
+  const cachePath = path.join(KANJI_DATA.cacheDir, rel);
+  if ((await fileAgeMs(cachePath)) < ttlMs) {
+    try {
+      return { text: await fs.readFile(cachePath, 'utf8'), source: 'cache' };
+    } catch {
+      /* fall through */
+    }
+  }
+  await fs.mkdir(path.dirname(cachePath), { recursive: true }).catch(() => {});
+  let lastError = '';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(kanjiRawUrl(rel), {
+        headers: { 'User-Agent': 'bna-ai-office-bridge' },
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      if (!text || !text.trim()) throw new Error('빈 파일');
+      await fs.writeFile(cachePath, text, 'utf8').catch(() => {});
+      return { text, source: 'github' };
+    } catch (err) {
+      lastError = String(err?.message || err);
+      await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+    }
+  }
+  try {
+    return { text: await fs.readFile(cachePath, 'utf8'), source: 'cache(stale)' };
+  } catch {
+    return { text: null, source: `가져오기 실패: ${lastError}` };
+  }
+}
+
+const KANJI_CHAR_RE = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+
+function parseKanjiIndex(text) {
+  const at = text.indexOf('window.K=');
+  if (at < 0) throw new Error('index.js 형식이 다릅니다 (window.K 없음)');
+  const start = text.indexOf('[', at);
+  const end = text.lastIndexOf(']');
+  if (start < 0 || end <= start) throw new Error('index.js 에서 한자 배열을 찾지 못했습니다');
+  const raw = JSON.parse(text.slice(start, end + 1));
+  if (!Array.isArray(raw)) throw new Error('index.js 한자 배열이 배열이 아닙니다');
+  const out = [];
+  for (const e of raw) {
+    if (!Array.isArray(e) || typeof e[0] !== 'string') continue;
+    const level = Number(e[1]);
+    if (!Number.isInteger(level) || level < 1 || level > 5) continue;
+    out.push({
+      c: e[0],
+      level,
+      strokes: Number(e[2]) || 0,
+      on: Array.isArray(e[3]) ? e[3].filter(Boolean).map(String) : [],
+      kun: Array.isArray(e[4]) ? e[4].filter(Boolean).map(String) : [],
+      ko: Array.isArray(e[5]) ? e[5].filter(Boolean).map(String) : [],
+      hun: Array.isArray(e[6]) ? e[6].filter(Boolean).map(String) : [],
+      examples: [],
+      exampleError: '',
+    });
+  }
+  return out;
+}
+
+function normalizeKanjiExample(x) {
+  const words = (Array.isArray(x?.w) ? x.w : [])
+    .map((pair) => {
+      if (!Array.isArray(pair)) return String(pair || '');
+      const [surface, reading] = pair;
+      return reading ? `${surface}(${reading})` : String(surface || '');
+    })
+    .filter(Boolean);
+  const tokens = Array.isArray(x?.ja) ? x.ja : [];
+  let missing = 0;
+  const ja = tokens
+    .map((pair) => {
+      if (!Array.isArray(pair)) return String(pair || '');
+      const [surface, reading] = pair;
+      const text = String(surface || '');
+      if (KANJI_CHAR_RE.test(text) && !String(reading || '').trim()) missing += 1;
+      return reading ? `${text}(${reading})` : text;
+    })
+    .join('');
   return {
-    gemini: `너는 '빛나님 AI 사무실'의 영상·자료 분석 담당 제미나이다. 오늘은 웹사이트 교차검수 담당으로 일한다.
-검수 대상: 빛나는 일본어 · キラキラ日本語
-URL: ${KANJI_SITE}
-대표님 지시: ${prompt}
-
-이 사이트를 모바일(390px)과 PC(1280px) 기준으로 직접 열어 보고, UI/UX와 레이아웃만 맡아 검수해라.
-- 첫 화면, 상단 내비게이션, 한자 목록·상세, 검색, 테스트·랜덤, 가이드를 차례로 본다
-- 깨짐·겹침·가로 스크롤·터치 영역·글자 크기·키보드 포커스·첫 로딩을 본다
-- 직접 확인하지 못한 것은 [추정]이라고 표시하고, 화면 위치(예: '한자 상세 > 뜻 줄')를 함께 적는다
-
-아래 형식 그대로, 한국어 마크다운으로만 답한다. 인사말 없이.
-
-## 오류 후보
-| # | 위치 | 증상 | 근거 | 제안 |
-| --- | --- | --- | --- | --- |
-(확실한 것 3~6행)
-
-## 개선점
-1. (우선순위 순 3~5개)
-
-## 확인 필요
-- (실제 기기·브라우저에서만 확인 가능한 것)`,
-    gpt: `너는 '빛나님 AI 사무실'의 제목·후킹·아이디어 담당 챗지피티다. 오늘은 일본어 데이터 교차검수 담당으로 일한다.
-검수 대상: 빛나는 일본어 · キラキラ日本語
-URL: ${KANJI_SITE}
-대표님 지시: ${prompt}
-
-사이트의 일본어 데이터만 맡아 검수해라. 제미나이는 UI/UX를 맡으므로 겹치지 않게 데이터에 집중한다.
-- 한자별 음독·훈독·훈·한국어 뜻이 KANJIDIC2 기준과 맞는지
-- 후리가나 표기와 오디오(재생 버튼·파일 유무)가 짝을 이루는지
-- N1 표제어 중 빠졌거나 잘못 분류된 항목이 있는지
-- 직접 확인하지 못한 것은 [추정]이라고 표시한다
-
-아래 형식 그대로, 한국어 마크다운으로만 답한다. 인사말 없이.
-
-## 오류 후보
-| # | 한자·항목 | 문제 | 근거 | 제안 |
-| --- | --- | --- | --- | --- |
-(확실한 것 3~6행)
-
-## 개선점
-1. (학습 효과 기준 3~5개)
-
-## 확인 필요
-- (데이터·저작권·범위 기준에서 사람이 정해야 할 것)`,
+    word: words.join(''),
+    type: x?.t === 'kun' ? '훈독' : '음독',
+    ko: String(x?.ko || '').trim(),
+    ja,
+    kor: String(x?.kor || '').trim(),
+    missing,
   };
 }
 
-function stagePrompts(prompt, mode) {
-  if (normalizeMode(mode) === KANJI_MODE) return kanjiPrompts(prompt);
+function parseKanjiCharFile(text) {
+  const brace = text.indexOf('{');
+  if (brace < 0) return [];
+  const json = extractJsonObject(text, brace);
+  if (!json) return [];
+  const obj = JSON.parse(json);
+  const list = Array.isArray(obj?.x) ? obj.x : [];
+  return list.map(normalizeKanjiExample).filter((ex) => ex.ja || ex.word);
+}
+
+async function loadKanjiIndex(task) {
+  const res = await readKanjiFile('index.js', KANJI_DATA.indexTtlMs);
+  if (!res.text) throw new Error(`한자 index.js 를 읽지 못했습니다 — ${res.source}`);
+  const entries = parseKanjiIndex(res.text);
+  if (!entries.length) throw new Error('index.js 에서 한자를 하나도 읽지 못했습니다');
+  if (task) log(task, 'system', `한자 목록 읽음 — ${entries.length.toLocaleString('ko-KR')}자 (${res.source})`);
+  return { entries, source: res.source };
+}
+
+/** 각 한자의 예문(k/<코드포인트>.js)을 6개씩 동시에 받아 붙인다 */
+async function attachKanjiExamples(items, task) {
+  const queue = items.slice();
+  const total = items.length;
+  let done = 0;
+  let failed = 0;
+  const worker = async () => {
+    for (;;) {
+      const item = queue.shift();
+      if (!item) return;
+      const rel = `k/${item.c.codePointAt(0).toString(16)}.js`;
+      const res = await readKanjiFile(rel, KANJI_DATA.charTtlMs);
+      if (!res.text) {
+        item.exampleError = res.source;
+        failed += 1;
+        continue;
+      }
+      try {
+        item.examples = parseKanjiCharFile(res.text);
+        done += 1;
+      } catch (err) {
+        item.exampleError = `예문 파싱 실패: ${String(err?.message || err).slice(0, 80)}`;
+        failed += 1;
+      }
+      if ((done + failed) % 500 === 0) {
+        log(task, 'system', `예문 데이터 준비 ${done + failed}/${total}자`);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, () => worker()));
+  return { done, failed, total };
+}
+
+function kanjiItemText(item, idx) {
+  const lines = [`### ${idx}) ${item.c} — ${KANJI_LEVEL_LABEL[item.level] || '기타'}, ${item.strokes}획`];
+  lines.push(`음독: ${item.on.join(', ') || '없음'} / 훈독: ${item.kun.join(', ') || '없음'}`);
+  lines.push(`한국어 뜻: ${item.ko.join(', ') || '없음'} / 훈: ${item.hun.join(', ') || '없음'}`);
+  if (item.examples.length) {
+    lines.push('예문:');
+    item.examples.forEach((ex, n) => {
+      lines.push(`${n + 1}) ${ex.word} = ${ex.ko || '(뜻 없음)'} [${ex.type}]`);
+      lines.push(`   일본어: ${ex.ja}`);
+      lines.push(`   한국어: ${ex.kor || '(번역 없음)'}`);
+    });
+  } else {
+    lines.push(`예문: ${item.exampleError ? '불러오지 못함' : '없음'}`);
+  }
+  return lines.join('\n');
+}
+
+const KANJI_CHECK_RULES = `검수 항목
+(a) 한자 표기 — 표제 한자나 예문 속 한자가 잘못된 글자이거나 다른 글자와 뒤섞인 경우
+(b) 읽기 — 음독·훈독, 예문의 후리가나(괄호 안 히라가나)가 표준과 다르거나 빠진 경우
+(c) 뜻·번역 — 한국어 뜻·훈, 예문의 한국어 번역이 오역이거나 어색한 경우
+(d) 예문 — 문법 오류, 비문, 일본어로 부자연스러운 문장
+
+판정 기준은 일본 상용한자표·KANJIDIC2·표준 일본어 문법이다. 확실한 것만 findings 에 넣고, 취향이나 다른 표현 제안은 넣지 않는다.
+데이터에 없는 정보를 새로 만들어내지 않는다. 확인한 한자는 checked 에 빠짐없이 적는다.
+
+출력은 아래 JSON 하나만. 코드펜스·설명·인사말 금지.
+{"checked":["日"],"findings":[{"c":"日","field":"kanji|reading|meaning|example","where":"음독","problem":"틀린 내용 한 문장","fix":"고칠 값","confidence":"high|mid|low"}]}
+findings 가 없으면 "findings":[] 만 출력한다.`;
+
+function kanjiBatchPrompt(stage, items, meta) {
+  const who = stage === 'gemini' ? '제미나이' : '챗지피티';
+  return `너는 일본어 학습 앱 '빛나는 일본어 · キラキラ日本語'의 데이터 검수 담당 ${who}다.
+아래는 앱이 실제로 보여주는 ${meta.levelLabel} 한자 데이터 ${items.length}자다. (${meta.levelLabel} ${meta.levelTotal}자 중 ${meta.index}/${meta.count}번째 묶음 · 이번 검수 전체 ${meta.total.toLocaleString('ko-KR')}자)
+${KANJI_CHECK_RULES}
+
+--- 검수 대상 데이터 ---
+${items.map((it, i) => kanjiItemText(it, i + 1)).join('\n\n')}
+--- 데이터 끝 ---
+
+이제 위 ${items.length}자 전부를 검수하고 JSON 만 출력해라.`;
+}
+
+function normalizeKanjiField(value) {
+  const s = String(value || '').toLowerCase();
+  if (/kanji|표기|글자|character|glyph/.test(s)) return '표기';
+  if (/read|reading|음독|훈독|읽|후리가나|furigana|yomi|かな/.test(s)) return '읽기';
+  if (/mean|뜻|번역|의미|translat|korean/.test(s)) return '뜻·번역';
+  if (/example|예문|문장|문법|grammar|sentence/.test(s)) return '예문';
+  return '기타';
+}
+
+function normalizeKanjiConfidence(value) {
+  const s = String(value || '').toLowerCase();
+  if (/high|높|확실/.test(s)) return '높음';
+  if (/low|낮|불확/.test(s)) return '낮음';
+  return '중간';
+}
+
+function normalizeKanjiFinding(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const charRaw = String(raw.c ?? raw.char ?? raw.kanji ?? raw.character ?? '').trim();
+  const c = [...charRaw].find((ch) => KANJI_CHAR_RE.test(ch)) || '';
+  const problem = String(raw.problem ?? raw.issue ?? raw.content ?? raw.note ?? '').trim();
+  if (!c || !problem) return null;
+  return {
+    c,
+    field: normalizeKanjiField(raw.field ?? raw.category ?? raw.type),
+    where: String(raw.where ?? raw.location ?? '').slice(0, 40),
+    problem: problem.slice(0, 300),
+    fix: String(raw.fix ?? raw.suggestion ?? raw.correct ?? '').slice(0, 200),
+    confidence: normalizeKanjiConfidence(raw.confidence),
+  };
+}
+
+/** 코드펜스·군더더기가 섞인 응답에서 JSON 만 뽑아 findings/checked 로 바꾼다 */
+function parseKanjiAnswer(text) {
+  const raw = String(text || '');
+  const cleaned = raw
+    .replace(/^\s*```[a-zA-Z]*\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
+  const tryParse = (src) => {
+    const at = src.indexOf('{');
+    if (at < 0) return null;
+    const json = extractJsonObject(src, at);
+    if (!json) return null;
+    try {
+      return JSON.parse(json);
+    } catch {
+      return null;
+    }
+  };
+  const obj = tryParse(cleaned) || tryParse(raw);
+  if (!obj) throw new Error(`JSON 응답을 해석하지 못했습니다 — ${raw.replace(/\s+/g, ' ').slice(0, 120)}`);
+  const findings = (Array.isArray(obj.findings) ? obj.findings : [])
+    .map(normalizeKanjiFinding)
+    .filter(Boolean)
+    .slice(0, 200);
+  const checked = (Array.isArray(obj.checked) ? obj.checked : [])
+    .map((c) => String(c).trim())
+    .filter((c) => c && KANJI_CHAR_RE.test(c))
+    .slice(0, 500);
+  return { findings, checked };
+}
+
+function buildKanjiBatches(items, size) {
+  const batches = [];
+  for (const level of KANJI_LEVEL_ORDER) {
+    const list = items.filter((it) => it.level === level);
+    const count = Math.ceil(list.length / size);
+    for (let i = 0; i < list.length; i += size) {
+      batches.push({
+        level,
+        levelLabel: KANJI_LEVEL_LABEL[level],
+        items: list.slice(i, i + size),
+        index: i / size + 1,
+        count,
+      });
+    }
+  }
+  return batches;
+}
+
+async function runKanjiModelText(model, prompt) {
+  if (model === 'gemini') {
+    // Gemini CLI는 표준입력 본문 + 짧은 -p 지시를 우선 쓰고, 안 되면 프롬프트를 인자로 넘긴다.
+    // (한자 배치 프롬프트는 20KB 안팎이라 Windows 명령줄 길이 제한을 피해야 한다)
+    const bin = clis.gemini.path || process.env.GEMINI_CMD || 'gemini';
+    const head = '아래 표준입력으로 전달되는 지시문을 그대로 수행해라. 출력은 지시문이 정한 형식만 지켜라.';
+    const attempts = [
+      { args: ['-p', head], input: prompt, label: '표준입력' },
+      { args: ['-p', prompt], input: '', label: '인자' },
+    ];
+    let lastError = 'Gemini CLI 응답 없음';
+    let emptyAnswer = '';
+    for (const attempt of attempts) {
+      try {
+        const res = await runCommand(bin, attempt.args, attempt.input);
+        const text = (res.stdout || '').trim();
+        if (!text) throw new Error('빈 응답');
+        const parsed = parseKanjiAnswer(text); // JSON 형식이 아니면 다음 방식으로
+        if (parsed.checked.length || parsed.findings.length) {
+          console.log(`[gemini] ${attempt.label} 방식으로 지시 전달 (${text.length}자 응답)`);
+          return text;
+        }
+        // JSON이지만 아무것도 못 본 응답 — 다른 전달 방식으로 한 번 더 시도한다
+        emptyAnswer = text;
+        lastError = '내용이 빈 응답 (지시가 전달되지 않았을 수 있음)';
+        console.log(`[gemini] ${attempt.label} 전달 결과가 비어 있음 — 다음 방식 시도`);
+      } catch (err) {
+        lastError = String(err?.message || err);
+        console.log(`[gemini] ${attempt.label} 전달 실패: ${lastError.slice(0, 120)}`);
+      }
+    }
+    if (emptyAnswer) return emptyAnswer;
+    throw new Error(lastError);
+  }
+  return askOpenAI(prompt, {
+    system: '너는 일본어·한국어 학습 데이터 검수자다. 지시한 JSON 형식만 출력하고 다른 말은 하지 않는다.',
+    temperature: 0.1,
+    maxTokens: 4000,
+    jsonMode: true,
+  });
+}
+
+/** 셀프테스트용 가짜 모델 — JSON 파싱·병합·보고서 경로를 실제와 같게 지나간다 */
+function mockKanjiAnswer(model, items) {
+  const findings = [];
+  for (const it of items) {
+    const cp = it.c.codePointAt(0);
+    if (cp % 7 === 0) {
+      findings.push({
+        c: it.c,
+        field: 'reading',
+        where: '음독',
+        problem: '(셀프테스트) 음독 표기를 확인해야 합니다',
+        fix: '-',
+        confidence: 'mid',
+      });
+    }
+    if (model === 'gpt' && cp % 11 === 0) {
+      findings.push({
+        c: it.c,
+        field: 'meaning',
+        where: '한국어 뜻',
+        problem: '(셀프테스트) 한국어 뜻을 확인해야 합니다',
+        fix: '-',
+        confidence: 'low',
+      });
+    }
+    if (model === 'gemini' && cp % 13 === 0) {
+      findings.push({
+        c: it.c,
+        field: 'example',
+        where: '예문',
+        problem: '(셀프테스트) 예문을 확인해야 합니다',
+        fix: '-',
+        confidence: 'low',
+      });
+    }
+  }
+  return '```json\n' + JSON.stringify({ checked: items.map((it) => it.c), findings }) + '\n```';
+}
+
+/** 한 배치를 한 모델에 보낸다. 실패하면 큰 배치만 둘로 나눠 한 번 더 시도한다. */
+let mockKanjiCalls = 0;
+async function runKanjiBatchOnce(model, batch, meta, task, depth = 0) {
+  const requested = batch.items.map((it) => it.c);
+  try {
+    if (KANJI_MOCK) {
+      mockKanjiCalls += 1;
+      const failEvery = Number(process.env.KANJI_MOCK_FAIL_EVERY || 0);
+      if (failEvery > 0 && mockKanjiCalls % failEvery === 0) throw new Error('(셀프테스트) 일부러 낸 오류');
+    }
+    const raw = KANJI_MOCK
+      ? mockKanjiAnswer(model, batch.items)
+      : await runKanjiModelText(model, kanjiBatchPrompt(model, batch.items, meta));
+    const parsed = parseKanjiAnswer(raw);
+    return {
+      ok: true,
+      findings: parsed.findings,
+      checked: parsed.checked,
+      charsRequested: requested,
+      charsFailed: [],
+      error: '',
+      level: batch.levelLabel,
+    };
+  } catch (err) {
+    const message = String(err?.message || err);
+    if (depth < 1 && batch.items.length > 12) {
+      log(task, model, `${meta.levelLabel} 배치 ${meta.index} 실패 → 둘로 나눠 다시 시도 (${message.slice(0, 90)})`);
+      const mid = Math.ceil(batch.items.length / 2);
+      const halves = [batch.items.slice(0, mid), batch.items.slice(mid)].filter((h) => h.length);
+      const results = [];
+      for (const half of halves) {
+        results.push(await runKanjiBatchOnce(model, { ...batch, items: half }, meta, task, depth + 1));
+      }
+      const failedChars = results.flatMap((r) => (r.ok ? r.charsFailed : r.charsRequested));
+      return {
+        ok: results.some((r) => r.ok),
+        findings: results.flatMap((r) => r.findings || []),
+        checked: results.flatMap((r) => r.checked || []),
+        charsRequested: requested,
+        charsFailed: failedChars,
+        error: message,
+        level: batch.levelLabel,
+      };
+    }
+    return {
+      ok: false,
+      findings: [],
+      checked: [],
+      charsRequested: requested,
+      charsFailed: requested,
+      error: message,
+      level: batch.levelLabel,
+    };
+  }
+}
+
+/* ── 보고서 ── */
+
+const kanjiCell = (value) =>
+  String(value == null ? '' : value)
+    .replace(/\|/g, '\\|')
+    .replace(/\r?\n/g, ' ')
+    .trim();
+
+function kanjiAutoChecks(items, exampleFailures) {
+  const buckets = new Map();
+  const add = (kind, item, detail = '') => {
+    if (!buckets.has(kind)) buckets.set(kind, { kind, count: 0, chars: [], detail });
+    const b = buckets.get(kind);
+    b.count += 1;
+    if (b.chars.length < 6) b.chars.push(item.c);
+  };
+  for (const it of items) {
+    if (!it.on.length && !it.kun.length) add('음독·훈독이 모두 비어 있음', it);
+    if (!it.ko.length) add('한국어 뜻이 비어 있음', it);
+    if (!it.examples.length && !it.exampleError) add('예문 없음 (검수할 예문 자체가 없음)', it);
+    for (const ex of it.examples) {
+      if (!ex.ko) add('예문 단어의 한국어 뜻 없음', it);
+      if (!ex.kor) add('예문 한국어 번역 없음', it);
+      if (KANJI_CHAR_RE.test(ex.word) && !ex.word.includes('(')) add('예문 단어 후리가나 없음', it);
+      if (ex.missing > 0) add('예문 문장 후리가나 누락', it);
+    }
+  }
+  if (exampleFailures > 0) {
+    buckets.set('예문 파일 불러오기 실패', {
+      kind: '예문 파일 불러오기 실패',
+      count: exampleFailures,
+      chars: [],
+      detail: '한자 뜻·읽기는 검수했지만 예문은 검수하지 못했습니다',
+    });
+  }
+  return [...buckets.values()].sort((a, b) => b.count - a.count);
+}
+
+function buildKanjiReport(ctx) {
+  const { def, idx, selected, examples, batches, state, usable, unavailable, merged, auto, elapsedMs, startedAt } =
+    ctx;
+  const levelInfo = (level) => KANJI_LEVEL_LABEL[level] || '기타';
+  const levelRank = (level) => {
+    const i = KANJI_LEVEL_ORDER.indexOf(Number(level));
+    return i < 0 ? 99 : i;
+  };
+  const sortRows = (rows) => rows.slice().sort((a, b) => levelRank(a.level) - levelRank(b.level));
+  const agreed = sortRows(merged.agreed);
+  const single = sortRows(merged.single);
+  const perModel = (model) => state[model] || null;
+  const modelFindings = (model) => (perModel(model) ? perModel(model).findings.length : 0);
+  const responded = (model) => (perModel(model) ? perModel(model).respondedChars.size : 0);
+  const unanswered = (model) => (perModel(model) ? perModel(model).unansweredChars : 0);
+  const totalFindings = usable.reduce((n, m) => n + modelFindings(m), 0);
+  const exampleTotal = selected.reduce((n, it) => n + it.examples.length, 0);
+  const withExamples = selected.filter((it) => it.examples.length).length;
+  const calls = usable.reduce((n, m) => n + (perModel(m)?.calls || 0), 0);
+  const startedLabel = new Date(startedAt)
+    .toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' })
+    .replace(' ', ' ')
+    .slice(0, 16);
+  const L = [];
+
+  L.push(
+    '> 제미나이(Gemini CLI)와 챗지피티(OpenAI API)가 **같은 한자 데이터 배치**를 각자 검수한 결과를 합쳤습니다. ' +
+      '두 모델이 함께 지적한 항목은 **오류 확실**, 한쪽만 지적한 항목은 **확인 필요**로 나눴습니다.',
+  );
+  L.push('');
+  if (unavailable.length) {
+    const label = unavailable.map((m) => AGENT_LABEL[m]).join(' · ');
+    L.push(`> ⚠️ **${label}는 이번 검수에 참여하지 못했습니다** — 교차 확인 없이 나머지 모델 단독 결과입니다. (사유는 맨 아래 "검수하지 못한 부분")`);
+    L.push('');
+  }
+  const failedCharsAll = usable.reduce((n, m) => n + unanswered(m), 0);
+  if (failedCharsAll > 0) {
+    L.push(`> ⚠️ **${failedCharsAll.toLocaleString('ko-KR')}자는 모델 응답을 받지 못했습니다** — 실패 배치는 아래에 따로 적었습니다.`);
+    L.push('');
+  }
+
+  L.push('## 검수 범위');
+  L.push('');
+  L.push('| 항목 | 내용 |');
+  L.push('| --- | --- |');
+  L.push(`| 데이터 | \`${KANJI_DATA.repo}\` · \`${KANJI_DATA.dataPath}\` (${KANJI_DATA.branch}) |`);
+  L.push(`| 읽은 곳 | ${kanjiCell(idx.source)} |`);
+  L.push(
+    `| 전체 한자 | ${idx.entries.length.toLocaleString('ko-KR')}자 — ${KANJI_LEVEL_ORDER.filter((l) => idx.entries.some((e) => e.level === l))
+      .map((l) => `${KANJI_LEVEL_LABEL[l]} ${idx.entries.filter((e) => e.level === l).length.toLocaleString('ko-KR')}자`)
+      .join(' · ')} |`,
+  );
+  L.push(
+    `| 이번 검수 | **${selected.length.toLocaleString('ko-KR')}자**${def.filtered ? ` (지시/설정에 따라 ${def.levels.map(levelInfo).join('·')}만)` : ' (N5~N1 전수)'} |`,
+  );
+  L.push(`| 예문 | ${exampleTotal.toLocaleString('ko-KR')}개 / 예문 있는 한자 ${withExamples.toLocaleString('ko-KR')}자 |`);
+  L.push('| 검수 항목 | (a) 한자 표기 (b) 음독·훈독·후리가나 (c) 한국어 뜻·번역 (d) 예문 문법·자연스러움 |');
+  L.push(`| 배치 | ${batches.length}개 (한자 ${def.batchSize}자씩) · 모델 호출 ${calls}회 |`);
+  L.push(`| 소요 | 약 ${Math.max(0.1, Math.round((elapsedMs / 60000) * 10) / 10)}분 (${startedLabel} KST 시작) |`);
+  L.push('');
+
+  L.push('## 결과 요약');
+  L.push('');
+  L.push('| 모델 | 배치 완료 | 응답한 한자 | 지적 | 비고 |');
+  L.push('| --- | --- | --- | --- | --- |');
+  for (const m of ['gemini', 'gpt']) {
+    if (!usable.includes(m)) {
+      L.push(`| ${AGENT_LABEL[m]} | - | - | - | 미참여 |`);
+      continue;
+    }
+    const st = perModel(m);
+    const note = st.stopped ? `중단: ${kanjiCell(st.stopped).slice(0, 60)}` : '정상 완료';
+    L.push(
+      `| ${AGENT_LABEL[m]} | ${st.okBatches}/${st.batches}${st.failedBatches ? ` (실패 ${st.failedBatches})` : ''} | ${responded(m).toLocaleString('ko-KR')}자 | ${modelFindings(m)}건 | ${note} |`,
+    );
+  }
+  L.push('');
+  L.push(`- **두 모델이 함께 지적: ${agreed.length}건** (오류로 봐도 되는 항목)`);
+  L.push(`- 한쪽 모델만 지적: ${single.length}건 (확인 필요)`);
+  L.push(`- 같은 한자를 서로 다른 항목에서 지적: ${merged.crossField.length}건`);
+  L.push(`- 모델 지적 합계: ${totalFindings}건`);
+  L.push('');
+
+  L.push('## 두 모델이 함께 지적한 오류');
+  L.push('');
+  if (!agreed.length) {
+    L.push('없습니다. (두 모델이 같은 한자의 같은 항목을 함께 지적한 경우가 없었습니다)');
+  } else {
+    L.push('| # | 한자 | 레벨 | 항목 | 제미나이 지적 | 챗지피티 지적 | 제안 |');
+    L.push('| --- | --- | --- | --- | --- | --- | --- |');
+    agreed.slice(0, 300).forEach((row, i) => {
+      const g = row.items.gemini || [];
+      const p = row.items.gpt || [];
+      const gText = g.map((f) => (f.where ? `${f.where}: ` : '') + f.problem).join(' / ');
+      const pText = p.map((f) => (f.where ? `${f.where}: ` : '') + f.problem).join(' / ');
+      const fix = [...g, ...p].map((f) => f.fix).filter(Boolean)[0] || '';
+      L.push(
+        `| ${i + 1} | ${row.c} | ${levelInfo(row.level)} | ${row.field} | ${kanjiCell(gText)} | ${kanjiCell(pText)} | ${kanjiCell(fix)} |`,
+      );
+    });
+    if (agreed.length > 300) L.push('', `(위 300건까지만 표시했습니다. 나머지 ${agreed.length - 300}건은 생략)`);
+  }
+  L.push('');
+
+  L.push('## 한 모델만 지적한 항목 (확인 필요)');
+  L.push('');
+  if (!single.length) {
+    L.push('없습니다.');
+  } else {
+    L.push('| # | 한자 | 레벨 | 항목 | 지적한 모델 | 지적 내용 | 제안 | 확신 |');
+    L.push('| --- | --- | --- | --- | --- | --- | --- | --- |');
+    single.slice(0, 400).forEach((row, i) => {
+      const model = row.items.gemini ? 'gemini' : 'gpt';
+      const f = (row.items[model] || [])[0] || {};
+      const text = (f.where ? `${f.where}: ` : '') + (f.problem || '');
+      L.push(
+        `| ${i + 1} | ${row.c} | ${levelInfo(row.level)} | ${row.field} | ${AGENT_LABEL[model]} | ${kanjiCell(text)} | ${kanjiCell(f.fix || '')} | ${f.confidence || ''} |`,
+      );
+    });
+    if (single.length > 400) L.push('', `(위 400건까지만 표시했습니다. 나머지 ${single.length - 400}건은 생략)`);
+  }
+  L.push('');
+
+  if (merged.crossField.length) {
+    L.push('## 같은 한자를 서로 다른 항목에서 지적');
+    L.push('');
+    L.push('| 한자 | 레벨 | 제미나이 | 챗지피티 |');
+    L.push('| --- | --- | --- | --- |');
+    merged.crossField.slice(0, 120).forEach((row) => {
+      const gText = row.gemini.map((f) => `${f.field} — ${f.problem}`).join(' / ');
+      const pText = row.gpt.map((f) => `${f.field} — ${f.problem}`).join(' / ');
+      L.push(`| ${row.c} | ${levelInfo(row.level)} | ${kanjiCell(gText)} | ${kanjiCell(pText)} |`);
+    });
+    L.push('');
+  }
+
+  L.push('## 레벨별 집계');
+  L.push('');
+  L.push('| 레벨 | 한자 | 예문 | 함께 지적 | 제미나이만 | 챗지피티만 |');
+  L.push('| --- | --- | --- | --- | --- | --- |');
+  for (const level of KANJI_LEVEL_ORDER) {
+    const items = selected.filter((it) => it.level === level);
+    if (!items.length) continue;
+    const rows = merged.all.filter((r) => r.level === level);
+    const both = rows.filter((r) => r.items.gemini && r.items.gpt).length;
+    const onlyG = rows.filter((r) => r.items.gemini && !r.items.gpt).length;
+    const onlyP = rows.filter((r) => r.items.gpt && !r.items.gemini).length;
+    L.push(
+      `| ${KANJI_LEVEL_LABEL[level]} | ${items.length.toLocaleString('ko-KR')} | ${items.reduce((n, it) => n + it.examples.length, 0).toLocaleString('ko-KR')} | ${both} | ${onlyG} | ${onlyP} |`,
+    );
+  }
+  L.push('');
+
+  L.push('## 규칙 기반 자동 점검 (모델 없이 확인한 구조 상태)');
+  L.push('');
+  if (!auto.length) {
+    L.push('구조상 비어 있는 항목은 없습니다.');
+  } else {
+    L.push('| 항목 | 건수 | 예시 한자 |');
+    L.push('| --- | --- | --- |');
+    auto.forEach((row) => {
+      L.push(`| ${kanjiCell(row.kind)} | ${row.count.toLocaleString('ko-KR')} | ${kanjiCell(row.chars.join(' '))} |`);
+    });
+  }
+  L.push('');
+
+  L.push('## 검수하지 못한 부분');
+  L.push('');
+  if (!unavailable.length && !failedCharsAll && !usable.some((m) => perModel(m)?.stopped)) {
+    L.push('- 없습니다. 대상 한자 전부에 대해 두 모델 응답을 받았습니다.');
+  } else {
+    for (const m of unavailable) {
+      const reason =
+        m === 'gemini'
+          ? DRY
+            ? 'dry-run 모드라 Gemini CLI를 부르지 않았습니다'
+            : clis.gemini.detail || 'Gemini CLI 미설치'
+          : DRY
+            ? 'dry-run 모드라 OpenAI API를 부르지 않았습니다'
+            : 'OPENAI_API_KEY 없음';
+      L.push(`- ${AGENT_LABEL[m]}: ${reason}`);
+    }
+    for (const m of usable) {
+      const st = perModel(m);
+      if (st?.stopped) L.push(`- ${AGENT_LABEL[m]}: "${kanjiCell(st.stopped).slice(0, 120)}" 로 중단 — 남은 배치 ${st.batchesLeft}개를 검수하지 못했습니다`);
+      if (unanswered(m) > 0) L.push(`- ${AGENT_LABEL[m]}: 응답을 받지 못한 한자 ${unanswered(m).toLocaleString('ko-KR')}자 (${st.failedBatches}개 배치 실패)`);
+    }
+    for (const m of usable) {
+      const st = perModel(m);
+      if (st?.errors?.length) {
+        L.push(`- ${AGENT_LABEL[m]} 마지막 오류: ${kanjiCell(st.errors[st.errors.length - 1]).slice(0, 160)}`);
+      }
+    }
+  }
+  L.push('');
+
+  L.push('## 이 검수를 다시 돌리는 방법');
+  L.push('');
+  L.push('- 사무실에서 `🔍 빛나는 일본어 교차검수` 프리셋을 누르면 같은 방식으로 다시 돕니다.');
+  L.push('- 레벨만 좁히려면 지시에 `N1`처럼 레벨을 적습니다. (예: `빛나는 일본어 교차검수 N5 N4`)');
+  L.push('- 배치 크기는 `배치 40자`처럼 지시문에 적거나 `KANJI_BATCH_SIZE` 환경변수로 바꿉니다 (기본 50자).');
+  L.push('- 데이터는 로컬 클론(`KANJI_DATA_DIR`) → `bridge/cache/kanji` → GitHub raw 순으로 읽습니다.');
+  L.push('');
+
+  return L.join('\n');
+}
+
+/** 두 모델의 findings 를 (한자 + 항목) 기준으로 묶는다 */
+function mergeKanjiFindings(state, levelOf) {
+  const byKey = new Map();
+  for (const model of ['gemini', 'gpt']) {
+    const st = state[model];
+    if (!st) continue;
+    for (const f of st.findings) {
+      const key = `${f.c}|${f.field}`;
+      const row = byKey.get(key) || { c: f.c, field: f.field, level: levelOf.get(f.c) || null, items: {} };
+      if (!row.items[model]) row.items[model] = [];
+      row.items[model].push(f);
+      byKey.set(key, row);
+    }
+  }
+  const all = [...byKey.values()];
+  const agreed = all.filter((r) => r.items.gemini && r.items.gpt);
+  const single = all.filter((r) => !r.items.gemini || !r.items.gpt);
+  const byChar = new Map();
+  for (const r of single) {
+    const row = byChar.get(r.c) || { c: r.c, level: r.level, gemini: [], gpt: [] };
+    if (r.items.gemini) row.gemini.push(...r.items.gemini);
+    if (r.items.gpt) row.gpt.push(...r.items.gpt);
+    byChar.set(r.c, row);
+  }
+  const crossField = [...byChar.values()].filter((r) => r.gemini.length && r.gpt.length);
+  return { all, agreed, single, crossField };
+}
+
+async function runKanjiCrosscheck(task) {
+  const startedAt = Date.now();
+  const def = parseKanjiRequest(task.prompt);
+  const wanted = ['gemini', 'gpt'].filter((m) => !Array.isArray(task.stages) || !task.stages.length || task.stages.includes(m));
+  const available = {
+    gemini: KANJI_MOCK || (!DRY && clis.gemini.installed),
+    gpt: KANJI_MOCK || (!DRY && !!process.env.OPENAI_API_KEY),
+  };
+  const usable = wanted.filter((m) => available[m]);
+  const unavailable = wanted.filter((m) => !available[m]);
+
+  if (!usable.length) {
+    for (const m of wanted) {
+      const reason =
+        m === 'gemini'
+          ? DRY
+            ? 'dry-run 모드'
+            : clis.gemini.detail || 'Gemini CLI 미설치'
+          : DRY
+            ? 'dry-run 모드'
+            : 'OPENAI_API_KEY 없음';
+      task.stageOutputs[m] = dryRunText(m, task.prompt, KANJI_MODE);
+      task.warnings.push(reason);
+      log(task, m, `${AGENT_LABEL[m]} 실행 불가 — 샘플 응답으로 대체 (${reason})`);
+    }
+    return null;
+  }
+  for (const m of unavailable) {
+    task.warnings.push(`${AGENT_LABEL[m]} 미참여`);
+    log(task, 'system', `${AGENT_LABEL[m]}는 이번 검수에 참여하지 못했습니다 (${m === 'gemini' ? 'Gemini CLI 미설치/dry-run' : 'OPENAI_API_KEY 없음'})`);
+  }
+
+  const idx = await loadKanjiIndex(task);
+  const selected = idx.entries.filter((e) => def.levels.includes(e.level));
+  if (!selected.length) throw new Error('검수할 한자가 없습니다 — 레벨 지시를 확인해 주세요');
+  if (def.filtered) {
+    log(task, 'system', `지시/설정에 따라 ${def.levels.map((l) => KANJI_LEVEL_LABEL[l]).join('·')}만 검수합니다 — ${selected.length.toLocaleString('ko-KR')}자`);
+  } else {
+    log(task, 'system', `N5~N1 전수 검수 — ${selected.length.toLocaleString('ko-KR')}자`);
+  }
+
+  const examples = await attachKanjiExamples(selected, task);
+  const exampleTotal = selected.reduce((n, it) => n + it.examples.length, 0);
+  log(
+    task,
+    'system',
+    `예문 준비 완료 — 예문 있는 한자 ${selected.filter((it) => it.examples.length).length.toLocaleString('ko-KR')}자 / 예문 ${exampleTotal.toLocaleString('ko-KR')}개` +
+      (examples.failed ? ` (불러오기 실패 ${examples.failed}자)` : ''),
+  );
+
+  const batches = buildKanjiBatches(selected, def.batchSize);
+  log(
+    task,
+    'system',
+    `배치 ${batches.length}개 (한자 ${def.batchSize}자씩) — ${usable.map((m) => AGENT_LABEL[m]).join(' · ')} 교차검수 시작`,
+  );
+
+  const state = {};
+  for (const m of usable) {
+    state[m] = {
+      batches: 0,
+      okBatches: 0,
+      failedBatches: 0,
+      findings: [],
+      checked: new Set(),
+      respondedChars: new Set(),
+      unansweredChars: 0,
+      calls: 0,
+      errors: [],
+      stopped: '',
+      consecutiveFailures: 0,
+      batchesLeft: 0,
+    };
+  }
+  const absorb = (model, res) => {
+    const st = state[model];
+    st.batches += 1;
+    st.calls += 1;
+    if (res.ok) {
+      st.okBatches += 1;
+      st.consecutiveFailures = 0;
+    } else {
+      st.failedBatches += 1;
+      st.consecutiveFailures += 1;
+      if (res.error) st.errors.push(res.error);
+      if (st.consecutiveFailures >= 3 && !st.stopped) {
+        st.stopped = res.error || '연속 실패 3회';
+        log(task, 'system', `${AGENT_LABEL[model]}가 연속 3회 실패해 중단합니다 — ${String(st.stopped).slice(0, 100)}`);
+      }
+    }
+    const failed = new Set(res.charsFailed || []);
+    for (const c of res.charsRequested || []) if (!failed.has(c)) st.respondedChars.add(c);
+    st.unansweredChars += failed.size;
+    for (const f of res.findings || []) st.findings.push({ ...f, level: levelOfItem.get(f.c) || null });
+    for (const c of res.checked || []) st.checked.add(c);
+  };
+  const levelOfItem = new Map(selected.map((it) => [it.c, it.level]));
+
+  let batchesRun = 0;
+  for (const batch of batches) {
+    const active = usable.filter((m) => !state[m].stopped);
+    if (!active.length) break;
+    const meta = {
+      levelLabel: batch.levelLabel,
+      levelTotal: selected.filter((it) => it.level === batch.level).length,
+      index: batch.index,
+      count: batch.count,
+      total: selected.length,
+    };
+    if (batch.index === 1) {
+      log(task, 'system', `${batch.levelLabel} ${selected.filter((it) => it.level === batch.level).length}자 검수 중... (${batch.count}배치, ${def.batchSize}자씩)`);
+    }
+    log(task, 'system', `${batch.levelLabel} ${batch.items.length}자 검수 중... (배치 ${batch.index}/${batch.count})`);
+    const results = await Promise.all(
+      active.map(async (m) => ({ model: m, res: await runKanjiBatchOnce(m, batch, meta, task) })),
+    );
+    for (const { model, res } of results) absorb(model, res);
+    batchesRun += 1;
+    const summary = results
+      .map(({ model, res }) => `${AGENT_LABEL[model]} ${res.ok ? `${res.findings.length}건` : '실패'}`)
+      .join(' · ');
+    log(task, 'system', `${batch.levelLabel} 배치 ${batch.index}/${batch.count} 완료 — ${summary}`);
+  }
+  for (const m of usable) {
+    const st = state[m];
+    st.batchesLeft = Math.max(0, batches.length - st.batches);
+    task.realOutputs.add(m);
+    log(
+      task,
+      m,
+      `${AGENT_LABEL[m]} 검수 마침 — 배치 ${st.okBatches}/${st.batches} · 지적 ${st.findings.length}건 · 응답 ${st.respondedChars.size.toLocaleString('ko-KR')}자` +
+        (st.unansweredChars ? ` · 미응답 ${st.unansweredChars}자` : ''),
+    );
+  }
+
+  const merged = mergeKanjiFindings(state, levelOfItem);
+  const auto = kanjiAutoChecks(selected, examples.failed);
+  const body = buildKanjiReport({
+    def,
+    idx,
+    selected,
+    examples,
+    batches,
+    state,
+    usable,
+    unavailable,
+    merged,
+    auto,
+    elapsedMs: Date.now() - startedAt,
+    startedAt,
+  });
+  const author = usable.includes('gpt') ? 'gpt' : usable[0];
+  const stats = {
+    chars: selected.length,
+    totalChars: idx.entries.length,
+    batches: batches.length,
+    batchesRun,
+    models: Object.fromEntries(
+      usable.map((m) => [
+        m,
+        {
+          okBatches: state[m].okBatches,
+          failedBatches: state[m].failedBatches,
+          findings: state[m].findings.length,
+          responded: state[m].respondedChars.size,
+          unanswered: state[m].unansweredChars,
+          calls: state[m].calls,
+        },
+      ]),
+    ),
+    unavailable,
+    agreed: merged.agreed.length,
+    single: merged.single.length,
+    crossField: merged.crossField.length,
+    auto: auto.map((r) => ({ kind: r.kind, count: r.count })),
+  };
+  log(
+    task,
+    'system',
+    `교차검수 완료 — 함께 지적 ${merged.agreed.length}건 · 한쪽만 ${merged.single.length}건 · 대상 ${selected.length.toLocaleString('ko-KR')}자`,
+  );
+  return { title: '빛나는 일본어 · 한자·예문 교차검수 (N5~N1)', body, author, stats };
+}
+
+/* ── 셀프테스트: 모델 없이 데이터 로딩·배치·병합·보고서 전 경로를 확인 ── */
+async function kanjiSelftest() {
+  const arg = (name, fallback = null) => {
+    const i = process.argv.indexOf(`--${name}`);
+    return i >= 0 ? process.argv[i + 1] : fallback;
+  };
+  const levels = arg('levels', '');
+  const batch = arg('batch', '');
+  const prompt = ['빛나는 일본어 교차검수', levels, batch ? `배치 ${batch}자씩` : ''].filter(Boolean).join(' ');
+  const task = {
+    id: 'kanji-selftest',
+    prompt,
+    title: '한자 교차검수 셀프테스트',
+    mode: KANJI_MODE,
+    stages: ['gemini', 'gpt'],
+    logs: [],
+    warnings: [],
+    stageOutputs: {},
+    realOutputs: new Set(),
+    status: 'running',
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+  const started = Date.now();
+  try {
+    const res = await runKanjiCrosscheck(task);
+    if (!res) throw new Error('셀프테스트가 보고서를 만들지 못했습니다');
+    const outPath = arg('report', path.join(OUT_DIR, `kanji-selftest-${Date.now()}.md`));
+    await fs.mkdir(path.dirname(outPath), { recursive: true });
+    await fs.writeFile(outPath, `# ${res.title}\n\n${res.body}`, 'utf8');
+    console.log(
+      `KANJI_SELFTEST_RESULT ${JSON.stringify({ ok: true, reportPath: outPath, prompt, ...res.stats, elapsedMs: Date.now() - started })}`,
+    );
+    process.exit(0);
+  } catch (err) {
+    console.error(
+      `KANJI_SELFTEST_RESULT ${JSON.stringify({ ok: false, error: String(err?.message || err), stack: String(err?.stack || '').split('\n').slice(0, 6) })}`,
+    );
+    process.exit(1);
+  }
+}
+
+function stagePrompts(prompt) {
   return officePrompts(prompt);
 }
 
@@ -410,9 +1367,9 @@ function dryRunText(stage, prompt, mode) {
   if (normalizeMode(mode) === KANJI_MODE) {
     const head =
       stage === 'gemini'
-        ? '## 오류 후보\n| # | 위치 | 증상 | 근거 | 제안 |\n| --- | --- | --- | --- | --- |\n| 1 | (샘플) 모바일 상단 내비 | 항목이 한 줄에 다 들어가지 않음 | dry-run | 가로 스크롤 허용 |\n\n## 개선점\n1. (샘플) 모바일 내비 정리\n\n## 확인 필요\n- 실제 기기에서 확인 필요'
-        : '## 오류 후보\n| # | 한자·항목 | 문제 | 근거 | 제안 |\n| --- | --- | --- | --- | --- |\n| 1 | (샘플) 疎 | 음독 ショ 누락 후보 | dry-run | 음독 2개 표기 |\n\n## 개선점\n1. (샘플) 음·훈 누락 자동 점검\n\n## 확인 필요\n- N1 범위 기준 문서화 필요';
-    return `${head}\n\n> CLI가 설치되어 있지 않거나 dry-run 모드라서 샘플 응답을 반환했습니다.\n> 지시: ${prompt}`;
+        ? '## 오류 후보\n| # | 한자·항목 | 문제 | 근거 | 제안 |\n| --- | --- | --- | --- | --- |\n| 1 | 疎(N1) | 음독 `ソ`만 있고 `ショ`가 빠진 후보 | KANJIDIC2 음독 ソ·ショ | 음독 2개 표기 |\n| 2 | 一日(N5) 예문 | 후리가나 `いちにち`가 문맥(하루)과 어긋난 후보 | 예문 뜻과 읽기 대조 | 예문 단위로 읽기 확인 |\n\n## 개선점\n1. 음독·훈독이 비어 있는 한자를 자동 점검 목록으로 뽑기\n2. 예문 후리가나를 문장 단위로 대조하는 점검 추가\n\n## 확인 필요\n- (샘플) N1 1,113자 전체를 실제 모델로 재검수 필요'
+        : '## 오류 후보\n| # | 한자·항목 | 문제 | 근거 | 제안 |\n| --- | --- | --- | --- | --- |\n| 1 | 日(N5) | 한국어 뜻이 "일"만 있어 "해·날" 뜻이 빠진 후보 | 표준 뜻: 날·해·일 | 뜻 3개 표기 |\n| 2 | 勉強(N5) 예문 | 한국어 번역이 직역투로 어색한 후보 | 문장 단위 번역 대조 | 자연스러운 번역으로 수정 |\n\n## 개선점\n1. 예문 한국어 번역을 문장 단위로 다듬기\n2. 레벨별로 끊어 검수해 누락 없애기\n\n## 확인 필요\n- (샘플) 배치 크기·레벨 범위는 지시문에서 정해야 합니다';
+    return `${head}\n\n> 한자 데이터(kangbitna90/kanji-warrior-game · kanji_site/data) 검수용 샘플 응답입니다.\n> CLI가 설치되어 있지 않거나 dry-run 모드라서 실제 N5~N1 2,136자 교차검수를 돌리지 못했습니다.\n> 지시: ${prompt}`;
   }
   const head = {
     gemini: '## 분석 (dry-run 샘플)',
@@ -463,8 +1420,8 @@ function buildBody(task) {
   const kanji = normalizeMode(task.mode) === KANJI_MODE;
   const labels = kanji
     ? {
-        gemini: '제미나이 — 교차검수 · UI/UX',
-        gpt: '챗지피티 — 교차검수 · 일본어 데이터',
+        gemini: '제미나이 — 한자·예문 교차검수',
+        gpt: '챗지피티 — 한자·예문 교차검수',
       }
     : {
         gemini: '제미나이 — 분석',
@@ -520,6 +1477,18 @@ async function executeTask(task) {
   const stages = Array.isArray(task.stages) && task.stages.length ? task.stages : STAGES;
   const prompts = stagePrompts(task.prompt, task.mode);
   try {
+    //빛나는 일본어 교차검수 — 한자 데이터 배치를 두 모델에 같은 내용으로 보내는 전용 파이프라인
+    if (normalizeMode(task.mode) === KANJI_MODE) {
+      const report = await runKanjiCrosscheck(task);
+      const title = task.title || buildTitle(task.prompt);
+      task.deliverable = report
+        ? { title: report.title, body: report.body, author: report.author }
+        : { title, body: buildBody(task), author: 'gemini' };
+      task.status = 'done';
+      task.finishedAt = Date.now();
+      log(task, 'system', '결과물이 준비되었습니다 (out/' + task.id + '.md)');
+      return;
+    }
     for (const stage of stages) {
       const res = await runStage(task, stage, prompts[stage]);
       if (res.ok) {
@@ -609,7 +1578,7 @@ function createTask(prompt, title, options = {}) {
     log(task, 'system', '클로드 제외 모드 — 제미나이·챗지피티 결과로 진행합니다');
   }
   if (mode === KANJI_MODE) {
-    log(task, 'system', '빛나는 일본어 교차검수 — 오류 후보·개선점·확인 필요 형식으로 정리합니다');
+    log(task, 'system', '빛나는 일본어 한자·예문 교차검수 — N5~N1 전수 데이터를 제미나이·챗지피티에 같은 배치로 보냅니다');
   }
   return enqueue(task);
 }
@@ -1200,6 +2169,13 @@ const healthPayload = () => ({
       detail: process.env.OPENAI_API_KEY ? '키 설정됨' : 'OPENAI_API_KEY 없음',
     },
   },
+  kanji: {
+    repo: `${KANJI_DATA.repo}/${KANJI_DATA.dataPath}`,
+    branch: KANJI_DATA.branch,
+    batchSize: KANJI_DATA.batchSize,
+    cacheDir: KANJI_DATA.cacheDir,
+    localDir: KANJI_DATA.localDirs.find((d) => existsSync(path.join(d, 'index.js'))) || null,
+  },
   sync: syncStatus(),
 });
 
@@ -1415,6 +2391,11 @@ async function pollInbox() {
 /* ───────────── boot ───────────── */
 
 async function boot() {
+  if (KANJI_SELFTEST) {
+    await ensureDirs();
+    await kanjiSelftest();
+    return;
+  }
   await ensureDirs();
   await loadSyncState();
   await detectSync();

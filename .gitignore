@@ -10,3 +10,5 @@ scripts/__pycache__/
 scripts/verify-results.json
 scripts/sync-test-results.json
 *.log
+scripts/kanji-test-results.json
+bridge/cache/
