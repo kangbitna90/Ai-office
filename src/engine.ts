@@ -1,4 +1,4 @@
-import { AGENTS, buildFreeformTask, makeDeliverable, reviseDeliverable } from './data';
+import { AGENTS, buildFreeformTask, makeDeliverable, reviseDeliverable, skipNote } from './data';
 import { drawAgent, type AgentView } from './characters';
 import { buildWorld, drawRoom, SEATS, WORLD_H, WORLD_W, ZONE_BY_ID, type WorldItem } from './world';
 import type { AgentId, Deliverable, Pose, TaskDef, Vec } from './types';
@@ -178,6 +178,8 @@ export class OfficeEngine {
   private reviewResolve: ((v: 'approve' | { revise: string }) => void) | null = null;
   private dragState: { x: number; y: number; cx: number; cy: number; moved: boolean } | null = null;
   currentDeliverable: Deliverable | null = null;
+  /** leave Claude out of every collaboration (usage-limit mode) */
+  private skipClaude = false;
 
   constructor(canvas: HTMLCanvasElement, hooks: EngineHooks) {
     this.canvas = canvas;
@@ -671,10 +673,18 @@ export class OfficeEngine {
     this.hooks.onTaskState('running', task.label);
     this.setStatus('hoshi', '지시 전달 중', 'work');
     this.log('hoshi', `지시 접수 — ${task.label}`, true);
+
+    // Claude excluded (usage limit mode): run with Gemini · ChatGPT only
+    const skipped: AgentId[] = this.skipClaude ? ['claude'] : [];
+    const steps = skipped.length ? task.steps.filter((s) => s.agent !== 'claude') : task.steps;
+    if (skipped.length) {
+      this.log('system', '클로드 제외 모드 — 제미나이·챗지피티 결과로 진행합니다', true);
+    }
+
     this.say('hoshi', task.intro, 'assign', 3400);
     await this.wait(500);
 
-    const first = task.steps[0];
+    const first = steps[0];
     this.focus = 'hoshi';
     this.sceneFocus = 'hoshi';
     await this.go('hoshi', this.standNear(first.agent));
@@ -692,13 +702,14 @@ export class OfficeEngine {
 
     // others head back to their desks if they were resting
     for (const id of ['gemini', 'gpt', 'claude'] as AgentId[]) {
-      if (!task.steps.some((s) => s.agent === id) && this.agents[id].statusState === 'rest') {
+      if (!steps.some((s) => s.agent === id) && this.agents[id].statusState === 'rest') {
         void this.go(id, AGENTS[id].home).then(() => this.setPose(id, 'idle'));
       }
     }
+    this.syncClaudeStatus();
 
-    for (let i = 0; i < task.steps.length; i++) {
-      const step = task.steps[i];
+    for (let i = 0; i < steps.length; i++) {
+      const step = steps[i];
       this.focus = step.agent;
       this.sceneFocus = step.agent;
       const workSpot = step.seat ?? AGENTS[step.agent].desk;
@@ -714,8 +725,8 @@ export class OfficeEngine {
       this.setStatus(step.agent, '작업 완료 · 인계 준비', 'idle');
       await this.wait(1150);
 
-      if (i < task.steps.length - 1) {
-        const nxt = task.steps[i + 1];
+      if (i < steps.length - 1) {
+        const nxt = steps[i + 1];
         await this.go(step.agent, this.standNear(nxt.agent));
         this.setPose(step.agent, 'talk');
         const giver = this.agents[step.agent];
@@ -737,7 +748,7 @@ export class OfficeEngine {
       }
     }
 
-    const last = task.steps[task.steps.length - 1];
+    const last = steps[steps.length - 1];
     this.focus = last.agent;
     this.sceneFocus = last.agent;
     const bossPos = this.agents.hoshi.pos;
@@ -760,6 +771,10 @@ export class OfficeEngine {
       }
     } else {
       deliverable = makeDeliverable(task, last.agent, nextId());
+    }
+
+    if (skipped.length && task.kind !== 'kanji-crosscheck') {
+      deliverable.body = skipNote(steps.map((s) => s.agent)) + deliverable.body;
     }
 
     this.currentDeliverable = deliverable;
@@ -819,6 +834,7 @@ export class OfficeEngine {
       this.setStatus(id, '대기 중 · 데스크', 'idle');
       void this.go(id, AGENTS[id].desk, this.deskApproach(id)).then(() => this.setPose(id, 'type'));
     }
+    this.syncClaudeStatus();
     void this.go('hoshi', AGENTS.hoshi.home, { x: 300, y: 330 }).then(() => this.setPose('hoshi', 'idle'));
     this.busy = false;
     this.sceneFocus = null;
@@ -913,6 +929,27 @@ export class OfficeEngine {
   /* ── helpers used by UI ── */
   get isBusy(): boolean {
     return this.busy;
+  }
+
+  setSkipClaude(on: boolean): void {
+    this.skipClaude = on;
+    this.syncClaudeStatus();
+  }
+
+  get claudeSkipped(): boolean {
+    return this.skipClaude;
+  }
+
+  /** show why Claude stays at the desk while the others work */
+  private syncClaudeStatus(): void {
+    if (this.claudeSkipped) {
+      this.setStatus('claude', '클로드 제외 중 · 한도 초과 대응', 'idle');
+      const a = this.agents.claude;
+      a.idlePose = 'idle';
+      a.pose = 'idle';
+    } else if (!this.busy) {
+      this.setStatus('claude', '대기 중 · 데스크', 'idle');
+    }
   }
 
   get deliverable(): Deliverable | null {

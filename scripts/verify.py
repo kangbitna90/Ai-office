@@ -211,6 +211,140 @@ def run():
             check("no console/page errors (desktop)", len(errors) == 0, errors)
             ctx.close()
 
+            # ───────────────── Claude-off mode + 빛나는 일본어 교차검수 ─────────────────
+            kctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=2)
+            kctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=f"http://127.0.0.1:{PORT}")
+            kp = kctx.new_page()
+            kp.on("console", lambda m: errors.append(f"[kanji console.{m.type}] {m.text}") if m.type == "error" else None)
+            kp.on("pageerror", lambda e: errors.append(f"[kanji pageerror] {e}"))
+            kp.goto(f"http://127.0.0.1:{PORT}/", wait_until="networkidle")
+            kp.wait_for_timeout(2200)
+
+            preset_labels = kp.eval_on_selector_all(".preset-chip", "els => els.map(e => e.textContent.trim())")
+            check("4 preset chips shown", len(preset_labels) == 4, preset_labels)
+            check(
+                "kanji cross-check preset exists",
+                any("빛나는 일본어 교차검수" in (t or "") for t in preset_labels),
+                preset_labels,
+            )
+            check("skip toggle exists", kp.locator("#skipClaudeBtn").count() == 1)
+            check(
+                "skip toggle starts off",
+                kp.get_attribute("#skipClaudeBtn", "aria-checked") == "false",
+                kp.get_attribute("#skipClaudeBtn", "aria-checked"),
+            )
+            kp.click("#skipClaudeBtn")
+            kp.wait_for_timeout(450)
+            check(
+                "skip toggle turns on",
+                kp.get_attribute("#skipClaudeBtn", "aria-checked") == "true"
+                and kp.evaluate("window.aiOffice.engine.claudeSkipped"),
+                kp.get_attribute("#skipClaudeBtn", "aria-checked"),
+            )
+            check(
+                "skip setting persisted to localStorage",
+                kp.evaluate("localStorage.getItem('ai-office.skipClaude')") == "1",
+                kp.evaluate("localStorage.getItem('ai-office.skipClaude')"),
+            )
+            check(
+                "Claude shown as excluded in team panel",
+                "제외" in kp.inner_text('[data-agent="claude"] .team-status'),
+                kp.inner_text('[data-agent="claude"] .team-status'),
+            )
+
+            # reload keeps the switch
+            kp.reload(wait_until="networkidle")
+            kp.wait_for_timeout(1800)
+            check(
+                "skip toggle survives reload",
+                kp.get_attribute("#skipClaudeBtn", "aria-checked") == "true"
+                and kp.evaluate("window.aiOffice.engine.claudeSkipped"),
+                kp.get_attribute("#skipClaudeBtn", "aria-checked"),
+            )
+
+            kp.click('.preset-chip[data-preset="kanji"]')
+            kp.wait_for_timeout(700)
+            check("kanji task dispatched", kp.evaluate("window.aiOffice.engine.isBusy"))
+            check(
+                "kanji task logs Claude exclusion",
+                "클로드 제외" in kp.inner_text("#logFeed"),
+                kp.inner_text("#logFeed")[-300:],
+            )
+            ok = wait_for(kp, "window.aiOffice.engine.awaitingReview", timeout=120)
+            check("kanji cross-check reaches review", ok)
+            kd = kp.evaluate("window.aiOffice.engine.deliverable")
+            body = (kd or {}).get("body", "")
+            check("kanji report has 오류 후보", "오류 후보" in body)
+            check("kanji report has 개선점", "개선점" in body)
+            check("kanji report has 확인 필요", "확인 필요" in body)
+            check(
+                "kanji report has both agents' sections",
+                "제미나이 —" in body and "챗지피티 —" in body,
+                body[:200],
+            )
+            check("kanji report has no Claude section", "### 클로드" not in body)
+            check("kanji author is ChatGPT (Claude skipped)", kd and kd.get("author") == "gpt", (kd or {}).get("author"))
+            check("ChatGPT raises the hand", kp.evaluate("window.aiOffice.engine.hasHand('gpt')"))
+            check("Claude never raises the hand", not kp.evaluate("window.aiOffice.engine.hasHand('claude')"))
+            check(
+                "Claude stays at desk during kanji task",
+                "제외" in kp.inner_text('[data-agent="claude"] .team-status'),
+                kp.inner_text('[data-agent="claude"] .team-status'),
+            )
+            kp.screenshot(path=f"{OUT}/_verify-kanji-waiting.png")
+
+            kpos = kp.evaluate("window.aiOffice.engine.screenPosOf('gpt')")
+            kp.mouse.click(kpos["x"], kpos["y"])
+            kp.wait_for_timeout(800)
+            check("kanji review modal opens", kp.locator(".modal").count() == 1)
+            check(
+                "review modal shows copy button",
+                kp.locator('.modal [data-act="copy"]').count() == 1,
+            )
+            check(
+                "copy button sits with revise + approve",
+                kp.locator(".modal .actions button").count() == 3,
+                kp.locator(".modal .actions button").count(),
+            )
+            kp.screenshot(path=f"{OUT}/ai-office-07-kanji-review.png")
+
+            kp.click('.modal [data-act="copy"]')
+            kp.wait_for_timeout(700)
+            check(
+                "copy shows confirmation toast",
+                "복사" in kp.inner_text("#toastRoot"),
+                kp.inner_text("#toastRoot"),
+            )
+            check(
+                "copy button flips label",
+                "복사됨" in kp.inner_text('.modal [data-act="copy"]'),
+                kp.inner_text('.modal [data-act="copy"]'),
+            )
+            clip = kp.evaluate("navigator.clipboard.readText()")
+            check(
+                "clipboard holds the full Gemini + ChatGPT report",
+                "오류 후보" in clip and "개선점" in clip and "확인 필요" in clip and "제미나이" in clip,
+                (clip or "")[:160],
+            )
+            kp.screenshot(path=f"{OUT}/ai-office-08-copy.png")
+
+            kp.click('.modal [data-act="approve"]')
+            kp.wait_for_timeout(1200)
+            check("kanji review approves", not kp.evaluate("window.aiOffice.engine.awaitingReview"))
+            check("kanji task releases busy", wait_for(kp, "!window.aiOffice.engine.isBusy", timeout=14))
+
+            kp.click("#skipClaudeBtn")
+            kp.wait_for_timeout(400)
+            check(
+                "skip toggle turns back off",
+                kp.get_attribute("#skipClaudeBtn", "aria-checked") == "false"
+                and not kp.evaluate("window.aiOffice.engine.claudeSkipped")
+                and kp.evaluate("localStorage.getItem('ai-office.skipClaude')") == "0",
+                kp.get_attribute("#skipClaudeBtn", "aria-checked"),
+            )
+            check("no console/page errors (kanji flow)", len(errors) == 0, errors)
+            kctx.close()
+
             # lounge / idle check
             ctx2 = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=2)
             page2 = ctx2.new_page()
@@ -263,6 +397,11 @@ def run():
                 mp.evaluate("document.documentElement.scrollWidth"),
             )
             check("mobile team strip", mp.evaluate("() => document.querySelectorAll('.team-item').length") == 4)
+            check("mobile skip toggle visible", mp.locator("#skipClaudeBtn").is_visible())
+            check(
+                "mobile skip toggle fits without overflow",
+                mp.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2"),
+            )
             mp.screenshot(path=f"{OUT}/ai-office-04-mobile.png")
 
             # mobile log sheet

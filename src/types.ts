@@ -46,11 +46,14 @@ export interface Deliverable {
   revisions: string[];
 }
 
+export type TaskKind = 'kanji-crosscheck';
+
 export interface TaskPreset {
   id: string;
   chip: string;
   label: string;
   prompt: string;
+  kind?: TaskKind;
 }
 
 export interface LogEntry {
@@ -85,6 +88,8 @@ export interface TaskDef {
   report: string;
   steps: FlowStep[];
   deliverable: { title: string; body: string };
+  /** special collaboration shape (e.g. Gemini × ChatGPT cross-check) */
+  kind?: TaskKind;
 }
 
 export type BridgeMode = 'demo' | 'connecting' | 'live';
@@ -114,5 +119,14 @@ export interface BridgeTaskResult {
   prompt: string;
   logs: { ts: number; agent: string; text: string }[];
   deliverable?: { title: string; body: string; author?: string };
+  skipped?: string[];
   error?: string;
+}
+
+export interface BridgeRunOptions {
+  /** agents the office wants left out (e.g. ['claude'] when its limit is reached) */
+  skipAgents?: AgentId[];
+  activeAgents?: AgentId[];
+  /** cross-check preset the bridge should prompt for */
+  mode?: TaskKind;
 }

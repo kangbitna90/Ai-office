@@ -83,6 +83,14 @@ export const PRESETS: TaskPreset[] = [
     label: '할매복국 블로그 리뷰 초안',
     prompt: '할매복국 블로그 리뷰 초안 써줘. 사진 체크리스트와 SEO까지.',
   },
+  {
+    id: 'kanji',
+    chip: '🔍 빛나는 일본어 교차검수',
+    label: '빛나는 일본어 교차검수',
+    prompt:
+      '빛나는 일본어(https://kangbitna90.github.io/kanji-warrior-game/kanji_site/)를 교차검수해줘. UI/UX, 모바일·PC 레이아웃, 후리가나·오디오·뜻 정확도, 빠진 N1 항목까지. 오류 후보 / 개선점 / 확인 필요로 나눠서.',
+    kind: 'kanji-crosscheck',
+  },
 ];
 
 const KAIMONO_BODY = `## 한 줄 요약
@@ -326,6 +334,59 @@ const BOKGUK_BODY = `## 제목 후보
 3. 가격은 촬영 시점 기준임을 본문에 명시
 4. 지도 링크는 네이버 플레이스 최신 링크로 교체`;
 
+const KANJI_BODY = `## 교차검수 개요
+- **대상**: 빛나는 일본어 · キラキラ日本語 (https://kangbitna90.github.io/kanji-warrior-game/kanji_site/)
+- **검수 축**: UI/UX · 모바일/PC 레이아웃 · 후리가나·오디오·뜻 정확도 · 빠진 N1 항목
+- **방식**: 제미나이(레이아웃·UX·접근성) × 챗지피티(일본어 데이터·N1 범위) 교차 확인
+- **판정 규칙**: 두 담당자가 같은 곳을 지적하면 **오류 후보**, 한 명만 지적하면 **확인 필요**
+
+> ⚠️ 데모 모드 샘플입니다. 아래 항목은 예시이며, 로컬 브릿지를 연결하면 제미나이·챗지피티가 실제 페이지를 열어 검수한 결과로 바뀝니다.
+
+## 🔎 오류 후보
+### 제미나이 — 레이아웃 · UX
+
+| # | 위치 | 증상 | 근거 | 제안 |
+| --- | --- | --- | --- | --- |
+| 1 | 모바일(390px) 상단 내비 | N5~N1·그림 조각·테스트·랜덤·가이드 9개 항목이 한 줄에 다 들어가지 않아 검색창이 밀림 | 헤더 nav + 검색 form 고정폭 | 768px 이하에서 nav를 가로 스크롤 또는 2줄로 접기 |
+| 2 | 한자 상세 카드 | 후리가나가 10~11px로 본문보다 작아 학습용으로 읽기 어려움 | 상세 카드의 ruby/요미 표기 | 후리가나 최소 13px, 행간 1.6 이상 |
+| 3 | 테스트 · 랜덤 | 몇 문제 중 몇 번째인지 진행률이 없어 이탈 지점을 알 수 없음 | 상단에 점수만 표시 | 상단에 \`3 / 10\` 진행 표시 + 뒤로 가기 |
+| 4 | 키보드 탐색 | 카드에 포커스 링이 없고 \`/\` 검색 외 단축키 안내가 없음 | tab 이동 시 윤곽선 없음 | \`:focus-visible\` 링 추가, 단축키 도움말(?) |
+
+### 챗지피티 — 일본어 데이터
+
+| # | 항목 | 문제 | 근거 | 제안 |
+| --- | --- | --- | --- | --- |
+| 1 | 日(にち) | 음독·훈독은 맞지만 뜻 표기가 "날 일 / 해 일"로만 있어 "낮" 의미가 빠짐 | KANJIDIC2 뜻: day, sun, Japan, counter for days | 뜻에 "낮, 일본" 보강 |
+| 2 | 疎(소) | 음독 \`ソ\`만 노출되고 \`ショ\`가 빠진 후보 | KANJIDIC2 음독: ソ, ショ | 음독 2개 모두 표기 |
+| 3 | 塁(루) | 훈독이 비어 있는데 화면에서는 "훈독 없음"으로 단정 | KANJIDIC2에 훈독 없음이 맞으나 표기 문구가 단정적 | "훈독 없음" 대신 "훈독 표기 없음"으로 완화 |
+
+## 🛠 개선점
+### 제미나이 — 화면 · 흐름
+1. **첫 화면에 오늘의 한자 1개** — N5~N1 메뉴만 있는 현재 첫 화면에 "오늘의 한자" 카드를 넣으면 재방문 이유가 생깁니다.
+2. **검색 결과 하이라이트** — 검색어와 일치한 음·훈·뜻 부분을 색으로 표시하면 스캔 속도가 올라갑니다.
+3. **모바일 안전 영역** — 하단 고정 요소가 홈 인디케이터와 겹치지 않게 \`env(safe-area-inset-bottom)\` 적용.
+4. **글자 크기 설정** — 후리가나·예문 크기를 3단계로 고를 수 있게 (학습자 연령대 차이가 큼).
+
+### 챗지피티 — 데이터 · 학습 설계
+1. **N1 표제어 1,113자 수록 확인** — 데이터 자체는 충분합니다. 문제는 노출 순서라서, 빈도순 정렬 옵션이 있으면 N1 학습에 바로 쓸 수 있습니다.
+2. **오디오 누락 점검** — 한자별 음성 파일이 모두 있는지 자동 점검 스크립트를 두고, 없는 항목은 화면에서 재생 버튼을 숨기는 편이 낫습니다.
+3. **예문 뜻 분리** — 예문의 한국어 뜻이 한 줄로 붙어 있어 학습 카드로 쓰기 어렵습니다. 문장 단위로 분리 표기.
+4. **획순 데이터 표기** — KanjiVG 획순이 있는 한자와 없는 한자를 구분해 배지로 표시.
+
+## ❓ 확인 필요
+- **嚢(のう)** — N1 후보 한자이지만 현재 데이터에 없습니다. 의도적으로 뺀 것인지, 누락인지 확인이 필요합니다.
+- **오디오 재생 방식** — 파일을 통째로 받는지, 누를 때 받는지에 따라 첫 로딩 체감이 달라집니다. 배포 설정 확인 필요.
+- **N1 범위 기준** — JLPT 공식 출제 기준은 비공개라, 현재 1,113자가 어떤 목록을 기준으로 했는지 README에 남겨두면 좋습니다.
+- **모바일 가로 모드** — 390px 세로만 확인했습니다. 가로(844×390)에서 카드가 잘리는지 실제 기기 확인 필요.
+
+## 다음 단계
+1. 위 **오류 후보** 중 1~2번(모바일 내비, 후리가나 크기)만 먼저 고쳐 배포
+2. 데이터 점검 스크립트로 음독·훈독 누락과 오디오 누락 목록 뽑기
+3. N1 범위 기준을 문서화하고, 빠진 후보 한자를 별도 목록으로 관리
+
+---
+*이 결과물은 데모 모드 샘플입니다. 로컬 브릿지를 연결하면 제미나이·챗지피티가 실제 페이지를 열어 교차검수합니다.*`;
+
 export const TASKS: Record<string, TaskDef> = {
   kaimono: {
     id: 'kaimono',
@@ -422,6 +483,34 @@ export const TASKS: Record<string, TaskDef> = {
     ],
     deliverable: { title: '할매복국 블로그 리뷰 초안', body: BOKGUK_BODY },
   },
+  kanji: {
+    id: 'kanji',
+    label: '빛나는 일본어 교차검수',
+    prompt:
+      '빛나는 일본어(https://kangbitna90.github.io/kanji-warrior-game/kanji_site/)를 교차검수해줘. UI/UX, 모바일·PC 레이아웃, 후리가나·오디오·뜻 정확도, 빠진 N1 항목까지.',
+    intro: '빛나는 일본어 교차검수네요. 클로드 없이 제미나이와 챗지피티 둘로 교차 확인하겠습니다.',
+    report: '대표님, 교차검수 끝났습니다. 오류 후보·개선점·확인 필요로 나눠서 정리했어요.',
+    kind: 'kanji-crosscheck',
+    steps: [
+      {
+        agent: 'gemini',
+        assign: '제미나이, 빛나는 일본어 사이트를 모바일이랑 PC로 직접 열어 봐. 레이아웃 깨지는 곳, UX 불편한 곳부터.',
+        done: '모바일 내비랑 후리가나 크기부터 걸립니다. 화면 위치 찍어서 정리했어요.',
+        log: 'UI/UX · 모바일·PC 레이아웃 점검 (오류 후보 4건)',
+        workMs: 4600,
+        workLabel: '사이트 화면·레이아웃 점검 중',
+      },
+      {
+        agent: 'gpt',
+        assign: '챗지피티, 이번엔 데이터 쪽. 후리가나·오디오·뜻이 맞는지, 빠진 N1 항목은 없는지 봐 줘.',
+        done: '음독 누락 후보랑 N1 빈 항목 찾았습니다. 제미나이 지적과 겹치는 건 오류 후보로 묶었어요.',
+        log: '일본어 데이터 · N1 범위 교차검수 (오류 후보 3건, 확인 필요 4건)',
+        workMs: 4300,
+        workLabel: '후리가나·뜻·N1 데이터 대조 중',
+      },
+    ],
+    deliverable: { title: '빛나는 일본어 · 교차검수 보고서 (제미나이 × 챗지피티)', body: KANJI_BODY },
+  },
 };
 
 export const QUICK_REVISES = [
@@ -432,7 +521,26 @@ export const QUICK_REVISES = [
 ];
 
 /** fallback task for a free-text order from 대표님 */
+const KANJI_URL = /kangbitna90\.github\.io\/kanji-warrior-game\/kanji_site|빛나는\s*일본어/i;
+
+export function isKanjiCrossCheck(prompt: string): boolean {
+  return KANJI_URL.test(prompt) && /검수|교차|확인|점검|리뷰/.test(prompt);
+}
+
+export function buildKanjiTask(prompt: string): TaskDef {
+  const base = TASKS.kanji;
+  const p = prompt.trim();
+  return { ...base, prompt: p || base.prompt, label: p.length > 0 && p.length <= 30 ? p : base.label };
+}
+
+/** the note shown when Claude is left out of a normal (non cross-check) task */
+export function skipNote(agents: AgentId[]): string {
+  const names = agents.map((id) => AGENTS[id].name).join(' · ');
+  return `> ⚙️ **클로드 제외 모드** — ${names} 결과만으로 정리했습니다. (클로드 사용량 한도 초과 대응)\n\n`;
+}
+
 export function buildFreeformTask(prompt: string): TaskDef {
+  if (isKanjiCrossCheck(prompt)) return buildKanjiTask(prompt);
   const p = prompt.trim();
   const lower = p.toLowerCase();
   const isVideo = /숏츠|유튜브|영상|쇼츠|릴스/.test(p);

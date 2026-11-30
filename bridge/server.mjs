@@ -21,7 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const argPort = (() => {
   const i = process.argv.indexOf('--port');
   return i >= 0 ? Number(process.argv[i + 1]) : NaN;
@@ -37,6 +37,11 @@ const OUTBOX = path.join(TASKS_DIR, 'outbox');
 const STATE_FILE = path.join(TASKS_DIR, '.state.json');
 const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 const CLI_TIMEOUT = Number(process.env.CLI_TIMEOUT_MS || 240000);
+
+const STAGES = ['gemini', 'gpt', 'claude'];
+const AGENT_LABEL = { gemini: '제미나이', gpt: '챗지피티', claude: '클로드' };
+const KANJI_SITE = 'https://kangbitna90.github.io/kanji-warrior-game/kanji_site/';
+const KANJI_MODE = 'kanji-crosscheck';
 
 const tasks = new Map();
 const wsClients = new Set();
@@ -66,6 +71,8 @@ function publicTask(t) {
     title: t.title,
     logs: t.logs,
     deliverable: t.deliverable || null,
+    skipped: t.skippedAgents || [],
+    mode: t.mode || null,
     error: t.error || null,
     createdAt: t.createdAt,
     updatedAt: t.updatedAt,
@@ -86,6 +93,51 @@ function quoteWin(s) {
   return `"${String(s).replace(/"/g, '""')}"`;
 }
 
+/** Claude usage / rate-limit errors must not fail the whole office task. */
+function isRateLimitError(message) {
+  const s = String(message || '').toLowerCase();
+  if (!s) return false;
+  if (/시간\s*초과|timed?\s*out|timeout/.test(s)) return false;
+  return /rate[\s_-]?limit|usage[\s_-]?limit|quota|too many requests|limit reached|exceeded|한도|사용량|429/.test(s);
+}
+
+function canonicalAgent(raw) {
+  const key = String(raw || '').trim().toLowerCase();
+  if (!key) return null;
+  if (['claude', 'claude-code', 'anthropic', '클로드'].includes(key)) return 'claude';
+  if (['gemini', 'gemini-cli', 'google', '제미나이'].includes(key)) return 'gemini';
+  if (['gpt', 'openai', 'chatgpt', '챗지피티'].includes(key)) return 'gpt';
+  return null;
+}
+
+function normalizeMode(raw) {
+  const key = String(raw || '').trim().toLowerCase();
+  if (!key) return null;
+  if (['kanji', 'kanji-crosscheck', 'kanji_crosscheck', '빛나는 일본어'].includes(key)) return KANJI_MODE;
+  return null;
+}
+
+/** which stages to run — honours skipAgents / activeAgents / kanji mode */
+function resolveStages(options = {}) {
+  const skip = new Set();
+  const add = (raw) => {
+    const id = canonicalAgent(raw);
+    if (id) skip.add(id);
+  };
+  if (Array.isArray(options.skipAgents)) options.skipAgents.forEach(add);
+  if (Array.isArray(options.activeAgents) && options.activeAgents.length) {
+    const active = new Set();
+    options.activeAgents.forEach((raw) => {
+      const id = canonicalAgent(raw);
+      if (id) active.add(id);
+    });
+    if (active.size) STAGES.forEach((s) => (!active.has(s) ? skip.add(s) : null));
+  }
+  if (normalizeMode(options.mode) === KANJI_MODE) skip.add('claude');
+  const stages = STAGES.filter((s) => !skip.has(s));
+  return stages.length ? stages : ['gpt'];
+}
+
 /* ───────────── CLI detection / execution ───────────── */
 
 const clis = {
@@ -95,16 +147,43 @@ const clis = {
 
 function which(cmd) {
   return new Promise((resolve) => {
-    const finder = process.platform === 'win32' ? 'where' : 'which';
+    const isWin = process.platform === 'win32';
+    const isPath = cmd.includes('/') || (isWin && cmd.includes('\\'));
+    if (isPath) {
+      try {
+        if (existsSync(cmd)) return resolve(cmd);
+      } catch {
+        /* fall through */
+      }
+    }
+    const finder = isWin ? 'where' : 'which';
     execFile(finder, [cmd], { timeout: 8000 }, (err, stdout) => {
-      if (err) return resolve('');
+      if (err) return resolve(manualWhich(cmd));
       const first = String(stdout)
         .split(/\r?\n/)
         .map((s) => s.trim())
         .find(Boolean);
-      resolve(first || '');
+      resolve(first || manualWhich(cmd));
     });
   });
+}
+
+/** PATH scan used when `which`/`where` is unavailable (some Linux containers) */
+function manualWhich(cmd) {
+  const isWin = process.platform === 'win32';
+  const exts = isWin ? ['.exe', '.cmd', '.bat', ''] : [''];
+  for (const dir of String(process.env.PATH || '').split(path.delimiter)) {
+    if (!dir) continue;
+    for (const ext of exts) {
+      const full = path.join(dir, cmd + ext);
+      try {
+        if (existsSync(full)) return full;
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+  return '';
 }
 
 async function detectCli(key, envName) {
@@ -226,7 +305,7 @@ async function askOpenAI(prompt) {
 
 /* ───────────── task pipeline ───────────── */
 
-function stagePrompts(prompt) {
+function officePrompts(prompt) {
   return {
     gemini: `너는 '빛나님 AI 사무실'의 영상·자료 분석 담당 제미나이다.
 대표님 지시: ${prompt}
@@ -253,7 +332,70 @@ function stagePrompts(prompt) {
   };
 }
 
-function dryRunText(stage, prompt) {
+/** 빛나는 일본어 교차검수: Gemini = UI/UX, ChatGPT = 일본어 데이터 */
+function kanjiPrompts(prompt) {
+  return {
+    gemini: `너는 '빛나님 AI 사무실'의 영상·자료 분석 담당 제미나이다. 오늘은 웹사이트 교차검수 담당으로 일한다.
+검수 대상: 빛나는 일본어 · キラキラ日本語
+URL: ${KANJI_SITE}
+대표님 지시: ${prompt}
+
+이 사이트를 모바일(390px)과 PC(1280px) 기준으로 직접 열어 보고, UI/UX와 레이아웃만 맡아 검수해라.
+- 첫 화면, 상단 내비게이션, 한자 목록·상세, 검색, 테스트·랜덤, 가이드를 차례로 본다
+- 깨짐·겹침·가로 스크롤·터치 영역·글자 크기·키보드 포커스·첫 로딩을 본다
+- 직접 확인하지 못한 것은 [추정]이라고 표시하고, 화면 위치(예: '한자 상세 > 뜻 줄')를 함께 적는다
+
+아래 형식 그대로, 한국어 마크다운으로만 답한다. 인사말 없이.
+
+## 오류 후보
+| # | 위치 | 증상 | 근거 | 제안 |
+| --- | --- | --- | --- | --- |
+(확실한 것 3~6행)
+
+## 개선점
+1. (우선순위 순 3~5개)
+
+## 확인 필요
+- (실제 기기·브라우저에서만 확인 가능한 것)`,
+    gpt: `너는 '빛나님 AI 사무실'의 제목·후킹·아이디어 담당 챗지피티다. 오늘은 일본어 데이터 교차검수 담당으로 일한다.
+검수 대상: 빛나는 일본어 · キラキラ日本語
+URL: ${KANJI_SITE}
+대표님 지시: ${prompt}
+
+사이트의 일본어 데이터만 맡아 검수해라. 제미나이는 UI/UX를 맡으므로 겹치지 않게 데이터에 집중한다.
+- 한자별 음독·훈독·훈·한국어 뜻이 KANJIDIC2 기준과 맞는지
+- 후리가나 표기와 오디오(재생 버튼·파일 유무)가 짝을 이루는지
+- N1 표제어 중 빠졌거나 잘못 분류된 항목이 있는지
+- 직접 확인하지 못한 것은 [추정]이라고 표시한다
+
+아래 형식 그대로, 한국어 마크다운으로만 답한다. 인사말 없이.
+
+## 오류 후보
+| # | 한자·항목 | 문제 | 근거 | 제안 |
+| --- | --- | --- | --- | --- |
+(확실한 것 3~6행)
+
+## 개선점
+1. (학습 효과 기준 3~5개)
+
+## 확인 필요
+- (데이터·저작권·범위 기준에서 사람이 정해야 할 것)`,
+  };
+}
+
+function stagePrompts(prompt, mode) {
+  if (normalizeMode(mode) === KANJI_MODE) return kanjiPrompts(prompt);
+  return officePrompts(prompt);
+}
+
+function dryRunText(stage, prompt, mode) {
+  if (normalizeMode(mode) === KANJI_MODE) {
+    const head =
+      stage === 'gemini'
+        ? '## 오류 후보\n| # | 위치 | 증상 | 근거 | 제안 |\n| --- | --- | --- | --- | --- |\n| 1 | (샘플) 모바일 상단 내비 | 항목이 한 줄에 다 들어가지 않음 | dry-run | 가로 스크롤 허용 |\n\n## 개선점\n1. (샘플) 모바일 내비 정리\n\n## 확인 필요\n- 실제 기기에서 확인 필요'
+        : '## 오류 후보\n| # | 한자·항목 | 문제 | 근거 | 제안 |\n| --- | --- | --- | --- | --- |\n| 1 | (샘플) 疎 | 음독 ショ 누락 후보 | dry-run | 음독 2개 표기 |\n\n## 개선점\n1. (샘플) 음·훈 누락 자동 점검\n\n## 확인 필요\n- N1 범위 기준 문서화 필요';
+    return `${head}\n\n> CLI가 설치되어 있지 않거나 dry-run 모드라서 샘플 응답을 반환했습니다.\n> 지시: ${prompt}`;
+  }
   const head = {
     gemini: '## 분석 (dry-run 샘플)',
     gpt: '## 제목·후킹 (dry-run 샘플)',
@@ -267,11 +409,11 @@ function dryRunText(stage, prompt) {
 - 다음 단계: \`bridge/README.md\`의 설치 안내를 따라 CLI를 연결하세요.`;
 }
 
-async function runStage(task, stage, prompt, analyzer) {
-  const label = { gemini: '제미나이', gpt: '챗지피티', claude: '클로드' }[stage];
+async function runStage(task, stage, prompt) {
+  const label = AGENT_LABEL[stage] || stage;
   log(task, stage, `${label} 작업 시작`);
-  let text = '';
   try {
+    let text = '';
     if (stage === 'gemini') {
       if (DRY || !clis.gemini.installed) throw new Error(clis.gemini.detail || 'Gemini CLI 미설치');
       text = await askCli('gemini', prompt);
@@ -282,15 +424,12 @@ async function runStage(task, stage, prompt, analyzer) {
       if (DRY || !clis.claude.installed) throw new Error(clis.claude.detail || 'Claude Code 미설치');
       text = await askCli('claude', prompt);
     }
+    task.stageOutputs[stage] = text;
     log(task, stage, `${label} 작업 완료 (${text.length}자)`);
+    return { ok: true, text, error: '' };
   } catch (err) {
-    text = dryRunText(stage, prompt);
-    log(task, stage, `${label} 실행 불가 — 샘플 응답으로 대체 (${String(err.message || err).slice(0, 120)})`);
-    task.warnings.push(String(err.message || err));
+    return { ok: false, text: '', error: String(err?.message || err) };
   }
-  task.stageOutputs[stage] = text;
-  if (analyzer) analyzer(text);
-  return text;
 }
 
 function buildTitle(prompt) {
@@ -301,14 +440,33 @@ function buildTitle(prompt) {
 
 function buildBody(task) {
   const s = task.stageOutputs;
+  const kanji = normalizeMode(task.mode) === KANJI_MODE;
+  const labels = kanji
+    ? {
+        gemini: '제미나이 — 교차검수 · UI/UX',
+        gpt: '챗지피티 — 교차검수 · 일본어 데이터',
+      }
+    : {
+        gemini: '제미나이 — 분석',
+        gpt: '챗지피티 — 제목·후킹',
+        claude: '클로드 — 실행 초안',
+      };
   const parts = [];
-  if (s.gemini) parts.push(`### 제미나이 — 분석\n\n${s.gemini}`);
-  if (s.gpt) parts.push(`### 챗지피티 — 제목·후킹\n\n${s.gpt}`);
-  if (s.claude) parts.push(`### 클로드 — 실행 초안\n\n${s.claude}`);
+  for (const stage of ['gemini', 'gpt', 'claude']) {
+    if (s[stage]) parts.push(`### ${labels[stage]}\n\n${s[stage]}`);
+  }
+  const ranClaude = Array.isArray(task.stages) ? task.stages.includes('claude') : true;
+  const skipped = !s.claude && (!ranClaude || task.claudeSkipped);
+  const badge = skipped
+    ? `> ⚙️ **클로드 제외** — ${['gemini', 'gpt']
+        .filter((x) => s[x])
+        .map((x) => AGENT_LABEL[x])
+        .join(' · ')} 결과로 완료했습니다. (클로드 사용량 한도 초과 대응)\n\n`
+    : '';
   const warning = task.warnings.length
     ? `\n\n---\n\n> ⚠️ 일부 단계는 샘플 응답입니다: ${Array.from(new Set(task.warnings)).slice(0, 4).join(' / ')}`
     : '';
-  return `## 대표님 지시\n> ${task.prompt}\n\n${parts.join('\n\n')}${warning}\n`;
+  return `## 대표님 지시\n> ${task.prompt}\n\n${badge}${parts.join('\n\n')}${warning}\n`;
 }
 
 async function persistTask(task) {
@@ -339,16 +497,38 @@ async function persistTask(task) {
 async function executeTask(task) {
   task.status = 'running';
   broadcast({ type: 'task', task: publicTask(task) });
-  const prompts = stagePrompts(task.prompt);
+  const stages = Array.isArray(task.stages) && task.stages.length ? task.stages : STAGES;
+  const prompts = stagePrompts(task.prompt, task.mode);
   try {
-    await runStage(task, 'gemini', prompts.gemini);
-    await runStage(task, 'gpt', prompts.gpt);
-    await runStage(task, 'claude', prompts.claude);
+    for (const stage of stages) {
+      const res = await runStage(task, stage, prompts[stage]);
+      if (res.ok) {
+        task.realOutputs.add(stage);
+        continue;
+      }
+
+      // Claude hit its usage / rate limit: drop it and finish with the others
+      if (stage === 'claude' && isRateLimitError(res.error)) {
+        task.claudeSkipped = true;
+        task.skippedAgents = Array.from(new Set([...(task.skippedAgents || []), 'claude']));
+        log(task, 'system', '클로드 사용량 한도 초과 → 제미나이·챗지피티 결과로 완료 처리');
+        continue;
+      }
+
+      // any other failure keeps the old behaviour: a labelled sample response
+      const text = dryRunText(stage, task.prompt, task.mode);
+      task.stageOutputs[stage] = text;
+      log(task, stage, `${AGENT_LABEL[stage]} 실행 불가 — 샘플 응답으로 대체 (${res.error.slice(0, 120)})`);
+      task.warnings.push(res.error);
+    }
     const title = task.title || buildTitle(task.prompt);
+    const ordered = [...stages].reverse();
+    const author =
+      ordered.find((s) => task.realOutputs.has(s)) || ordered.find((s) => task.stageOutputs[s]) || 'gpt';
     task.deliverable = {
       title,
       body: buildBody(task),
-      author: 'claude',
+      author,
     };
     task.status = 'done';
     task.finishedAt = Date.now();
@@ -374,7 +554,9 @@ function enqueue(task) {
   return task;
 }
 
-function createTask(prompt, title) {
+function createTask(prompt, title, options = {}) {
+  const stages = resolveStages(options);
+  const mode = normalizeMode(options.mode);
   const task = {
     id: `t${Date.now().toString(36)}${randomUUID().slice(0, 4)}`,
     prompt,
@@ -382,7 +564,12 @@ function createTask(prompt, title) {
     status: 'queued',
     logs: [],
     stageOutputs: {},
+    realOutputs: new Set(),
     warnings: [],
+    stages,
+    skippedAgents: STAGES.filter((s) => !stages.includes(s)),
+    mode,
+    claudeSkipped: false,
     deliverable: null,
     error: null,
     createdAt: Date.now(),
@@ -390,6 +577,12 @@ function createTask(prompt, title) {
     finishedAt: null,
   };
   log(task, 'system', `작업 접수: ${task.title}`);
+  if (!stages.includes('claude')) {
+    log(task, 'system', '클로드 제외 모드 — 제미나이·챗지피티 결과로 진행합니다');
+  }
+  if (mode === KANJI_MODE) {
+    log(task, 'system', '빛나는 일본어 교차검수 — 오류 후보·개선점·확인 필요 형식으로 정리합니다');
+  }
   return enqueue(task);
 }
 
@@ -596,8 +789,12 @@ const server = http.createServer(async (req, res) => {
       }
       const prompt = String(body.prompt || '').trim();
       if (!prompt) return json(res, 400, { ok: false, error: 'prompt가 비어 있습니다' });
-      const task = createTask(prompt, body.title);
-      return json(res, 200, { ok: true, id: task.id });
+      const task = createTask(prompt, body.title, {
+        skipAgents: body.skipAgents,
+        activeAgents: body.activeAgents,
+        mode: body.mode || (body.preset === 'kanji' ? KANJI_MODE : null),
+      });
+      return json(res, 200, { ok: true, id: task.id, stages: task.stages, skipped: task.skippedAgents });
     }
     const m = /^\/api\/task\/([\w-]+)(\/revision)?$/.exec(pathname);
     if (m) {
@@ -617,8 +814,13 @@ const server = http.createServer(async (req, res) => {
         const next = createTask(
           `${task.prompt}\n\n[수정 지시] ${instruction}\n\n[이전 결과]\n${prev.slice(0, 4000)}`,
           task.title,
+          {
+            skipAgents: Array.isArray(body.skipAgents) ? body.skipAgents : task.skippedAgents,
+            activeAgents: body.activeAgents,
+            mode: body.mode || task.mode,
+          },
         );
-        return json(res, 200, { ok: true, id: next.id });
+        return json(res, 200, { ok: true, id: next.id, stages: next.stages, skipped: next.skippedAgents });
       }
       return json(res, 200, { ok: true, ...publicTask(task) });
     }
@@ -690,7 +892,11 @@ async function pollInbox() {
       if (state.processed.includes(sig)) continue;
       state.processed.push(sig);
       await saveState();
-      const task = createTask(prompt, item?.title);
+      const task = createTask(prompt, item?.title, {
+        skipAgents: item?.skipAgents,
+        activeAgents: item?.activeAgents,
+        mode: item?.mode,
+      });
       console.log(`[inbox] 작업 등록 ${task.id} — ${task.title}`);
     }
   } catch {

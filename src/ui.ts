@@ -11,6 +11,7 @@ const ICONS = {
   spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.3L20.5 11l-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-1.7L12 3z"/></svg>',
   save: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v6h8V4M8 20v-6h8v6"/></svg>',
   link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1.5 1.5M14 11a4 4 0 00-5.7 0l-3 3A4 4 0 0011 19.7l1.5-1.5"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 00-2 2v9"/></svg>',
 };
 
 function esc(s: string): string {
@@ -161,12 +162,23 @@ function renderDoc(md: string): string {
   return out.join('\n');
 }
 
+const SKIP_KEY = 'ai-office.skipClaude';
+
+function readSkipSetting(): boolean {
+  try {
+    return localStorage.getItem(SKIP_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export class UI {
   private engine: OfficeEngine | null = null;
   private bridge: BridgeClient;
   private logs: LogEntry[] = [];
   private taskLabel = '';
   private isBusy = false;
+  private skipClaude = readSkipSetting();
   private modal: { el: HTMLElement; close: () => void; openedAt: number } | null = null;
   private logSeq = 0;
   private unread = 0;
@@ -191,6 +203,7 @@ export class UI {
     logClear: document.getElementById('logClear') as HTMLButtonElement,
     recenterBtn: document.getElementById('recenterBtn') as HTMLButtonElement,
     dock: document.getElementById('dock') as HTMLElement,
+    skipClaudeBtn: document.getElementById('skipClaudeBtn') as HTMLButtonElement,
   };
 
   constructor(bridge: BridgeClient) {
@@ -199,6 +212,7 @@ export class UI {
     this.buildPresets();
     this.bind();
     this.renderMode();
+    this.paintSkip();
     for (const feed of [this.el.logFeed, this.el.logFeedMobile]) {
       feed.innerHTML = '<li class="log-empty">아직 기록이 없어요. 지시를 내려보세요.</li>';
     }
@@ -206,6 +220,7 @@ export class UI {
 
   attach(engine: OfficeEngine): void {
     this.engine = engine;
+    engine.setSkipClaude(this.skipClaude);
   }
 
   /* ── static UI ── */
@@ -266,6 +281,7 @@ export class UI {
 
     this.el.modeBtn.addEventListener('click', () => this.openBridgeModal());
     this.el.helpBtn.addEventListener('click', () => this.openHelpModal());
+    this.el.skipClaudeBtn.addEventListener('click', () => this.toggleSkipClaude());
     this.el.logClear.addEventListener('click', () => this.clearLog());
     this.el.logToggle.addEventListener('click', () => this.toggleLogSheet(true));
     this.el.logSheetClose.addEventListener('click', () => this.toggleLogSheet(false));
@@ -279,6 +295,39 @@ export class UI {
   }
 
   /* ── engine hooks ── */
+  get claudeSkipped(): boolean {
+    return this.skipClaude;
+  }
+
+  private paintSkip(): void {
+    const btn = this.el.skipClaudeBtn;
+    if (!btn) return;
+    btn.setAttribute('aria-checked', String(this.skipClaude));
+    btn.classList.toggle('is-on', this.skipClaude);
+    const label = btn.querySelector('.skip-label') as HTMLElement | null;
+    if (label) {
+      label.innerHTML = this.skipClaude ? '클로드 제외 <em>켜짐</em>' : '클로드 제외 <em>(한도 초과 시)</em>';
+    }
+  }
+
+  private toggleSkipClaude(): void {
+    this.skipClaude = !this.skipClaude;
+    this.paintSkip();
+    this.engine?.setSkipClaude(this.skipClaude);
+    try {
+      localStorage.setItem(SKIP_KEY, this.skipClaude ? '1' : '0');
+    } catch {
+      /* private mode */
+    }
+    if (this.skipClaude) {
+      this.toast('클로드 제외 — 제미나이·챗지피티 결과로만 진행합니다', 'warn');
+      this.log('system', '클로드 제외 모드 켜짐 — 클로드 없이 제미나이·챗지피티로 진행합니다', true);
+    } else {
+      this.toast('클로드를 다시 포함합니다', 'info');
+      this.log('system', '클로드 제외 모드 꺼짐 — 다시 3명이 함께 작업합니다', true);
+    }
+  }
+
   log(agent: AgentId | 'system', text: string, key = false): void {
     const entry: LogEntry = { id: `l${this.logSeq++}`, ts: Date.now(), agent, text, key };
     this.logs.push(entry);
@@ -387,12 +436,16 @@ export class UI {
         const id = (AGENT_ORDER as string[]).includes(agent) ? (agent as AgentId) : 'system';
         this.log(id, text);
       };
-      resultPromise = this.bridge.runTask(task.prompt, task.label, relayLog);
+      const runOptions = {
+        skipAgents: this.skipClaude ? (['claude'] as AgentId[]) : [],
+        mode: task.kind,
+      };
+      resultPromise = this.bridge.runTask(task.prompt, task.label, relayLog, undefined, runOptions);
       resultPromise.catch(() => {
         /* handled by the engine */
       });
       revisionHandler = (instruction, prev) => {
-        const p = this.bridge.runRevision(prev.id, instruction, relayLog);
+        const p = this.bridge.runRevision(prev.id, instruction, relayLog, undefined, runOptions);
         p.catch(() => {
           /* handled by the engine */
         });
@@ -477,6 +530,7 @@ export class UI {
         </div>
         <p class="foot-note">${ICONS.save}<span>승인하면 저장 준비가 끝나요. 수정 지시를 보내면 ${a.name}가 다시 작업합니다.</span></p>
         <div class="actions">
+          <button class="btn btn--secondary btn--copy" type="button" data-act="copy" title="제미나이·챗지피티 결과 전체를 한 번에 복사">${ICONS.copy}<span>결과 복사</span></button>
           <button class="btn btn--secondary" type="button" data-act="revise">${ICONS.pencil}<span>수정 지시</span></button>
           <button class="btn btn--primary" type="button" data-act="approve">${ICONS.check}<span>승인</span></button>
         </div>
@@ -516,7 +570,9 @@ export class UI {
       const act = target.dataset.act;
       if (act === 'revise') setRevising(true);
       else if (act === 'cancel') setRevising(false);
-      else if (act === 'approve') {
+      else if (act === 'copy') {
+        void this.copyDeliverable(d, target as HTMLButtonElement);
+      } else if (act === 'approve') {
         (target as HTMLButtonElement).disabled = true;
         this.closeModal();
         this.engine?.approveReview();
@@ -531,6 +587,56 @@ export class UI {
 
     (card.querySelector('.modal-close') as HTMLElement).addEventListener('click', () => this.closeModal());
     this.openModal(card);
+  }
+
+  /** one-click copy of the whole report so it can be pasted straight to Hoshi */
+  private async copyDeliverable(d: Deliverable, btn: HTMLButtonElement): Promise<void> {
+    const author = AGENTS[d.author];
+    const stamp = new Date(d.createdAt).toLocaleString('ko-KR', {
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const text = `# ${d.title}\n\n${d.body}\n\n---\n${author.name} · v${d.version} · ${stamp}`;
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch {
+      /* fall back to execCommand below */
+    }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch {
+        ok = false;
+      }
+    }
+    if (!ok) {
+      this.toast('자동 복사가 막혀 있어요 — 결과를 길게 눌러 복사해 주세요', 'warn');
+      return;
+    }
+    const label = btn.querySelector('span');
+    if (label) {
+      const prev = label.textContent || '결과 복사';
+      label.textContent = '복사됨';
+      window.setTimeout(() => {
+        label.textContent = prev;
+      }, 1600);
+    }
+    this.toast('결과를 복사했어요 — 호시에게 그대로 붙여넣으면 됩니다', 'good');
   }
 
   private openBridgeModal(): void {
@@ -550,7 +656,8 @@ export class UI {
         <p style="font-size:12.5px;line-height:1.65;color:#4c5b70;margin:2px 0 14px">
           <b>데모 모드</b>에서는 모든 결과가 샘플로 만들어집니다. 윈도우 PC에서
           <code>bridge/start-windows.bat</code>을 실행하면 <b>Claude Code · Gemini CLI</b>가
-          실제로 이 사무실의 지시를 받아 작업합니다.
+          실제로 이 사무실의 지시를 받아 작업합니다. 클로드를 제외한 지시는 브릿지에도
+          <code>skipAgents</code>로 전달되고, 클로드가 한도 초과를 돌려주면 자동으로 제외하고 완료합니다.
         </p>
         <div class="field">
           <label for="bridgeUrl">브릿지 주소</label>
@@ -655,11 +762,12 @@ export class UI {
       </div>
       <div class="modal-body">
         <ol class="steps-list">
-          <li><b>아래 지시창</b>에서 준비된 3개 업무 중 하나를 누르거나, 자유롭게 지시를 입력하세요.</li>
+          <li><b>아래 지시창</b>에서 준비된 4개 업무 중 하나를 누르거나, 자유롭게 지시를 입력하세요.</li>
           <li><b>호시 부장</b>이 해당 담당자에게 걸어가 일을 나눠줍니다.</li>
           <li>제미나이 → 챗지피티 → 클로드 순서로 <b>작업이 인계</b>되고, 각자 데스크에서 일합니다.</li>
+          <li>클로드 사용량이 한도에 걸리면 지시창 오른쪽 <b>클로드 제외</b>를 켜세요. 제미나이·챗지피티만으로 끝까지 진행합니다.</li>
           <li>결과물이 준비되면 담당자 머리 위에 <b>확인 필요</b> 배지가 뜹니다. 캐릭터나 팀 현황을 누르세요.</li>
-          <li>검토 창에서 <b>승인</b> 또는 <b>수정 지시</b>를 고르면 됩니다.</li>
+          <li>검토 창에서 <b>결과 복사</b>로 보고서 전체를 한 번에 복사하거나, <b>승인</b>·<b>수정 지시</b>를 고르면 됩니다.</li>
           <li>일이 없으면 팀은 <b>휴게실</b>로 가서 충전합니다. 다시 지시하면 돌아옵니다.</li>
         </ol>
         <div class="section-title">모드</div>

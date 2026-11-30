@@ -94,7 +94,23 @@ start-windows.bat --dry
 1. 사무실 아래 입력창에서 지시를 내립니다. (예: "KAIMONO 쇼핑 숏츠 3편 기획")
 2. 호시 부장이 팀을 움직이고, 마지막에 결과물이 도착합니다.
 3. 담당자 머리 위 **확인 필요** 배지를 누르면 검토 창이 열립니다.
-4. **승인** 또는 **수정 지시**를 고릅니다.
+4. **결과 복사**로 보고서 전체를 한 번에 복사하거나, **승인**·**수정 지시**를 고릅니다.
+
+### 클로드 제외 모드 (사용량 한도 초과 시)
+
+Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽의 **클로드 제외 (한도 초과 시)** 스위치를 켜세요.
+
+- 화면: 제미나이·챗지피티만으로 작업이 끝나고, 클로드는 데스크에서 "제외 중"으로 표시됩니다.
+- 브릿지: `POST /api/task` 에 `skipAgents: ["claude"]` 가 전달되어 클로드 단계를 아예 실행하지 않습니다.
+- 스위치를 켜지 않았더라도 클로드가 `rate limit` · `usage limit` · `quota` · `한도` 같은 오류를 돌려주면
+  브릿지가 자동으로 클로드를 제외하고 **"클로드 사용량 한도 초과 → 제미나이·챗지피티 결과로 완료 처리"** 로그를 남긴 뒤 작업을 완료합니다.
+- 설정은 브라우저 localStorage(`ai-office.skipClaude`)에 저장되어 새로 고쳐도 유지됩니다.
+
+### 빛나는 일본어 교차검수
+
+`🔍 빛나는 일본어 교차검수` 프리셋은 <https://kangbitna90.github.io/kanji-warrior-game/kanji_site/> 를
+제미나이(UI/UX·모바일/PC 레이아웃)와 챗지피티(후리가나·오디오·뜻 정확도, N1 누락)가 나눠서 확인하고,
+**오류 후보 / 개선점 / 확인 필요** 세 묶음으로 정리합니다. 이 프리셋은 클로드를 쓰지 않습니다.
 
 결과 파일은 자동으로 저장됩니다.
 
@@ -112,7 +128,8 @@ start-windows.bat --dry
 ```json
 {
   "tasks": [
-    { "prompt": "다음 주 유튜브 숏츠 주제 3개 뽑아줘", "title": "숏츠 주제" }
+    { "prompt": "다음 주 유튜브 숏츠 주제 3개 뽑아줘", "title": "숏츠 주제" },
+    { "prompt": "빛나는 일본어 교차검수해줘", "mode": "kanji-crosscheck", "skipAgents": ["claude"] }
   ]
 }
 ```
@@ -172,9 +189,9 @@ bridge/
 | 메서드 | 경로 | 설명 |
 | --- | --- | --- |
 | GET | `/api/health` | 상태 + 설치된 CLI 확인 |
-| POST | `/api/task` | `{ "prompt": "..." }` → 작업 생성 |
+| POST | `/api/task` | `{ "prompt": "...", "skipAgents": ["claude"], "mode": "kanji-crosscheck" }` → 작업 생성 |
 | GET | `/api/task/:id` | 진행 상태·로그·결과물 |
-| POST | `/api/task/:id/revision` | `{ "instruction": "..." }` → 수정 재실행 |
+| POST | `/api/task/:id/revision` | `{ "instruction": "...", "skipAgents": ["claude"] }` → 수정 재실행 (skip 설정은 원 작업에서 이어받음) |
 | GET | `/api/tasks` | 최근 작업 목록 |
 | WS | `/ws` | 작업 상태 실시간 브로드캐스트 |
 

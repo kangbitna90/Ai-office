@@ -1,4 +1,6 @@
-import type { BridgeHealth, BridgeTaskResult, Deliverable } from './types';
+import type { AgentId, BridgeHealth, BridgeRunOptions, BridgeTaskResult, Deliverable } from './types';
+
+const AGENT_IDS: AgentId[] = ['hoshi', 'gemini', 'gpt', 'claude'];
 
 interface Endpoints {
   http: string;
@@ -83,6 +85,7 @@ export class BridgeClient {
     title?: string,
     onLog?: (agent: string, text: string) => void,
     onStep?: (text: string) => void,
+    options: BridgeRunOptions = {},
   ): Promise<Deliverable> {
     const { http } = this.endpoints;
     const created = await fetchJson<{ ok: boolean; id: string }>(
@@ -90,7 +93,13 @@ export class BridgeClient {
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, title }),
+        body: JSON.stringify({
+          prompt,
+          title,
+          skipAgents: options.skipAgents ?? [],
+          activeAgents: options.activeAgents,
+          mode: options.mode,
+        }),
       },
       8000,
     );
@@ -104,6 +113,7 @@ export class BridgeClient {
     instruction: string,
     onLog?: (agent: string, text: string) => void,
     onStep?: (text: string) => void,
+    options: BridgeRunOptions = {},
   ): Promise<Deliverable> {
     const { http } = this.endpoints;
     const created = await fetchJson<{ ok: boolean; id: string }>(
@@ -111,7 +121,12 @@ export class BridgeClient {
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ instruction }),
+        body: JSON.stringify({
+          instruction,
+          skipAgents: options.skipAgents ?? [],
+          activeAgents: options.activeAgents,
+          mode: options.mode,
+        }),
       },
       8000,
     );
@@ -128,7 +143,8 @@ export class BridgeClient {
     const { http } = this.endpoints;
     const started = Date.now();
     let seen = 0;
-    while (Date.now() - started < 6 * 60 * 1000) {
+    // two CLI stages can each run up to CLI_TIMEOUT (4 min): allow 12 min
+    while (Date.now() - started < 12 * 60 * 1000) {
       await new Promise((r) => window.setTimeout(r, 1300));
       const task = await fetchJson<BridgeTaskResult>(`${http}/api/task/${id}`, {}, 8000);
       for (let i = seen; i < (task.logs?.length ?? 0); i++) {
@@ -139,12 +155,13 @@ export class BridgeClient {
       if (task.status === 'done') {
         const d = task.deliverable;
         if (!d) throw new Error('브릿지가 결과물을 보내지 않았어요');
+        const author = AGENT_IDS.includes(d.author as AgentId) ? (d.author as AgentId) : 'claude';
         return {
           id: task.id,
           taskId: 'bridge',
           title: d.title,
           body: d.body,
-          author: 'claude',
+          author,
           version: 1,
           createdAt: Date.now(),
           revisions: [],
