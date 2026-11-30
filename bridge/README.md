@@ -50,7 +50,13 @@ setx OPENAI_API_KEY "sk-발급받은키"
 
 ---
 
-## 2. 사무실 화면 준비
+## 2. 사무실 화면 준비 (자동)
+
+GitHub 에서 ZIP 으로 받으면 `dist` 와 `node_modules` 가 없습니다.
+**`start-windows.bat` 이 이걸 알아서 만들어 줍니다.** `dist` 가 없으면 저장소 루트에서
+`npm install` → `npm run build` 를 차례로 실행한 뒤 브릿지를 켭니다. (처음 한 번만, 1~3분)
+
+직접 빌드하고 싶을 때만:
 
 ```bat
 cd ai-office
@@ -121,6 +127,9 @@ start-windows.bat --dry
 | 증상 | 확인할 것 |
 | --- | --- |
 | 브릿지 창이 바로 닫힘 | Node.js 미설치 또는 `npm` 경로 문제 → `node -v` 확인 |
+| 처음 실행 때 창이 멈춘 듯함 | `dist` 가 없어 `npm install` + `npm run build` 를 자동 실행 중입니다. 1~3분 기다리세요 |
+| `npm install` 실패 | 인터넷 연결 확인 후 다시 실행. 회사·학교 PC 는 npm 프록시 설정이 필요할 수 있음 |
+| "bridge 폴더만 받으신 것 같습니다" | ZIP 을 풀지 않고 `bridge` 폴더만 꺼낸 경우입니다. 저장소 전체를 풀고 `bridge\start-windows.bat` 실행 |
 | 화면에 "브릿지를 찾지 못했어요" | 브릿지 창이 켜져 있는지, 주소가 `http://localhost:3456` 인지 확인 |
 | Claude가 "미설치" | `claude -p "안녕"` 이 되는지 확인. 안 되면 `npm i -g @anthropic-ai/claude-code` 재실행 |
 | Gemini가 "미설치" | `gemini -p "안녕"` 확인. PowerShell 실행 정책 오류면 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |

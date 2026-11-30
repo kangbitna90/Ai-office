@@ -80,14 +80,13 @@ npm run preview    # http://localhost:4173
 자세한 윈도우 설치·실행 방법은 **[bridge/README.md](bridge/README.md)** 를 보세요.
 
 ```bat
-:: 1) 사무실 빌드
-cd ai-office
-npm install && npm run build
-
-:: 2) 브릿지 실행 (사무실 화면까지 같은 주소에서 서빙)
-cd bridge
+:: 사무실 빌드 + 브릿지 실행 (한 번에)
+cd ai-office\bridge
 start-windows.bat
 ```
+
+`dist` 가 없으면 `start-windows.bat` 이 `npm install` → `npm run build` 를 자동으로 먼저 실행합니다.
+(처음 한 번만, 1~3분)
 
 브라우저가 `http://localhost:3456` 을 열고, 오른쪽 위 상태가 **로컬 브릿지**로 바뀌면 끝입니다.
 
