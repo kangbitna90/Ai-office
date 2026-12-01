@@ -3,11 +3,11 @@ import type { AgentDef, AgentId, Deliverable, TaskDef, TaskPreset } from './type
 export const AGENTS: Record<AgentId, AgentDef> = {
   hoshi: {
     id: 'hoshi',
-    name: '호시',
-    short: 'ㅎ',
+    name: '피쿠리',
+    short: '피',
     role: '대장 · 지시 총괄',
     tag: '대장',
-    emojiFallback: 'ㅎ',
+    emojiFallback: '피',
     color: '#3a6ae4',
     color2: '#1b3478',
     home: { x: 253, y: 482 },
@@ -689,9 +689,9 @@ export function buildFreeformTask(prompt: string): TaskDef {
   const body = `## 지시 요약
 > ${p}
 
-호시 부장이 지시를 **${focus}** 작업으로 해석하고, 팀 3명에게 나눠 진행했습니다.
+피쿠리 대장이 지시를 **${focus}** 작업으로 해석하고, 팀 3명에게 나눠 진행했습니다.
 
-## 호시 부장 1차 정리
+## 피쿠리 대장 1차 정리
 - **목표**: 지시하신 내용을 바로 쓸 수 있는 초안으로 정리
 - **산출물**: 실행안 1장 + 다음 단계 3개
 - **확인 필요**: 톤(친근/전문), 분량(짧게/길게), 마감일

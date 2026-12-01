@@ -531,7 +531,7 @@ export class UI {
         <div class="modal-avatar" style="--c1:${a.color};--c2:${a.color2}">${a.short}</div>
         <div class="modal-titles">
           <div class="modal-eyebrow">
-            결과물 검토 · 호시 대장 결재 라인
+            결과물 검토 · 피쿠리 대장 결재 라인
             <span class="ver${revised ? ' is-revised' : ''}">v${d.version}</span>
           </div>
           <h2>${esc(d.title)}</h2>
@@ -662,7 +662,7 @@ export class UI {
         label.textContent = prev;
       }, 1600);
     }
-    this.toast('결과를 복사했어요 — 호시에게 그대로 붙여넣으면 됩니다', 'good');
+    this.toast('결과를 복사했어요 — 피쿠리에게 그대로 붙여넣으면 됩니다', 'good');
   }
 
   private openBridgeModal(): void {
@@ -697,14 +697,14 @@ export class UI {
           <div class="status-row"><span class="led"></span>OpenAI API <em>-</em></div>
           <div class="status-row"><span class="led"></span>GitHub 공용 우체통 <em>-</em></div>
         </div>
-        <p class="field-help" id="syncHint">브릿지를 연결하면 호시와 주고받는 GitHub 우체통 상태도 여기서 보여요.</p>
+        <p class="field-help" id="syncHint">브릿지를 연결하면 피쿠리와 주고받는 GitHub 우체통 상태도 여기서 보여요.</p>
         <div class="section-title">브릿지 준비 순서 (윈도우)</div>
         <ol class="steps-list">
           <li>Node.js LTS 설치 — <code>nodejs.org</code></li>
           <li><code>npm i -g @anthropic-ai/claude-code</code> 후 <code>claude</code> 로그인 (Claude Max)</li>
           <li><code>npm i -g @google/gemini-cli</code> 후 <code>gemini</code> 로그인 — 또는 <code>setx GEMINI_API_KEY "AIza..."</code> (CLI 없이 바로 동작)</li>
           <li>선택: <code>setx OPENAI_API_KEY "sk-..."</code></li>
-          <li>선택: <code>setx GITHUB_TOKEN "ghp_..."</code> → 호시와 GitHub 우체통 자동 연결</li>
+          <li>선택: <code>setx GITHUB_TOKEN "ghp_..."</code> → 피쿠리와 GitHub 우체통 자동 연결</li>
           <li><code>bridge\\start-windows.bat</code> 실행 → 창을 켜둔 채로</li>
           <li>여기서 <b>연결 테스트</b> → 사무실에서 지시</li>
         </ol>
@@ -737,7 +737,7 @@ export class UI {
         set(2, null, 'Gemini CLI', '-');
         set(3, null, 'OpenAI API', '-');
         set(4, null, 'GitHub 공용 우체통', '브릿지 연결 후 확인');
-        syncHint.textContent = '브릿지를 연결하면 호시와 주고받는 GitHub 우체통 상태도 여기서 보여요.';
+        syncHint.textContent = '브릿지를 연결하면 피쿠리와 주고받는 GitHub 우체통 상태도 여기서 보여요.';
         return;
       }
       set(0, true, '브릿지 서버', `연결됨 · ${h.platform ?? 'win32'}`);
@@ -748,7 +748,7 @@ export class UI {
       set(2, !!gem?.installed, 'Gemini', gem?.installed ? (gem.mode === 'api' ? `API (${gem.model})` : gem.version || '설치됨') : '미설치 (데모 응답)');
       set(3, !!oai?.installed, 'OpenAI API', oai?.installed ? oai.model || '키 설정됨' : '키 없음 (선택)');
 
-      // GitHub 공용 우체통 (호시 ↔ PC)
+      // GitHub 공용 우체통 (피쿠리 ↔ PC)
       const sy = h.sync;
       const syncMode = sy?.mode ?? 'none';
       const syncOn = !!sy?.enabled;
@@ -772,7 +772,7 @@ export class UI {
         const pending = sy?.pending ? ` · 처리 중 ${sy.pending}건` : '';
         syncHint.textContent = sy?.lastError
           ? `최근 문제: ${sy.lastError.slice(0, 90)}`
-          : `호시가 올린 지시를 15초마다 받아 실행하고, 결과를 GitHub(${sy?.repo ?? 'kangbitna90/Ai-office'})에 되돌려 올립니다${time ? ` · 마지막 ${time}` : ''}${pending}`;
+          : `피쿠리가 올린 지시를 15초마다 받아 실행하고, 결과를 GitHub(${sy?.repo ?? 'kangbitna90/Ai-office'})에 되돌려 올립니다${time ? ` · 마지막 ${time}` : ''}${pending}`;
       } else {
         syncHint.textContent = `자동 주고받기 설정: 윈도우에서 setx GITHUB_TOKEN "ghp_..." 후 새 터미널로 브릿지 재실행 (저장소 Contents 읽기/쓰기 권한). ${sy?.reason ? String(sy.reason).slice(0, 80) : ''}`.trim();
       }
@@ -821,15 +821,15 @@ export class UI {
         <div class="modal-avatar" style="--c1:#e0a52f;--c2:#b47f10">복</div>
         <div class="modal-titles">
           <div class="modal-eyebrow">HALMAE BOKGUK · GUEST GUIDE</div>
-          <h2>할매복국 AI 사무실 사용법</h2>
-          <p>대표님 주문 → 호시 대장 → 팀이 상을 올림</p>
+          <h2>24시간 돌아가는 막내할매집 사용법</h2>
+          <p>대표님 주문 → 피쿠리 대장 → 팀이 상을 올림</p>
         </div>
         <button class="modal-close" type="button" aria-label="닫기">${ICONS.close}</button>
       </div>
       <div class="modal-body">
         <ol class="steps-list">
           <li><b>아래 주문창</b>에서 준비된 4개 주문 중 하나를 누르거나, 자유롭게 주문을 입력하세요.</li>
-          <li><b>호시 대장</b>이 주방 패스에서 첫 주문을 넘기고, 담당자가 <b>1인 상차림(뚝배기·밥·반찬)</b>을 받아 식탁으로 옮깁니다.</li>
+          <li><b>피쿠리 대장</b>이 주방 패스에서 첫 주문을 넘기고, 담당자가 <b>1인 상차림(뚝배기·밥·반찬)</b>을 받아 식탁으로 옮깁니다.</li>
           <li>제미나이 → 챗지피티 → 클로드 순서로 <b>한 상씩 이어받아</b> 자기 식탁에서 일합니다. 식탁 위 뚝배기에서는 김이 계속 납니다.</li>
           <li>클로드 사용량이 한도에 걸리면 주문창 오른쪽 <b>클로드 제외</b>를 켜세요. 제미나이·챗지피티만으로 끝까지 진행합니다.</li>
           <li>마지막 담당자가 완성된 상을 <b>연회석</b>으로 옮기면 머리 위에 <b>확인 필요</b> 배지가 뜨고, 캐릭터나 팀 현황을 누르면 결과물을 볼 수 있습니다.</li>

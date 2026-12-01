@@ -11,7 +11,7 @@
  *  3) tasks/inbox.json 에 적어둔 지시도 감시해서 실행
  *  4) 결과를 out/<id>.md, tasks/outbox/<id>.json 으로 저장
  *  5) GitHub 공용 우체통(bridge/sync/inbox → outbox)을 15초마다 확인해
- *     호시(폰)가 올린 지시를 실행하고 결과를 되돌려 올림 (복붙 없이 주고받기)
+ *     피쿠리(폰)가 올린 지시를 실행하고 결과를 되돌려 올림 (복붙 없이 주고받기)
  *
  * 외부 패키지 없이 Node 18+ 만으로 동작합니다.
  */
@@ -2564,9 +2564,9 @@ function createTask(prompt, title, options = {}) {
   return enqueue(task);
 }
 
-/* ───────────── GitHub 공용 우체통 (호시 ↔ 이 PC, 양방향) ─────────────
+/* ───────────── GitHub 공용 우체통 (피쿠리 ↔ 이 PC, 양방향) ─────────────
  *
- *  호시(폰)                GitHub kangbitna90/Ai-office (main)          이 PC 브릿지
+ *  피쿠리(폰)               GitHub kangbitna90/Ai-office (main)          이 PC 브릿지
  *  지시 작성   ──▶   bridge/sync/inbox/<id>.json   ──▶   15초마다 확인 → 실행
  *  결과 확인   ◀──   bridge/sync/outbox/<id>.md ·json ◀──   모든 작업 결과 자동 업로드
  *
@@ -2695,7 +2695,7 @@ async function gitCommitPush(paths, message) {
   try {
     await git(['push', '--quiet', 'origin', `HEAD:${SYNC.branch}`], 45000);
   } catch (pushErr) {
-    // 호시가 그사이 새 지시를 올렸을 수 있다 → 원격을 따라가고 한 번만 재시도
+    // 피쿠리가 그사이 새 지시를 올렸을 수 있다 → 원격을 따라가고 한 번만 재시도
     await git(['fetch', '--quiet', 'origin', SYNC.branch], 30000);
     const changed = (await git(['status', '--porcelain'])).stdout
       .split('\n')

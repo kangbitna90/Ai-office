@@ -115,7 +115,7 @@ export interface BridgeHealth {
     gemini?: BridgeAgentStatus;
     openai?: { installed: boolean; model?: string; detail?: string };
   };
-  /** GitHub 공용 우체통 (호시 ↔ PC) 상태 */
+  /** GitHub 공용 우체통 (피쿠리 ↔ PC) 상태 */
   sync?: {
     enabled: boolean;
     mode: 'token' | 'git' | 'none';

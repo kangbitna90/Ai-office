@@ -2,7 +2,7 @@
   "name": "ai-office",
   "private": true,
   "version": "0.1.0",
-  "description": "빛나님 AI 사무실 — 호시 부장이 이끄는 AI 팀 협업 2D 사무실 프로토타입",
+  "description": "24시간 돌아가는 막내할매집 — 피쿠리 대장이 이끄는 AI 팀 협업 2D 복국집 시뮬레이터",
   "type": "module",
   "scripts": {
     "dev": "vite --port 5000 --strictPort",
