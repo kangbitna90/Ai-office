@@ -1116,7 +1116,7 @@ function drawMenuBoard(c: Ctx, x: number, y: number, w: number, h: number): void
   text(c, '복찜', c3x, yBok, 9.4, '#20242a', 800, 'left');
   const yKimchi = top + pitch3 * (MENU_RIGHT.length * 2 + 1.5);
   text(c, '김치', c3x, yKimchi, 8.2, '#20242a', 700, 'left');
-  text(c, '국내산·직접담음', c3r, yKimchi, 6.2, '#7a5a34', 700, 'right');
+  text(c, '국내산·직접담음', c3r - 3, yKimchi, 6.2, '#7a5a34', 700, 'right');
 }
 
 /** 가격 글씨 폭 — 大/小 를 겹치지 않게 배치하기 위해 */
