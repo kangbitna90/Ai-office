@@ -1,9 +1,12 @@
-/* 「할매복국」 — warm hand-drawn Korean pufferfish-soup restaurant, Canvas 2D only (no image assets).
+/* 「할매복국」 — warm hand-drawn Korean pufferfish-soup restaurant, Canvas 2D (character sprites only).
  *
  * Layout (3/4 dollhouse view, 1280×800):
- *   y 12..208   back wall — glass entrance with 복국 / 할매 / 연회석완비, wall fan, menu board, autograph frames
- *   y 208..788  terrazzo floor — kitchen pass (left-top), 4 wooden tables, center 연회석 long table,
+ *   y 12..208   back wall — 주방 배식구(왼쪽, 벽 안쪽), 복국/할매 유리문, 실제 가게 메뉴판(오른쪽),
+ *               연회석완비 세로 간판, 복어 박제 모빌
+ *   y 208..788  terrazzo floor — 4 wooden tables, center 연회석 long table,
  *               center runner mat, water dispenser / ticket counter (right)
+ *
+ * 홀 바닥에는 주방 구조물이 없다 — 주방은 벽 안쪽 배식구로만 이어진다.
  */
 
 import type { AgentId, Vec } from './types';
@@ -35,7 +38,7 @@ export interface Zone {
 export const ZONES: Zone[] = [
   {
     id: 'kitchen',
-    label: '주방 · 복국 솥',
+    label: '주방 · 배식구',
     x: 30,
     y: 200,
     w: 436,
@@ -43,7 +46,7 @@ export const ZONES: Zone[] = [
     rug: 'transparent',
     rugEdge: 'transparent',
     accent: '#b4471f',
-    labelAt: { x: 300, y: 300 },
+    labelAt: { x: 248, y: 214 },
   },
   {
     id: 'hall',
@@ -141,7 +144,7 @@ export const BANQUET: DiningTable = {
 
 export const SEATS = {
   /** in front of the kitchen pass — pick a tray up here */
-  pass: { x: 420, y: 324 },
+  pass: { x: 330, y: 300 },
   /** the four sides of the 연회석 table */
   banquet: [
     { x: 568, y: 546 },
@@ -412,6 +415,10 @@ function drawMats(c: Ctx): void {
   strokeRR(c, rx + 5, ry + 5, rw - 10, rh - 10, 9, 'rgba(255, 240, 214, 0.26)', 1.6);
   strokeRR(c, rx + 11, ry + 11, rw - 22, rh - 22, 7, 'rgba(255, 240, 214, 0.12)', 1.2);
 
+  // 배식구 앞 서빙 매트 — 주방에서 상을 받아 나오는 자리
+  fillRR(c, 246, 214, 168, 112, 14, 'rgba(206, 158, 104, 0.3)');
+  strokeRR(c, 250, 218, 160, 104, 12, 'rgba(150, 100, 54, 0.34)', 1.3);
+
   // warm mat under each wooden table
   const mats: [DiningTable, number][] = [
     [TABLES.hoshi, 0.5],
@@ -473,41 +480,34 @@ function drawLightPools(c: Ctx, t: number): void {
 /* ───────────── back wall ───────────── */
 
 function drawWall(c: Ctx, t: number): void {
-  // left wall: poster + clock
-  drawPoster(c, 44, 60, 66, 84);
-  drawPoster(c, 124, 74, 54, 66);
-  // 연회석완비 glass (left of the doors)
-  drawGlassPanel(c, 236, 44, 196, 156, t);
-  verticalText(c, '연회석완비', 262, 122, 25, '#c62b22');
-  // short notice strip on the glass
-  text(c, '단체 환영', 300, 62, 8.5, 'rgba(90, 120, 150, 0.75)', 700);
+  // 왼쪽 벽: 안내문 + 연회석완비 세로 간판 + 손님 사인 액자 · 금연 스티커
+  drawPoster(c, 40, 66, 62, 82);
+  drawVerticalSign(c, 110, 56, 46, 110, '연회석완비');
+  drawNoSmoking(c, 166, 50);
+  drawFrame(c, 164, 84, 44, 32, 1);
+  drawFrame(c, 164, 120, 44, 30, 2);
+  drawFrame(c, 164, 154, 44, 26, 3);
 
-  // entrance: two sliding glass doors
+  // 안쪽 주방 — 벽에 뚫린 배식구로만 이어진다 (홀 바닥에 구조물 없음)
+  drawKitchenPass(c, 228, 44, 196, 156, t);
+
+  // 출입구: 복국 · 할매 슬라이딩 글라스 도어
   drawDoors(c, 470, 42, 344, 164, t);
-  // right glass panel with the pufferfish menu decal
-  drawGlassPanel(c, 826, 44, 158, 156, t);
-  drawPufferfish(c, 858, 92, 1.15);
-  text(c, '아구찜', 930, 64, 15, '#1b4fa8', 800);
-  text(c, '복 찜', 930, 88, 15, '#c62b22', 800);
-  text(c, '매운탕', 930, 112, 15, '#1b4fa8', 800);
-  text(c, '오늘의 복국', 906, 142, 8.5, 'rgba(70, 100, 130, 0.8)', 700);
 
-  // menu board + autograph wall (right)
-  drawMenuBoard(c, 998, 34, 212, 154);
-  drawNoSmoking(c, 1216, 40);
-  drawFrame(c, 1216, 86, 40, 32, 1);
-  drawFrame(c, 1216, 126, 40, 30, 2);
-  drawFrame(c, 1216, 164, 40, 26, 3);
+  // 오른쪽 벽: 실제 할매복국 메뉴판
+  drawMenuBoard(c, 892, 12, 366, 192);
 
-  // exhaust fan (square, left of the doors)
-  drawExhaustFan(c, 412, 52, 54, 44, t);
-  // big wall fan that spins in front of the doors
-  drawWallFan(c, 828, 52, 0.86, t);
+  // 환풍기(문 위) · 벽걸이 선풍기(메뉴판 옆)
+  drawExhaustFan(c, 424, 18, 40, 26, t);
+  drawWallFan(c, 852, 44, 0.7, t);
+
+  // 벽 상단 복어 박제 모빌
+  drawPufferMobiles(c, t);
 
   // pendant lamps over the tables
   drawPendant(c, 290, 26, 1);
-  drawPendant(c, 990, 26, 1);
   drawPendant(c, 646, 22, 1.1);
+  drawPendant(c, 862, 24, 0.78);
 
   // wall skirting shadow
   const g = c.createLinearGradient(0, FLOOR_Y - 22, 0, FLOOR_Y);
@@ -526,6 +526,352 @@ function drawPoster(c: Ctx, x: number, y: number, w: number, h: number): void {
   for (let i = 0; i < 6; i++) c.fillRect(x + 6, y + 20 + i * 9, w - 12 - (i % 3) * 8, 2.2);
   c.fillStyle = 'rgba(198, 43, 34, 0.45)';
   c.fillRect(x + 6, y + h - 12, w - 14, 5);
+}
+
+/** 벽에 붙인 세로 간판 — 흰 바탕에 빨간 글씨 */
+function drawVerticalSign(c: Ctx, x: number, y: number, w: number, h: number, label: string): void {
+  c.save();
+  c.shadowColor = 'rgba(80, 50, 22, 0.18)';
+  c.shadowBlur = 6;
+  c.shadowOffsetY = 2;
+  fillRR(c, x, y, w, h, 3, '#fffdf3');
+  c.restore();
+  strokeRR(c, x, y, w, h, 3, '#c9b191', 1.8);
+  verticalText(c, label, x + w / 2, y + h / 2, Math.min(20, (h - 12) / label.length / 1.06), '#c62b22');
+}
+
+/** 주방 배식구 — 벽 안쪽에서 국과 상이 나오는 창구 (홀 바닥에는 아무것도 없다) */
+function drawKitchenPass(c: Ctx, x: number, y: number, w: number, h: number, t: number): void {
+  // 목재 창틀
+  fillRR(c, x - 7, y - 7, w + 14, h + 14, 5, '#bd9564');
+  fillRR(c, x - 7, y - 7, w + 14, 4, 2, 'rgba(255, 246, 224, 0.5)');
+  strokeRR(c, x - 7, y - 7, w + 14, h + 14, 5, 'rgba(104, 72, 38, 0.45)', 1.3);
+
+  // 안쪽 주방 — 따뜻한 불빛이 번지는 어둠
+  const room = c.createLinearGradient(0, y, 0, y + h);
+  room.addColorStop(0, '#5e462c');
+  room.addColorStop(0.38, '#8a6237');
+  room.addColorStop(1, '#40301c');
+  fillRR(c, x, y, w, h, 3, room);
+
+  c.save();
+  rr(c, x, y, w, h, 3);
+  c.clip();
+  // 주방 안쪽 불빛 (매달린 전등)
+  const lx = x + w * 0.46;
+  c.strokeStyle = 'rgba(255, 226, 170, 0.5)';
+  c.lineWidth = 1;
+  c.beginPath();
+  c.moveTo(lx, y);
+  c.lineTo(lx, y + 12);
+  c.stroke();
+  const glow = c.createRadialGradient(lx, y + 15, 2, lx, y + 15, w * 0.5);
+  glow.addColorStop(0, 'rgba(255, 222, 150, 0.62)');
+  glow.addColorStop(0.5, 'rgba(255, 214, 140, 0.22)');
+  glow.addColorStop(1, 'rgba(255, 214, 140, 0)');
+  c.fillStyle = glow;
+  c.fillRect(x, y, w, h);
+  c.fillStyle = 'rgba(255, 240, 196, 0.95)';
+  c.beginPath();
+  c.ellipse(lx, y + 14, 8, 3.2, 0, 0, Math.PI * 2);
+  c.fill();
+
+  // 안쪽 타일 벽
+  c.strokeStyle = 'rgba(255, 236, 206, 0.09)';
+  c.lineWidth = 0.9;
+  for (let gx = x + 14; gx < x + w; gx += 22) {
+    c.beginPath();
+    c.moveTo(gx, y);
+    c.lineTo(gx, y + h * 0.6);
+    c.stroke();
+  }
+  for (let gy = y + 8; gy < y + h * 0.62; gy += 16) {
+    c.beginPath();
+    c.moveTo(x, gy);
+    c.lineTo(x + w, gy);
+    c.stroke();
+  }
+
+  // 벽 선반 + 그릇 그림자
+  c.fillStyle = 'rgba(48, 32, 16, 0.55)';
+  c.fillRect(x + 10, y + 34, w - 20, 4);
+  for (let i = 0; i < 5; i++) {
+    const px = x + 24 + i * 18;
+    c.fillStyle = 'rgba(37, 26, 14, 0.75)';
+    c.beginPath();
+    c.ellipse(px, y + 30, 7.5, 3.6, 0, 0, Math.PI * 2);
+    c.fill();
+    c.fillRect(px - 7.5, y + 24, 15, 7);
+  }
+  c.restore();
+
+  // 배식대 (창틀 안쪽에만 있는 얇은 스테인리스 상판)
+  const sillY = y + h * 0.63;
+  const steel = c.createLinearGradient(0, sillY, 0, sillY + 14);
+  steel.addColorStop(0, '#f6f2e8');
+  steel.addColorStop(0.4, '#e2dccd');
+  steel.addColorStop(1, '#bdb3a0');
+  fillRR(c, x + 2, sillY, w - 4, 14, 2, steel);
+  fillRR(c, x + 2, sillY, w - 4, 2.2, 1, 'rgba(255, 255, 255, 0.9)');
+  c.strokeStyle = 'rgba(90, 74, 52, 0.4)';
+  c.lineWidth = 1;
+  c.beginPath();
+  c.moveTo(x + 2, sillY + 14);
+  c.lineTo(x + w - 2, sillY + 14);
+  c.stroke();
+
+  // 배식대 아래 앞판 — 홀을 향한 스테인리스
+  const frontTop = sillY + 14;
+  const front = c.createLinearGradient(0, frontTop, 0, y + h);
+  front.addColorStop(0, '#cdc6b5');
+  front.addColorStop(0.35, '#dcd6c6');
+  front.addColorStop(1, '#b6ad99');
+  fillRR(c, x + 2, frontTop, w - 4, y + h - frontTop - 2, 2, front);
+  c.strokeStyle = 'rgba(110, 92, 66, 0.28)';
+  c.lineWidth = 0.9;
+  for (let px = x + 46; px < x + w - 10; px += 44) {
+    c.beginPath();
+    c.moveTo(px, frontTop + 2);
+    c.lineTo(px, y + h - 3);
+    c.stroke();
+  }
+  c.fillStyle = 'rgba(255, 255, 255, 0.35)';
+  c.fillRect(x + 3, frontTop + 2, w - 6, 1.6);
+
+  // 배식대 위: 뚝배기 두 개 + 쟁반 하나, 김이 피어오른다
+  for (const [px, s] of [
+    [x + 46, 0.62],
+    [x + 94, 0.56],
+  ] as const) {
+    const pr = 12 * s + 7;
+    // 검은 뚝배기 몸통
+    c.fillStyle = '#2a2a26';
+    c.beginPath();
+    c.ellipse(px, sillY - 1, pr, pr * 0.62, 0, 0, Math.PI * 2);
+    c.fill();
+    // 손잡이
+    c.fillStyle = '#1e1e1b';
+    c.fillRect(px - pr - 2, sillY - 3.4, 3.4, 3.6);
+    c.fillRect(px + pr - 1.4, sillY - 3.4, 3.4, 3.6);
+    // 하얀 국물
+    c.fillStyle = '#f7f1de';
+    c.beginPath();
+    c.ellipse(px, sillY - 2.4, pr * 0.78, pr * 0.44, 0, 0, Math.PI * 2);
+    c.fill();
+    // 미나리 한 줌
+    c.strokeStyle = 'rgba(112, 150, 84, 0.85)';
+    c.lineWidth = 1;
+    for (let i = 0; i < 3; i++) {
+      c.beginPath();
+      c.moveTo(px - pr * 0.35 + i * pr * 0.3, sillY - 3);
+      c.lineTo(px - pr * 0.15 + i * pr * 0.3, sillY - 1.4);
+      c.stroke();
+    }
+    // 테두리
+    c.strokeStyle = '#5a5a54';
+    c.lineWidth = 1.1;
+    c.beginPath();
+    c.ellipse(px, sillY - 1, pr, pr * 0.62, 0, 0, Math.PI * 2);
+    c.stroke();
+    steamWisps(c, px, sillY - 10, t, 0.62, 2);
+  }
+  fillRR(c, x + 128, sillY - 9, 42, 9, 3, '#d9d8d2');
+  fillRR(c, x + 130, sillY - 8, 38, 7, 2.5, '#f0efeb');
+  c.strokeStyle = '#cfcac0';
+  c.lineWidth = 0.8;
+  c.beginPath();
+  c.arc(x + 141, sillY - 3.5, 3, 0, Math.PI * 2);
+  c.arc(x + 155, sillY - 3.5, 3, 0, Math.PI * 2);
+  c.stroke();
+
+  // 유리 반사 한 줄
+  c.save();
+  rr(c, x, y, w, h, 3);
+  c.clip();
+  c.globalAlpha = 0.1;
+  c.fillStyle = '#ffffff';
+  c.beginPath();
+  c.moveTo(x + w * 0.08, y + h);
+  c.lineTo(x + w * 0.4, y);
+  c.lineTo(x + w * 0.5, y);
+  c.lineTo(x + w * 0.18, y + h);
+  c.closePath();
+  c.fill();
+  c.restore();
+  c.globalAlpha = 1;
+
+}
+
+/* ── 벽 상단 복어 박제 모빌 ── */
+
+interface MobileDef {
+  x: number;
+  /** 물고기 중심 y */
+  y: number;
+  s: number;
+  kind: 'spiky' | 'puff';
+  /** 줄이 기우는 방향 (rad) */
+  lean: number;
+}
+
+const PUFFER_MOBILES: MobileDef[] = [
+  { x: 74, y: 44, s: 0.8, kind: 'spiky', lean: -0.06 },
+  { x: 148, y: 38, s: 0.62, kind: 'puff', lean: 0.04 },
+  { x: 198, y: 42, s: 0.7, kind: 'spiky', lean: -0.04 },
+  { x: 262, y: 36, s: 0.82, kind: 'puff', lean: 0.05 },
+  { x: 392, y: 34, s: 0.66, kind: 'spiky', lean: -0.03 },
+  { x: 508, y: 38, s: 0.86, kind: 'puff', lean: 0.06 },
+  { x: 598, y: 34, s: 0.68, kind: 'spiky', lean: -0.05 },
+  { x: 762, y: 38, s: 0.78, kind: 'spiky', lean: 0.04 },
+];
+
+function drawPufferMobiles(c: Ctx, t: number): void {
+  PUFFER_MOBILES.forEach((m, i) => drawPufferMobile(c, m, t, i * 1.7));
+}
+
+function drawPufferMobile(c: Ctx, m: MobileDef, t: number, seed: number): void {
+  const swing = Math.sin(t / 2400 + seed) * 0.045;
+  c.save();
+  c.translate(m.x, m.y);
+  c.rotate(m.lean + swing);
+
+  // 못에서 내려온 가는 줄
+  c.strokeStyle = 'rgba(96, 84, 68, 0.5)';
+  c.lineWidth = 0.8;
+  c.beginPath();
+  c.moveTo(0, WALL_Y - m.y);
+  c.lineTo(0, 0);
+  c.stroke();
+
+  if (m.kind === 'spiky') {
+    const r = 13 * m.s;
+    // 가시
+    c.fillStyle = '#8a7050';
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * Math.PI * 2;
+      const tip = r * 1.42;
+      c.beginPath();
+      c.moveTo(Math.cos(a - 0.1) * r * 0.94, Math.sin(a - 0.1) * r * 0.94);
+      c.lineTo(Math.cos(a) * tip, Math.sin(a) * tip);
+      c.lineTo(Math.cos(a + 0.1) * r * 0.94, Math.sin(a + 0.1) * r * 0.94);
+      c.closePath();
+      c.fill();
+    }
+    // 몸통
+    const g = c.createRadialGradient(-r * 0.35, -r * 0.4, 1, 0, 0, r * 1.15);
+    g.addColorStop(0, '#d9c8a6');
+    g.addColorStop(0.55, '#c3b08d');
+    g.addColorStop(1, '#a08a68');
+    c.fillStyle = g;
+    c.beginPath();
+    c.ellipse(0, 0, r, r * 0.96, 0, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = 'rgba(110, 88, 60, 0.55)';
+    c.lineWidth = 0.7;
+    c.stroke();
+    // 얼룩
+    c.fillStyle = 'rgba(96, 74, 48, 0.42)';
+    for (const [dx, dy, rr2] of [
+      [-0.35, -0.2, 0.22],
+      [0.15, -0.42, 0.18],
+      [0.36, 0.12, 0.2],
+      [-0.15, 0.4, 0.17],
+    ] as const) {
+      c.beginPath();
+      c.arc(dx * r, dy * r, rr2 * r, 0, Math.PI * 2);
+      c.fill();
+    }
+    // 눈 · 입
+    c.fillStyle = '#fffdf4';
+    c.beginPath();
+    c.arc(-r * 0.5, -r * 0.16, r * 0.2, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#2a2118';
+    c.beginPath();
+    c.arc(-r * 0.53, -r * 0.16, r * 0.11, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    c.beginPath();
+    c.arc(-r * 0.57, -r * 0.21, r * 0.045, 0, Math.PI * 2);
+    c.fill();
+    // 꼬리
+    c.fillStyle = '#a08a68';
+    c.beginPath();
+    c.moveTo(r * 0.92, -r * 0.06);
+    c.lineTo(r * 1.5, -r * 0.34);
+    c.lineTo(r * 1.48, r * 0.3);
+    c.closePath();
+    c.fill();
+  } else {
+    // 볼록한 복어 — 통통한 몸통에 위로 선 꼬리, 옆지느러미
+    const rx = 12.5 * m.s;
+    const ry = 14 * m.s;
+    const g = c.createRadialGradient(-rx * 0.4, -ry * 0.45, 1, 0, 0, ry * 1.3);
+    g.addColorStop(0, '#fffaea');
+    g.addColorStop(0.42, '#f3e8ce');
+    g.addColorStop(1, '#c9b791');
+    // 꼬리 (위로)
+    c.fillStyle = '#d9c9a4';
+    c.beginPath();
+    c.moveTo(-rx * 0.12, -ry * 0.9);
+    c.quadraticCurveTo(-rx * 0.1, -ry * 1.5, rx * 0.5, -ry * 1.45);
+    c.quadraticCurveTo(rx * 0.38, -ry * 1.16, rx * 0.3, -ry * 0.92);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = 'rgba(120, 100, 70, 0.5)';
+    c.lineWidth = 0.6;
+    c.stroke();
+    // 몸통
+    c.fillStyle = g;
+    c.beginPath();
+    c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = 'rgba(120, 100, 70, 0.55)';
+    c.lineWidth = 0.7;
+    c.stroke();
+    // 등 점무늬
+    c.fillStyle = 'rgba(150, 126, 92, 0.42)';
+    for (const [dx, dy, rr2] of [
+      [-0.28, -0.34, 0.15],
+      [0.22, -0.46, 0.12],
+      [0.42, 0.02, 0.13],
+      [-0.06, 0.16, 0.11],
+      [0.2, 0.42, 0.09],
+    ] as const) {
+      c.beginPath();
+      c.arc(dx * rx, dy * ry, rr2 * rx, 0, Math.PI * 2);
+      c.fill();
+    }
+    // 옆지느러미
+    c.fillStyle = 'rgba(224, 210, 180, 0.98)';
+    c.strokeStyle = 'rgba(130, 110, 78, 0.35)';
+    c.lineWidth = 0.5;
+    c.beginPath();
+    c.ellipse(-rx * 0.62, ry * 0.2, rx * 0.34, rx * 0.17, -0.55, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    // 입 (뾰족한 주둥이)
+    c.fillStyle = '#e9dcc0';
+    c.beginPath();
+    c.moveTo(-rx * 0.86, ry * 0.14);
+    c.quadraticCurveTo(-rx * 1.28, ry * 0.1, -rx * 1.3, ry * 0.34);
+    c.quadraticCurveTo(-rx * 1.02, ry * 0.36, -rx * 0.84, ry * 0.32);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = 'rgba(120, 100, 70, 0.5)';
+    c.lineWidth = 0.5;
+    c.stroke();
+    // 눈
+    c.fillStyle = '#2a2118';
+    c.beginPath();
+    c.arc(-rx * 0.42, -ry * 0.3, rx * 0.11, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    c.beginPath();
+    c.arc(-rx * 0.45, -ry * 0.34, rx * 0.045, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.restore();
 }
 
 function drawGlassPanel(c: Ctx, x: number, y: number, w: number, h: number, t: number): void {
@@ -641,49 +987,142 @@ function drawPufferfish(c: Ctx, x: number, y: number, s: number): void {
   c.restore();
 }
 
+/* ── 실제 가게 메뉴판 (빛나님이 보내 준 할매복국 간판 그대로) ── */
+
+const MENU_LEFT: [string, string][] = [
+  ['참복국', '20,000'],
+  ['참매운탕', '20,000'],
+  ['까치복국', '18,000'],
+  ['까치매운탕', '18,000'],
+  ['밀복국', '15,000'],
+  ['밀복매운탕', '15,000'],
+  ['은복국', '10,000'],
+  ['은매운탕', '10,000'],
+];
+
+const MENU_SPECIAL: [string, string][] = [
+  ['참복특', '30,000'],
+  ['까치특', '25,000'],
+  ['밀복특', '23,000'],
+];
+
+const MENU_MIDDLE: [string, string][] = [
+  ['밀복껍질무침', '20,000'],
+  ['곤탕', '20,000'],
+  ['소주', '4,000'],
+  ['맥주', '4,000'],
+  ['청하', '5,000'],
+  ['막걸리', '4,000'],
+  ['음료수', '2,000'],
+];
+
+const MENU_RIGHT: [string, string, string][] = [
+  ['참복수육', '80,000', '70,000'],
+  ['까치수육', '70,000', '60,000'],
+  ['밀복수육', '70,000', '60,000'],
+  ['은복수육', '50,000', '40,000'],
+];
+
 function drawMenuBoard(c: Ctx, x: number, y: number, w: number, h: number): void {
   c.save();
-  c.shadowColor = 'rgba(70, 44, 18, 0.18)';
-  c.shadowBlur = 10;
+  c.shadowColor = 'rgba(70, 44, 18, 0.2)';
+  c.shadowBlur = 12;
   c.shadowOffsetY = 3;
   fillRR(c, x, y, w, h, 3, '#fffdf4');
   c.restore();
-  strokeRR(c, x, y, w, h, 3, '#8d7458', 2.4);
+  strokeRR(c, x, y, w, h, 3, '#7d6349', 2.6);
+  // 위쪽 고정 레일
+  fillRR(c, x - 4, y - 6, w + 8, 7, 3, '#b9a184');
+  fillRR(c, x - 4, y - 6, w + 8, 2.2, 1, 'rgba(255, 250, 236, 0.55)');
 
-  // header
-  text(c, '할매복국', x + w / 2 + 6, y + 20, 21, '#232a33', 800);
-  drawPufferfish(c, x + 26, y + 19, 0.62);
-  strokeRR(c, x + 14, y + 32, w - 28, h - 44, 2, '#b9a88f', 1);
+  // 상단: 복어 두 마리 + 할매복국
+  drawPufferfish(c, x + 34, y + 19, 0.68);
+  c.save();
+  c.translate(x + w - 32, y + 21);
+  c.scale(-1, 1);
+  drawPufferfish(c, 0, 0, 0.6);
+  c.restore();
+  text(c, '할매복국', x + w / 2 + 2, y + 20, 21, '#1e232a', 800);
 
-  const rows: [string, string, string, string][] = [
-    ['복지리', '12,000', '복국', '13,000'],
-    ['아구찜', '25,000', '복찜', '30,000'],
-    ['매운탕', '15,000', '수육', '20,000'],
-    ['아구탕', '16,000', '복껍질', '18,000'],
-    ['공기밥', '1,000', '음료', '2,000'],
-  ];
-  rows.forEach((r, i) => {
-    const ry = y + 46 + i * 21;
-    text(c, r[0], x + 18, ry, 9.4, '#2b3138', 700, 'left');
-    text(c, r[1], x + w / 2 - 12, ry, 9.4, '#b4471f', 800, 'right');
-    text(c, r[2], x + w / 2 + 10, ry, 9.4, '#2b3138', 700, 'left');
-    text(c, r[3], x + w - 16, ry, 9.4, '#b4471f', 800, 'right');
-    c.strokeStyle = 'rgba(160, 140, 110, 0.18)';
-    c.lineWidth = 0.8;
-    c.beginPath();
-    c.moveTo(x + 14, ry + 10);
-    c.lineTo(x + w - 14, ry + 10);
-    c.stroke();
-  });
-  // red marker underline + "연회석 완비" sticker
-  c.strokeStyle = 'rgba(198, 43, 34, 0.55)';
-  c.lineWidth = 2.4;
+  const top = y + 34;
+  const bottom = y + h - 6;
+  const bodyH = bottom - top;
+  c.strokeStyle = 'rgba(120, 96, 64, 0.5)';
+  c.lineWidth = 1;
   c.beginPath();
-  c.moveTo(x + 20, y + 58);
-  c.lineTo(x + w / 2 - 18, y + 58);
+  c.moveTo(x + 9, top - 2);
+  c.lineTo(x + w - 9, top - 2);
   c.stroke();
-  fillRR(c, x + w - 78, y + h - 22, 66, 16, 3, '#fdeceb');
-  text(c, '연회석 완비', x + w - 45, y + h - 13.5, 8.6, '#c62b22', 800);
+
+  const c1x = x + 11;
+  const c1r = x + 121;
+  const c2x = x + 133;
+  const c2r = x + 238;
+  const c3x = x + 254;
+  const c3r = x + w - 10;
+
+  // 열 구분선
+  c.strokeStyle = 'rgba(160, 140, 108, 0.28)';
+  c.lineWidth = 0.8;
+  for (const lx of [x + 126, x + 247]) {
+    c.beginPath();
+    c.moveTo(lx, top + 1);
+    c.lineTo(lx, bottom - 1);
+    c.stroke();
+  }
+
+  // ── 왼쪽 열: 복국 · 매운탕 ──
+  const pitch1 = bodyH / MENU_LEFT.length;
+  MENU_LEFT.forEach(([name, price], i) => {
+    const ry = top + pitch1 * (i + 0.5);
+    text(c, name, c1x, ry, 10.2, '#20242a', 700, 'left');
+    text(c, `\u20a9${price}`, c1r, ry, 9.6, '#1b2a48', 800, 'right');
+  });
+
+  // ── 가운데 열: 특(테두리 박스) + 나머지 ──
+  const boxPitch = (bodyH * 0.28) / MENU_SPECIAL.length;
+  const boxH = boxPitch * MENU_SPECIAL.length;
+  fillRR(c, c2x - 6, top, c2r - c2x + 12, boxH, 2, 'rgba(255, 251, 238, 0.9)');
+  strokeRR(c, c2x - 6, top, c2r - c2x + 12, boxH, 2, '#5d4a34', 1.6);
+  MENU_SPECIAL.forEach(([name, price], i) => {
+    const ry = top + boxPitch * (i + 0.5);
+    text(c, name, c2x, ry, 8.8, '#20242a', 800, 'left');
+    text(c, `\u20a9${price}`, c2r, ry, 8.4, '#1b2a48', 800, 'right');
+  });
+  const midTop = top + boxH + 3.5;
+  const midPitch = (bottom - midTop) / MENU_MIDDLE.length;
+  MENU_MIDDLE.forEach(([name, price], i) => {
+    const ry = midTop + midPitch * (i + 0.5);
+    const long = name.length > 4;
+    text(c, name, c2x + (long ? 0 : 5), ry, long ? 7.8 : 8.6, '#20242a', 700, 'left');
+    text(c, `\u20a9${price}`, c2r, ry, 8.2, '#1b2a48', 800, 'right');
+  });
+
+  // ── 오른쪽 열: 수육 大/小 · 복찜 · 김치 ──
+  const rightRows = MENU_RIGHT.length * 2 + 2;
+  const pitch3 = bodyH / rightRows;
+  MENU_RIGHT.forEach(([name, big, small], i) => {
+    const r0 = top + pitch3 * (i * 2 + 0.5);
+    text(c, name, c3x, r0, 8.6, '#20242a', 700, 'left');
+    const pwBig = priceWidth(c, big);
+    text(c, '大', c3r - pwBig - 4, r0, 7.4, '#4a4136', 800, 'right');
+    text(c, `\u20a9${big}`, c3r, r0, 8.2, '#1b2a48', 800, 'right');
+    const r1 = top + pitch3 * (i * 2 + 1.5);
+    const pwSmall = priceWidth(c, small);
+    text(c, '小', c3r - pwSmall - 4, r1, 7.4, '#4a4136', 800, 'right');
+    text(c, `\u20a9${small}`, c3r, r1, 8.2, '#1b2a48', 800, 'right');
+  });
+  const yBok = top + pitch3 * (MENU_RIGHT.length * 2 + 0.5);
+  text(c, '복찜', c3x, yBok, 9.4, '#20242a', 800, 'left');
+  const yKimchi = top + pitch3 * (MENU_RIGHT.length * 2 + 1.5);
+  text(c, '김치', c3x, yKimchi, 8.2, '#20242a', 700, 'left');
+  text(c, '국내산·직접담음', c3r, yKimchi, 6.2, '#7a5a34', 700, 'right');
+}
+
+/** 가격 글씨 폭 — 大/小 를 겹치지 않게 배치하기 위해 */
+function priceWidth(c: Ctx, price: string): number {
+  c.font = FONT(800, 8.2);
+  return c.measureText(`\u20a9${price}`).width;
 }
 
 function drawFrame(c: Ctx, x: number, y: number, w: number, h: number, variant: number): void {
@@ -1103,103 +1542,6 @@ function drawCounterTop(c: Ctx, x: number, y: number, w: number, h: number): voi
   c.stroke();
 }
 
-function kitchenPass(c: Ctx, t: number): void {
-  const x = 40;
-  const y = 216;
-  const w = 420;
-  const h = 74;
-  drawCounterTop(c, x, y, w, h);
-
-  // 두 개의 복국 솥
-  for (const [px, s] of [
-    [x + 54, 1],
-    [x + 136, 0.9],
-  ] as const) {
-    const py = y + 26;
-    // pot body
-    c.fillStyle = '#2c2c29';
-    c.beginPath();
-    c.ellipse(px, py + 2, 33 * s, 24 * s, 0, 0, Math.PI);
-    c.fill();
-    c.fillStyle = '#3a3a36';
-    c.beginPath();
-    c.ellipse(px - 6 * s, py + 6 * s, 22 * s, 12 * s, 0, 0, Math.PI);
-    c.fill();
-    // rim + soup
-    c.fillStyle = '#232320';
-    c.beginPath();
-    c.ellipse(px, py - 1, 33 * s, 19 * s, 0, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = '#f7f1de';
-    c.beginPath();
-    c.ellipse(px, py - 2, 28 * s, 15 * s, 0, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = '#5a5a55';
-    c.lineWidth = 2.2;
-    c.beginPath();
-    c.ellipse(px, py - 1, 31 * s, 17.5 * s, 0, 0, Math.PI * 2);
-    c.stroke();
-    // 미나리 · 콩나물
-    c.strokeStyle = '#5f9b45';
-    c.lineWidth = 1.8;
-    c.lineCap = 'round';
-    for (let i = 0; i < 4; i++) {
-      c.beginPath();
-      c.moveTo(px - 12 * s + i * 6 * s, py - 6 * s);
-      c.lineTo(px - 4 * s + i * 6 * s, py + 2 * s);
-      c.stroke();
-    }
-    steamWisps(c, px, py - 22 * s, t, 1, 2);
-  }
-
-  // 쌓아 둔 뚝배기
-  for (let stack = 0; stack < 2; stack++) {
-    const sx = x + 200 + stack * 44;
-    for (let i = 0; i < 3; i++) {
-      const sy = y + 26 - i * 10;
-      c.fillStyle = '#242422';
-      c.beginPath();
-      c.ellipse(sx, sy + 1, 15, 8, 0, 0, Math.PI);
-      c.fill();
-      c.fillStyle = '#33332f';
-      c.beginPath();
-      c.ellipse(sx, sy - 1, 15, 7, 0, 0, Math.PI * 2);
-      c.fill();
-      c.strokeStyle = 'rgba(180, 180, 172, 0.5)';
-      c.lineWidth = 1;
-      c.beginPath();
-      c.ellipse(sx, sy - 1, 12, 5.4, 0, 0, Math.PI * 2);
-      c.stroke();
-    }
-  }
-
-  // 반찬 트레이
-  for (let i = 0; i < 3; i++) {
-    const tx = x + 298 + (i % 2) * 58;
-    const ty = y + 10 + Math.floor(i / 2) * 28;
-    fillRR(c, tx, ty, 50, 24, 5, '#7c7c78');
-    fillRR(c, tx + 3, ty + 3, 44, 18, 4, '#eceae2');
-    const cols = ['#4f8f3a', '#c0532c', '#c8a12e'];
-    c.fillStyle = cols[i];
-    c.beginPath();
-    c.ellipse(tx + 15, ty + 12, 9, 5, 0.2, 0, Math.PI * 2);
-    c.ellipse(tx + 34, ty + 12, 8, 4.6, -0.2, 0, Math.PI * 2);
-    c.fill();
-  }
-
-  // 국자
-  c.strokeStyle = '#b9bec6';
-  c.lineWidth = 3;
-  c.beginPath();
-  c.moveTo(x + 176, y + 6);
-  c.lineTo(x + 160, y + 26);
-  c.stroke();
-  c.fillStyle = '#b9bec6';
-  c.beginPath();
-  c.arc(x + 158, y + 29, 6, 0, Math.PI * 2);
-  c.fill();
-}
-
 function waterDispenser(c: Ctx, x: number, y: number): void {
   ellipseShadow(c, x, y + 4, 26, 7, 0.14);
   fillRR(c, x - 18, y - 52, 36, 52, 5, '#eef0ef');
@@ -1339,9 +1681,6 @@ function coatRack(c: Ctx, x: number, y: number): void {
 
 export function buildWorld(): WorldItem[] {
   const items: WorldItem[] = [];
-
-  // kitchen pass along the back-left wall
-  items.push({ y: 300, draw: (c, t) => kitchenPass(c, t) });
 
   // the four working tables
   items.push({ y: TABLES.hoshi.y + TABLES.hoshi.h + 26, draw: (c, t) => drawTable(c, TABLES.hoshi, t, false) });
