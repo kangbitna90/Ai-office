@@ -57,6 +57,8 @@ const INBOX = path.join(TASKS_DIR, 'inbox.json');
 const OUTBOX = path.join(TASKS_DIR, 'outbox');
 const STATE_FILE = path.join(TASKS_DIR, '.state.json');
 const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+/** 시험용 주소 바꾸기 (가짜 서버로 멀티모달 요청 본문을 확인할 때) */
+const OPENAI_API_BASE = String(process.env.OPENAI_API_BASE || 'https://api.openai.com').replace(/\/+$/, '');
 const CLI_TIMEOUT = Number(process.env.CLI_TIMEOUT_MS || 240000);
 
 /* Gemini REST API — `gemini.cmd` 를 거치지 않고 키만으로 직접 부른다.
@@ -637,7 +639,7 @@ async function askOpenAI(prompt, opts = {}) {
   };
   if (opts.maxTokens) body.max_tokens = opts.maxTokens;
   if (opts.jsonMode) body.response_format = { type: 'json_object' };
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+  const res = await fetch(`${OPENAI_API_BASE}/v1/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
     body: JSON.stringify(body),
@@ -1783,6 +1785,8 @@ const PIC_DATA = {
   imgCacheDir: process.env.KANJI_IMG_CACHE_DIR
     ? path.resolve(process.env.KANJI_IMG_CACHE_DIR)
     : path.join(__dirname, 'cache', 'kanji', 'img'),
+  /** 앞에서 몇 자만 먼저 검수할지 (0 = 전체 653자) — 그림을 새로 그린 뒤 일부만 확인할 때 */
+  maxChars: Math.max(0, Number(process.env.PIC_MAX_CHARS || 0) || 0),
   localSiteDirs: /^(1|true|yes|on)$/i.test(String(process.env.KANJI_FORCE_REMOTE || ''))
     ? []
     : [
@@ -1859,6 +1863,12 @@ async function readPicImage(ch) {
   }
 }
 
+/** 셀프테스트 `--limit N` 또는 `PIC_MAX_CHARS` 로 앞에서 몇 자만 자를지 */
+function picCut() {
+  const n = picSelftestLimit > 0 ? picSelftestLimit : PIC_DATA.maxChars;
+  return n > 0 ? n : undefined;
+}
+
 /** N5~N3 한자 + 뜻 + 부품 + pic_ko 를 붙여 온다 */
 async function loadPicItems(task) {
   const idx = await loadKanjiIndex(task);
@@ -1869,7 +1879,7 @@ async function loadPicItems(task) {
   const withPic = pool
     .filter((e) => picMap[e.c])
     .map((e) => ({ ...e, pic_ko: picMap[e.c], file: picFileName(e.c) }));
-  const selected = withPic.slice(0, picSelftestLimit > 0 ? picSelftestLimit : undefined);
+  const selected = withPic.slice(0, picCut());
   const noPic = pool.length - withPic.length;
   if (task) {
     log(task, 'system', `연상 해설(pic_ko) 읽음 — ${Object.keys(picMap).length.toLocaleString('ko-KR')}건 (${picsRes.source})`);

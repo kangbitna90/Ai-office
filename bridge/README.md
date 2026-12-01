@@ -214,6 +214,7 @@ Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽�
 | 환경변수 | 기본값 | 설명 |
 | --- | --- | --- |
 | `PIC_BATCH_SIZE` | `6` | 한 번에 보낼 그림 장수 (1~12) |
+| `PIC_MAX_CHARS` | `0`(전체 653자) | 앞에서 몇 자만 먼저 볼지 — 그림을 다시 그린 뒤 일부만 확인할 때 |
 | `KANJI_SITE_DIR` | (자동) | `kanji_site` 폴더 경로 (그림·데이터를 로컬에서 읽을 때) |
 | `KANJI_SITE_BASE` | `https://kangbitna90.github.io/kanji-warrior-game/kanji_site/` | 그림을 인터넷에서 받을 때 기준 주소 |
 | `KANJI_IMG_CACHE_DIR` | `bridge/cache/kanji/img` | 내려받은 그림 캐시 폴더 |
