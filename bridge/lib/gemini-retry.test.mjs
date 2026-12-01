@@ -15,9 +15,12 @@ import {
   GeminiPacer,
   geminiModelChain,
   isQuotaExhausted,
+  modelUnavailable,
+  pacificDayKey,
   parseDelayText,
   parseRetryDelayMs,
   retryPlan,
+  runWithModelFallback,
 } from './gemini-retry.mjs';
 
 const QUOTA_429 = JSON.stringify({
@@ -34,19 +37,25 @@ test('모델 후보는 기본 5개이고, 요청한 모델이 맨 앞에 온다'
   const chain = geminiModelChain('gemini-3.8-flash');
   assert.deepEqual(chain, [
     'gemini-3.8-flash',
-    'gemini-3-flash',
-    'gemini-2.5-flash',
-    'gemini-2.5-flash-lite',
-    'gemini-2.0-flash',
+    'gemini-3.6-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+    'gemini-3-flash-preview',
   ]);
   assert.equal(GEMINI_MODEL_FALLBACKS.length, 5);
 });
 
+test('후보 목록에는 구글이 내린 모델이 없다 (2.0-flash 404 재발 방지)', () => {
+  for (const dead of ['gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-2.5-flash', 'gemini-3-flash']) {
+    assert.equal(GEMINI_MODEL_FALLBACKS.includes(dead), false, dead);
+  }
+});
+
 test('중간 모델로 막혀도 후보가 겹치지 않는다', () => {
-  const chain = geminiModelChain('gemini-2.5-flash');
-  assert.equal(chain[0], 'gemini-2.5-flash');
+  const chain = geminiModelChain('gemini-3.5-flash-lite');
+  assert.equal(chain[0], 'gemini-3.5-flash-lite');
   assert.equal(new Set(chain).size, chain.length);
-  assert.ok(chain.includes('gemini-2.0-flash'));
+  assert.ok(chain.includes('gemini-3.8-flash'));
 });
 
 test('GEMINI_MODEL 을 직접 지정했으면 그 모델만 쓴다', () => {
@@ -54,11 +63,123 @@ test('GEMINI_MODEL 을 직접 지정했으면 그 모델만 쓴다', () => {
   assert.deepEqual(geminiModelChain('gemini-2.5-pro', { explicit: '  ' }), [
     'gemini-2.5-pro',
     'gemini-3.8-flash',
-    'gemini-3-flash',
-    'gemini-2.5-flash',
-    'gemini-2.5-flash-lite',
-    'gemini-2.0-flash',
+    'gemini-3.6-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+    'gemini-3-flash-preview',
   ]);
+});
+
+test('종료된 모델을 GEMINI_MODEL 로 지정했으면 후보 순환으로 되돌린다', () => {
+  const chain = geminiModelChain('gemini-2.0-flash', { explicit: 'gemini-2.0-flash' });
+  assert.equal(chain[0], 'gemini-2.0-flash');
+  assert.ok(chain.length > 1);
+  assert.ok(chain.includes('gemini-3.8-flash'));
+});
+
+test('404 · 모델을 가리키는 400 은 후보를 바꿀 이유다', () => {
+  const gone = '{"error":{"code":404,"message":"This model models/gemini-2.0-flash is no longer available. Please update your code to use a newer model.","status":"NOT_FOUND"}}';
+  assert.equal(modelUnavailable({ status: 404, raw: gone }), true);
+  assert.equal(modelUnavailable({ status: 404, raw: '' }), true); // 본문이 잘려 와도 404 면 모델 문제
+  const v1beta = '{"error":{"code":400,"message":"models/gemini-3-flash is not found for API version v1beta, or is not supported for generateContent."}}';
+  assert.equal(modelUnavailable({ status: 400, raw: v1beta }), true);
+  // 형식 오류 400 은 모델 문제가 아니다 — 다른 모델로 넘어가면 같은 400 이 반복될 뿐이다
+  assert.equal(modelUnavailable({ status: 400, raw: '{"error":{"code":400,"message":"Invalid JSON payload received."}}' }), false);
+  assert.equal(modelUnavailable({ status: 429, raw: 'quota' }), false);
+});
+
+test('404 는 다음 후보로 넘어가고, 마지막 후보가 살아 있으면 성공한다', async () => {
+  const calls = [];
+  const { model, value } = await runWithModelFallback(['dead-a', 'dead-b', 'live'], async (m) => {
+    calls.push(m);
+    if (m === 'live') return 'OK';
+    const err = new Error(`Gemini API 404 (${m})`);
+    err.modelMissing = true;
+    err.status = 404;
+    throw err;
+  });
+  assert.equal(model, 'live');
+  assert.equal(value, 'OK');
+  assert.deepEqual(calls, ['dead-a', 'dead-b', 'live']);
+});
+
+test('후보가 전부 막히면 마지막 404 가 아니라 전체 원인을 메시지에 담는다', async () => {
+  await assert.rejects(
+    () =>
+      runWithModelFallback(['gemini-3.8-flash', 'gemini-2.0-flash'], async (m) => {
+        const err = new Error(`Gemini API ${m === 'gemini-2.0-flash' ? 404 : 429} (AI Studio ...)`);
+        err.status = m === 'gemini-2.0-flash' ? 404 : 429;
+        if (m === 'gemini-2.0-flash') err.modelMissing = true;
+        else err.modelExhausted = true;
+        throw err;
+      }),
+    (err) => {
+      assert.match(err.message, /Gemini API 막힘/);
+      assert.match(err.message, /3\.8-flash 429\(한도\)/);
+      assert.match(err.message, /2\.0-flash 404\(없음\)/);
+      assert.equal(err.tried.length, 2);
+      return true;
+    },
+  );
+});
+
+test('일일 한도 소진 + 종료된 모델이 섞이면 — 오늘은 답이 없으므로 quotaAll 로 바로 멈춘다', async () => {
+  await assert.rejects(
+    () =>
+      runWithModelFallback(['live-but-quota', 'gone'], async (m) => {
+        const err = new Error(m === 'gone' ? 'Gemini API 404 (gone)' : 'Gemini API 429 (quota per day)');
+        if (m === 'gone') {
+          err.status = 404;
+          err.modelMissing = true;
+        } else {
+          err.status = 429;
+          err.modelExhausted = true;
+          err.dailyQuota = true;
+        }
+        throw err;
+      }),
+    (err) => {
+      assert.equal(err.quotaAll, true);
+      assert.match(err.message, /한도 소진/);
+      return true;
+    },
+  );
+});
+
+test('후보가 전부 일일 한도면 quotaAll 을 달아 배치를 더 돌리지 않게 한다', async () => {
+  await assert.rejects(
+    () =>
+      runWithModelFallback(['a', 'b'], async (m) => {
+        const err = new Error(`Gemini API 429 (${m}) quota per day`);
+        err.status = 429;
+        err.modelExhausted = true;
+        err.dailyQuota = true;
+        throw err;
+      }),
+    (err) => {
+      assert.equal(err.quotaAll, true);
+      assert.equal(err.modelExhausted, true);
+      assert.match(err.message, /한도 소진/);
+      return true;
+    },
+  );
+});
+
+test('모델 문제가 아닌 오류는 다음 후보로 넘기지 않고 그대로 올린다', async () => {
+  await assert.rejects(
+    () =>
+      runWithModelFallback(['a', 'b'], async () => {
+        throw new Error('Gemini API 연결 실패 — ENOTFOUND');
+      }),
+    /연결 실패/,
+  );
+});
+
+test('무료 티어 한도는 태평양 자정에 풀린다 — 날짜 열쇠는 UTC-8 기준', () => {
+  // 2026-12-01 23:30 UTC = 2026-12-01 15:30 태평양
+  assert.equal(pacificDayKey(Date.UTC(2026, 11, 1, 23, 30)), '2026-12-01');
+  // 2026-12-02 08:30 UTC = 2026-12-02 00:30 태평양 (풀린 뒤)
+  assert.equal(pacificDayKey(Date.UTC(2026, 11, 2, 8, 30)), '2026-12-02');
 });
 
 test('retryDelay 본문을 ms 로 읽는다', () => {

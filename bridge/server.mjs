@@ -22,7 +22,7 @@ import { promises as fs, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildWinCmdLine, cmdArgProblem, planWinSpawn, resolveShimEntry } from './lib/win-cmd.mjs';
-import { GeminiPacer, geminiModelChain, retryPlan } from './lib/gemini-retry.mjs';
+import { GeminiPacer, geminiModelChain, modelUnavailable, pacificDayKey, retryPlan, runWithModelFallback } from './lib/gemini-retry.mjs';
 import {
   PIC_BATCH_SIZE,
   PIC_LEVEL_LABEL,
@@ -42,7 +42,7 @@ import {
 } from './lib/kanji-pic.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const VERSION = '1.3.1';
+const VERSION = '1.3.2';
 const argPort = (() => {
   const i = process.argv.indexOf('--port');
   return i >= 0 ? Number(process.argv[i + 1]) : NaN;
@@ -464,16 +464,22 @@ function geminiAnswerText(raw) {
 }
 
 /* 기본 모델이 내려가면(404 NOT_FOUND) 다음 후보로 넘어간다 — 구글의 모델 이름 변경 대응
- *   윈도우 터미널에서 실제로 난 오류 (2026-12-01):
- *   404 NOT_FOUND: This model models/gemini-2.5-flash is no longer available to new users.
- *   Please update your code to use models/gemini-3.8-flash for the latest features and improvements.
+ *   2026-12-02 새벽 2차 교차검수에서 실제로 난 오류:
+ *   404 NOT_FOUND: This model models/gemini-2.0-flash is no longer available. Please update your code to use
+ *   a newer model for the latest features and improvements.
+ *   → 후보 목록의 꼬리(gemini-2.0-flash)가 이미 2026-06-01 에 종료된 모델이라, 앞 후보들이 한도로 막히면
+ *     마지막에 이 404 만 남아 진짜 원인을 가렸다. 후보 목록은 이제 살아 있는 모델만 담는다.
  * 후보 목록·순서는 lib/gemini-retry.mjs 의 GEMINI_MODEL_FALLBACKS 하나만 고친다.
  */
-const geminiModelMissing = (res) =>
-  !!res && res.status === 404 && /NOT_FOUND|not\s*found|no longer available/i.test(String(res.raw || ''));
+const geminiModelMissing = (res) => !!res && modelUnavailable({ status: res.status, raw: res.raw });
+
+/* 무료 티어 일일 한도가 다 된 모델은 태평양 자정까지 다시 부르지 않는다
+ *   (배치마다 429 를 한 번씩 맞고 다른 모델로 넘어가면, 하루 46·109배치에서 수백 번을 헛으로 부른다) */
+const geminiQuotaDead = new Map();
+const geminiQuotaDeadToday = (modelName) => geminiQuotaDead.get(modelName) === pacificDayKey();
 
 /** 이번 호출에서 시도할 모델 목록 — 첫 번째가 요청한 모델, 뒤는 막혔을 때 넘어갈 다음 후보.
- *   · GEMINI_MODEL 을 직접 지정했으면 그 모델만 쓴다 (사용자가 고른 모델을 조용히 바꾸지 않는다). */
+ *   · GEMINI_MODEL 을 직접 지정했으면 그 모델만 쓴다 (구글이 내린 모델을 지정했을 때만 후보 순환으로 되돌린다). */
 const geminiModelsFor = (requested) => geminiModelChain(requested, { explicit: process.env.GEMINI_MODEL || '' });
 
 /**
@@ -484,8 +490,9 @@ const geminiModelsFor = (requested) => geminiModelChain(requested, { explicit: p
  *    `aiplatform.googleapis.com/v1/publishers/google/models/<model>:generateContent` 로 한 번 더
  *    (이때 contents 에 `role: 'user'` 를 붙인다 — Vertex 형식)
  * 3) 둘 다 실패하면 어느 쪽이 어떤 본문으로 거절했는지 그대로 남긴다.
- * 4) 404 NOT_FOUND(모델이 더 이상 없음) · 429(무료 티어 한도) · 503(과부하)이면 다음 모델로 넘어간다.
- *    (GEMINI_MODEL 을 직접 지정했으면 그 모델만 쓴다)
+ * 4) 404 NOT_FOUND · 400(모델 이름이 없거나 지원하지 않음 — 모델을 가리키는 400) · 429(무료 티어 한도)
+ *    · 503(과부하)이면 다음 모델로 넘어간다. 404·400 이면 기다리지 않고 바로 넘어간다.
+ *    (GEMINI_MODEL 로 직접 지정한 모델도 이미 종료된 모델이면 순환으로 되돌린다)
  */
 async function askGeminiApi(prompt, opts = {}) {
   const key = geminiApiKey();
@@ -535,6 +542,8 @@ async function askGeminiApi(prompt, opts = {}) {
     const extra = {};
     if (geminiModelMissing(res)) extra.modelMissing = true;
     if (res?.modelExhausted) extra.modelExhausted = true;
+    if (res?.modelExhausted && res?.dailyQuota) extra.dailyQuota = true;
+    if (res?.status) extra.status = res.status;
     return Object.keys(extra).length ? extra : null;
   };
 
@@ -564,6 +573,8 @@ async function askGeminiApi(prompt, opts = {}) {
         continue;
       }
       if (plan.failover) res.modelExhausted = true;
+      // 일일 한도(하루치) 소진 — 오늘은 이 모델로 더 불러도 소용없다
+      if (plan.failover && plan.reason === 'quota') res.dailyQuota = true;
       return res;
     }
     return res;
@@ -599,20 +610,22 @@ async function askGeminiApi(prompt, opts = {}) {
     );
   };
 
-  const models = geminiModelsFor(model);
-  let lastError = null;
-  for (let i = 0; i < models.length; i += 1) {
-    try {
-      return await attemptModel(models[i]);
-    } catch (err) {
-      lastError = err;
-      const next = models[i + 1];
-      const why = err?.modelMissing ? '404 NOT_FOUND' : err?.modelExhausted ? '429·503 재시도·모델 순환' : '';
-      if (!why || !next) throw err;
-      console.log(`[gemini] ${models[i]} 모델을 쓸 수 없습니다 (${why}) — ${next} 로 다시 시도`);
-    }
+  // 오늘 이미 일일 한도가 끝난 모델은 건너뛴다 (태평양 자정에 다시 살아난다)
+  const chain = geminiModelsFor(model);
+  const rest = chain.filter((m) => !geminiQuotaDeadToday(m));
+  const models = rest.length ? rest : chain;
+  if (rest.length < chain.length) {
+    console.log(`[gemini] 오늘 한도가 끝난 모델 ${chain.length - rest.length}개는 건너뜁니다 — ${chain.filter(geminiQuotaDeadToday).join(', ')}`);
   }
-  throw lastError || boom('Gemini API 실패');
+  const { value } = await runWithModelFallback(models, attemptModel, {
+    onSkip: ({ model: dead, reason, next, error }) => {
+      if (reason === 'exhausted' && error?.dailyQuota) geminiQuotaDead.set(dead, pacificDayKey());
+      console.log(
+        `[gemini] ${dead} 모델을 쓸 수 없습니다 (${reason === 'missing' ? '404·400 모델 없음' : '429·503 재시도·모델 순환'}) — ${next} 로 다시 시도`,
+      );
+    },
+  });
+  return value;
 }
 
 /** Gemini 를 쓸 수 없는 이유 — 태스크 로그·보고서에 그대로 싣는다 */
@@ -1210,6 +1223,7 @@ async function runKanjiBatchOnce(model, batch, meta, task, depth = 0) {
   } catch (err) {
     const message = String(err?.message || err);
     const blocked = kanjiBlockedError(message);
+    const quotaAll = !!err?.quotaAll; // 후보 모델 전부 일일 한도 소진 — 다른 배치도 같다
     if (depth < 1 && batch.items.length > 12) {
       log(task, model, `${meta.levelLabel} 배치 ${meta.index} 실패 → 둘로 나눠 다시 시도 (${message.slice(0, 90)})`);
       const mid = Math.ceil(batch.items.length / 2);
@@ -1228,6 +1242,7 @@ async function runKanjiBatchOnce(model, batch, meta, task, depth = 0) {
         error: message,
         // 내부 재시도·모델 폴백을 다 지나고도 429·503 이면 그때만 '막혔다'로 센다
         blocked: blocked && results.every((r) => !r.ok),
+        quotaAll,
         level: batch.levelLabel,
       };
     }
@@ -1239,6 +1254,7 @@ async function runKanjiBatchOnce(model, batch, meta, task, depth = 0) {
       charsFailed: requested,
       error: message,
       blocked,
+      quotaAll,
       level: batch.levelLabel,
     };
   }
@@ -1621,6 +1637,11 @@ async function runKanjiCrosscheck(task) {
         st.stopped = res.error || '연속 실패 5회';
         log(task, 'system', `${AGENT_LABEL[model]}가 연속 5회 실패해 중단합니다 — ${String(st.stopped).slice(0, 100)}`);
       }
+      // 후보 모델의 일일 한도가 전부 끝났으면 다음 배치도 같은 결과다 — 바로 멈춘다
+      if (res.quotaAll && !st.stopped) {
+        st.stopped = res.error || '후보 모델 전부 일일 한도 소진';
+        log(task, 'system', `${AGENT_LABEL[model]}가 후보 모델 일일 한도 소진으로 중단합니다 (태평양 자정에 풀립니다) — ${String(st.stopped).slice(0, 100)}`);
+      }
     }
     const failed = new Set(res.charsFailed || []);
     for (const c of res.charsRequested || []) if (!failed.has(c)) st.respondedChars.add(c);
@@ -1973,6 +1994,7 @@ async function runPicBatchOnce(model, batch, meta, task, depth = 0) {
   } catch (err) {
     const message = String(err?.message || err);
     const blocked = kanjiBlockedError(message);
+    const quotaAll = !!err?.quotaAll;
     if (depth < 1 && batch.items.length > 1) {
       log(task, model, `연상그림 배치 ${batch.index} 실패 → 둘로 나눠 다시 시도 (${message.slice(0, 90)})`);
       const mid = Math.ceil(batch.items.length / 2);
@@ -1987,9 +2009,10 @@ async function runPicBatchOnce(model, batch, meta, task, depth = 0) {
         charsFailed: results.flatMap((r) => (r.ok ? r.charsFailed : r.chars)),
         error: message,
         blocked: blocked && results.every((r) => !r.ok),
+        quotaAll,
       };
     }
-    return { ok: false, issues: [], checked: [], chars, charsFailed: chars, error: message, blocked };
+    return { ok: false, issues: [], checked: [], chars, charsFailed: chars, error: message, blocked, quotaAll };
   }
 }
 
@@ -2113,6 +2136,11 @@ async function runPicCrosscheck(task) {
         } else if (st.otherFailures >= 5 && !st.stopped) {
           st.stopped = res.error || '연속 실패 5회';
           log(task, 'system', `${AGENT_LABEL[model]}가 연속 5회 실패해 중단합니다 — ${String(st.stopped).slice(0, 90)}`);
+        }
+        // 후보 모델의 일일 한도가 전부 끝났으면 다음 배치도 같은 결과다 — 바로 멈춘다
+        if (res.quotaAll && !st.stopped) {
+          st.stopped = res.error || '후보 모델 전부 일일 한도 소진';
+          log(task, 'system', `${AGENT_LABEL[model]}가 후보 모델 일일 한도 소진으로 중단합니다 (태평양 자정에 풀립니다) — ${String(st.stopped).slice(0, 90)}`);
         }
       }
       st.unansweredChars += (res.charsFailed || []).length + missingHere;
