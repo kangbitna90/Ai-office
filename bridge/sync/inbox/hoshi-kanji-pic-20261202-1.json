@@ -1,0 +1,7 @@
+{
+  "id": "hoshi-kanji-pic-20261202-1",
+  "title": "🎨 2차 연상그림·설명 검수 (N5~N3)",
+  "skipAgents": ["claude"],
+  "mode": "kanji-pic-crosscheck",
+  "prompt": "빛나는 일본어(kanji_site) N5~N3 한자 653자의 연상그림과 설명(pic_ko)이 실제로 일치하는지 교차검수한다. 그림 속 가짜 글자, 설명에 없는 인물/사물/별 배지 추가, 조각 누락, 동작 불일치를 전수 확인하라."
+}
