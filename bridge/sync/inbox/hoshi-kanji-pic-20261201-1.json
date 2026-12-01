@@ -1,0 +1,6 @@
+{
+  "prompt": "빛나는 일본어 N5~N3 연상그림 검수해줘. kanji_site/img/{hex}.webp 그림과 pics.js 해설(pic_ko)을 6장씩 묶어서 제미나이와 챗지피티가 함께 보고, ① 그림 안의 가짜 글자 ② 해설에 나온 핵심 조각 누락 ③ 해설과 엉뚱한 그림을 찾아서. 두 모델이 함께 지적한 것과 한쪽만 지적한 것을 나눠서 보고서로.",
+  "title": "🎨 연상그림 검수 (N5~N3)",
+  "mode": "kanji-pic-crosscheck",
+  "skipAgents": ["claude"]
+}
