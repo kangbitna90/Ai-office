@@ -197,6 +197,35 @@ Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽�
 **레벨 범위 지시**: `N5~N1` · `N5-N1` · `N5 ~ N1` · `N5부터 N1` 은 다섯 레벨 전부로,
 `N5~N3` 은 N5·N4·N3 로 펼쳐집니다. (예전에는 `N5~N1` 이 `N5`·`N1` 두 레벨만 잡았습니다)
 
+### 🎨 연상그림 검수 (N5~N3 그림·해설 교차검수) — 2026-12-01 추가
+
+`🎨 연상그림 검수 (N5~N3)` 프리셋은 그림 생성기가 지시대로 그리지 않은 경우를 잡는 검수입니다.
+브릿지가 `kanji_site/data/index.js`(뜻·부품) + `pics.js`(`PIC[한자]` = pic_ko 연상 해설)와
+그림 `kanji_site/img/{4자리 소문자 hex}.webp` 를 읽어, **N5 103 · N4 181 · N3 369 = 653자**를
+**그림 6장씩 109배치**로 나눠 제미나이(Gemini Vision)와 챗지피티(OpenAI Vision)에게 **같은 묶음**으로 보냅니다.
+
+- 검수 유형: `fake_text`(그림 안의 가짜 글자·깨진 문자) · `missing_part`(pic_ko 의 핵심 조각 누락) · `mismatch`(해설과 엉뚱한 그림)
+- 정상인 그림은 아무것도 보고하지 않습니다. 모델은 `{"checked":[...],"issues":[...]}` JSON 하나만 돌려줍니다.
+- 결과: 상단에 **두 모델 합의 목록**(한자·급수·유형·양쪽 사유·이미지 파일명), 하단에 **한쪽만 지적한 항목 표**와
+  **실행 통계**(성공/실패 배치, 미응답 글자, 소요 시간)를 한 장으로 정리합니다. 중간에 실패한 배치가 있어도 완료된 배치 결과는 그대로 싣습니다.
+- 이 프리셋도 클로드를 쓰지 않으며, `클로드 제외` 스위치가 켜져 있으면 기존 교차검수와 똑같이 `skipAgents: ["claude"]` 로 실행됩니다.
+- 지시문에 `연상그림` · `그림 검수` · `pic_ko` 가 들어 있으면 `mode` 없이도 이 검수로 잡힙니다.
+
+| 환경변수 | 기본값 | 설명 |
+| --- | --- | --- |
+| `PIC_BATCH_SIZE` | `6` | 한 번에 보낼 그림 장수 (1~12) |
+| `KANJI_SITE_DIR` | (자동) | `kanji_site` 폴더 경로 (그림·데이터를 로컬에서 읽을 때) |
+| `KANJI_SITE_BASE` | `https://kangbitna90.github.io/kanji-warrior-game/kanji_site/` | 그림을 인터넷에서 받을 때 기준 주소 |
+| `KANJI_IMG_CACHE_DIR` | `bridge/cache/kanji/img` | 내려받은 그림 캐시 폴더 |
+| `GEMINI_MIN_INTERVAL_MS` | `4000` | 제미나이 배치 호출 사이 간격 — 무료 티어 RPM 보호 |
+
+셀프테스트(모델 호출 없이 데이터·그림·배치·병합·보고서 전 경로):
+
+```bash
+node server.mjs --pic-selftest                 # 653자 · 109배치 (가짜 모델)
+node server.mjs --pic-selftest --limit 12      # 앞 12자만 빠르게
+```
+
 **윈도우 실행 방식 (2026-12-01 수정)**: 제미나이·클로드의 `gemini.cmd` · `claude.cmd` 셔틀은 **거치지 않습니다.**
 셔틀 파일 안에 적힌 진입 JS 파일(`…\node_modules\@google\gemini-cli\bundle\gemini.js`, `…\@anthropic-ai\claude-code\cli.js`)을
 읽어내서 `node <진입파일> <인자…>` 로 **`cmd.exe` 없이** 바로 실행합니다 (`bridge/lib/win-cmd.mjs` 의 `planWinSpawn`).

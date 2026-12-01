@@ -844,7 +844,7 @@ export class OfficeEngine {
       deliverable = makeDeliverable(task, last.agent, nextId());
     }
 
-    if (skipped.length && task.kind !== 'kanji-crosscheck') {
+    if (skipped.length && !(task.kind || '').startsWith('kanji')) {
       deliverable.body = skipNote(steps.map((s) => s.agent)) + deliverable.body;
     }
 

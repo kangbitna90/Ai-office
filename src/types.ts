@@ -47,7 +47,7 @@ export interface Deliverable {
   revisions: string[];
 }
 
-export type TaskKind = 'kanji-crosscheck';
+export type TaskKind = 'kanji-crosscheck' | 'kanji-pic-crosscheck';
 
 export interface TaskPreset {
   id: string;

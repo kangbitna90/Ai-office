@@ -23,6 +23,23 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildWinCmdLine, cmdArgProblem, planWinSpawn, resolveShimEntry } from './lib/win-cmd.mjs';
 import { GeminiPacer, geminiModelChain, retryPlan } from './lib/gemini-retry.mjs';
+import {
+  PIC_BATCH_SIZE,
+  PIC_LEVEL_LABEL,
+  PIC_LEVELS,
+  PIC_MODE,
+  buildPicBatches,
+  buildPicReport,
+  detectModeFromPrompt,
+  detectTaskMode,
+  mergePicFindings,
+  parsePicAnswer,
+  parsePicMap,
+  picBatchPrompt,
+  picFileName,
+  picImageLabel,
+  toDataUrl,
+} from './lib/kanji-pic.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = '1.3.1';
@@ -101,7 +118,6 @@ const STAGES = ['gemini', 'gpt', 'claude'];
 const AGENT_LABEL = { gemini: '제미나이', gpt: '챗지피티', claude: '클로드' };
 const KANJI_SITE = 'https://kangbitna90.github.io/kanji-warrior-game/kanji_site/';
 const KANJI_MODE = 'kanji-crosscheck';
-
 const tasks = new Map();
 const wsClients = new Set();
 const state = { processed: [] };
@@ -168,9 +184,13 @@ function canonicalAgent(raw) {
 }
 
 function normalizeMode(raw) {
+  // 2026-12-01: `kanji-pic-crosscheck`(연상그림 검수)가 늘어 mode 해석을 lib/kanji-pic.mjs 의
+  //   detectTaskMode 하나로 모았다. 알 수 없는 값이면 null 이고, 부른 쪽이 지시문에서 한 번 더 본다.
+  const mode = detectTaskMode(raw);
+  if (mode) return mode;
   const key = String(raw || '').trim().toLowerCase();
   if (!key) return null;
-  if (['kanji', 'kanji-crosscheck', 'kanji_crosscheck', '빛나는 일본어'].includes(key)) return KANJI_MODE;
+  if (['kanji', '빛나는 일본어'].includes(key)) return KANJI_MODE;
   return null;
 }
 
@@ -191,6 +211,7 @@ function resolveStages(options = {}) {
     if (active.size) STAGES.forEach((s) => (!active.has(s) ? skip.add(s) : null));
   }
   if (normalizeMode(options.mode) === KANJI_MODE) skip.add('claude');
+  if (normalizeMode(options.mode) === PIC_MODE) skip.add('claude');
   const stages = STAGES.filter((s) => !skip.has(s));
   return stages.length ? stages : ['gpt'];
 }
@@ -473,8 +494,10 @@ async function askGeminiApi(prompt, opts = {}) {
   if (opts.jsonMode) generationConfig.responseMimeType = 'application/json';
   const system = opts.system === null ? '' : opts.system || GEMINI_DEFAULT_SYSTEM;
   const bodyFor = (withRole) => {
+    // opts.parts — 연상그림 검수처럼 그림(inlineData)을 같이 보낼 때 텍스트 뒤에 이어 붙인다
+    const extra = Array.isArray(opts.parts) ? opts.parts : [];
     const body = {
-      contents: [{ ...(withRole ? { role: 'user' } : {}), parts: [{ text: prompt }] }],
+      contents: [{ ...(withRole ? { role: 'user' } : {}), parts: [{ text: prompt }, ...extra] }],
       generationConfig,
     };
     if (system) body.systemInstruction = { parts: [{ text: system }] };
@@ -608,7 +631,7 @@ async function askOpenAI(prompt, opts = {}) {
         content:
           opts.system || '너는 한국어로 짧고 실행 가능한 결과를 쓰는 마케팅 파트너다. 마크다운으로 답한다.',
       },
-      { role: 'user', content: prompt },
+      { role: 'user', content: opts.content || prompt },
     ],
     temperature: opts.temperature ?? 0.7,
   };
@@ -618,6 +641,7 @@ async function askOpenAI(prompt, opts = {}) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
     body: JSON.stringify(body),
+    signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(CLI_TIMEOUT) : undefined,
   });
   if (!res.ok) {
     const body = await res.text();
@@ -832,6 +856,8 @@ function parseKanjiIndex(text) {
       kun: Array.isArray(e[4]) ? e[4].filter(Boolean).map(String) : [],
       ko: Array.isArray(e[5]) ? e[5].filter(Boolean).map(String) : [],
       hun: Array.isArray(e[6]) ? e[6].filter(Boolean).map(String) : [],
+      // e[7] = 그림 조각(부품) 목록 — 연상그림 검수가 '해설에 있는 조각'을 대조할 때 쓴다
+      parts: Array.isArray(e[7]) ? e[7].filter(Boolean).map(String) : [],
       examples: [],
       exampleError: '',
     });
@@ -1739,10 +1765,474 @@ async function kanjiSelftest() {
   }
 }
 
+/* ───────────── 🎨 연상그림 교차검수 (N5~N3) ─────────────
+ *
+ *  kanji_site/data/index.js (window.K) + pics.js (window.PIC) + img/{hex}.webp 를 읽어
+ *  한자 6자와 그림 6장을 한 묶음으로 제미나이(Gemini Vision)와 챗지피티(OpenAI Vision)에
+ *  같은 내용으로 보낸다. 결과는 (한자+유형)으로 묶어 '둘 다 지적 = 합의 / 한쪽만 = 확인 필요'로 나뉜다.
+ *
+ *  · 데이터: 로컬 클론 → 캐시(bridge/cache/kanji) → GitHub raw
+ *  · 그림   : 로컬 kanji_site/img → 캐시(bridge/cache/kanji/img) → GitHub Pages(img) → raw
+ *  · 배치   : 6장씩 (653자면 109배치) · 그림 간격은 기존 GeminiPacer 재사용
+ */
+const PIC_DATA = {
+  levels: PIC_LEVELS,
+  batchSize: Math.min(12, Math.max(1, Number(process.env.PIC_BATCH_SIZE || PIC_BATCH_SIZE) || PIC_BATCH_SIZE)),
+  siteBase: String(process.env.KANJI_SITE_BASE || KANJI_SITE).replace(/\/+$/, '/'),
+  imgTtlMs: 30 * 24 * 60 * 60 * 1000,
+  imgCacheDir: process.env.KANJI_IMG_CACHE_DIR
+    ? path.resolve(process.env.KANJI_IMG_CACHE_DIR)
+    : path.join(__dirname, 'cache', 'kanji', 'img'),
+  localSiteDirs: /^(1|true|yes|on)$/i.test(String(process.env.KANJI_FORCE_REMOTE || ''))
+    ? []
+    : [
+        process.env.KANJI_SITE_DIR,
+        path.join(__dirname, '..', '..', 'kanji-warrior-game', 'kanji_site'),
+        path.join(process.cwd(), 'kanji-warrior-game', 'kanji_site'),
+      ]
+        .filter(Boolean)
+        .map((p) => path.resolve(String(p))),
+};
+const PIC_SELFTEST = process.argv.includes('--pic-selftest');
+const KANJI_PIC_MOCK =
+  PIC_SELFTEST || /^(1|true|yes|on)$/i.test(String(process.env.KANJI_PIC_MOCK_AGENTS || ''));
+const PIC_SYSTEM =
+  '너는 일본어 학습 앱의 연상그림 검수자다. 그림과 해설을 대조해 문제만 찾고, 지시한 JSON 형식만 출력한다.';
+const PIC_TITLE = '빛나는 일본어 · 연상그림 교차검수 (N5~N3)';
+/** 보고서·통계에 쓰는 그림 출처 표기 (절대경로는 공개 우체통에 올리지 않는다) */
+const PIC_IMG_SOURCE_LABEL = {
+  local: '로컬 kanji_site',
+  cache: '캐시',
+  'cache(stale)': '캐시(오래됨)',
+  'github-pages': 'GitHub Pages',
+  'github-raw': 'GitHub raw',
+};
+/** 셀프테스트 `--limit N` — 앞에서 N자만 검수해 빠르게 확인한다 (평소엔 0) */
+let picSelftestLimit = 0;
+
+/** 그림 파일 하나 — 로컬 → 신선한 캐시 → GitHub Pages → raw → 오래된 캐시 */
+async function readPicImage(ch) {
+  const file = picFileName(ch);
+  if (!file) return { buf: null, source: '이름 없음' };
+  for (const dir of PIC_DATA.localSiteDirs) {
+    const full = path.join(dir, 'img', file);
+    try {
+      const buf = await fs.readFile(full);
+      if (buf && buf.length) return { buf, source: 'local' };
+    } catch {
+      /* next */
+    }
+  }
+  const cachePath = path.join(PIC_DATA.imgCacheDir, file);
+  if ((await fileAgeMs(cachePath)) < PIC_DATA.imgTtlMs) {
+    try {
+      return { buf: await fs.readFile(cachePath), source: 'cache' };
+    } catch {
+      /* next */
+    }
+  }
+  await fs.mkdir(PIC_DATA.imgCacheDir, { recursive: true }).catch(() => {});
+  const urls = [
+    `${PIC_DATA.siteBase}img/${file}`,
+    `https://raw.githubusercontent.com/${KANJI_DATA.repo}/${KANJI_DATA.branch}/kanji_site/img/${file}`,
+  ];
+  let lastError = '';
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, {
+        headers: { 'User-Agent': 'bna-ai-office-bridge' },
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (!buf.length) throw new Error('빈 파일');
+      await fs.writeFile(cachePath, buf).catch(() => {});
+      return { buf, source: url.startsWith(PIC_DATA.siteBase) ? 'github-pages' : 'github-raw' };
+    } catch (err) {
+      lastError = String(err?.message || err);
+    }
+  }
+  try {
+    return { buf: await fs.readFile(cachePath), source: 'cache(stale)' };
+  } catch {
+    return { buf: null, source: `가져오기 실패: ${lastError}` };
+  }
+}
+
+/** N5~N3 한자 + 뜻 + 부품 + pic_ko 를 붙여 온다 */
+async function loadPicItems(task) {
+  const idx = await loadKanjiIndex(task);
+  const picsRes = await readKanjiFile('pics.js', KANJI_DATA.indexTtlMs);
+  if (!picsRes.text) throw new Error(`pics.js 를 읽지 못했습니다 — ${picsRes.source}`);
+  const picMap = parsePicMap(picsRes.text);
+  const pool = idx.entries.filter((e) => PIC_DATA.levels.includes(e.level));
+  const withPic = pool
+    .filter((e) => picMap[e.c])
+    .map((e) => ({ ...e, pic_ko: picMap[e.c], file: picFileName(e.c) }));
+  const selected = withPic.slice(0, picSelftestLimit > 0 ? picSelftestLimit : undefined);
+  const noPic = pool.length - withPic.length;
+  if (task) {
+    log(task, 'system', `연상 해설(pic_ko) 읽음 — ${Object.keys(picMap).length.toLocaleString('ko-KR')}건 (${picsRes.source})`);
+    const perLevel = PIC_DATA.levels.map((l) => `${PIC_LEVEL_LABEL[l]} ${selected.filter((e) => e.level === l).length}자`).join(' · ');
+    log(task, 'system', `연상그림 검수 대상 — ${perLevel} = ${selected.length.toLocaleString('ko-KR')}자`);
+    if (noPic > 0) log(task, 'system', `연상 해설(pic_ko)이 없어 건너뛴 한자 ${noPic}자`);
+  }
+  return { idx, picMap, selected, noPic, source: { index: idx.source, pics: picsRes.source } };
+}
+
+/** 셀프테스트용 가짜 모델 — 두 모델이 겹치는 지적과 한쪽만 하는 지적을 섞어 만든다 */
+function mockPicAnswer(model, items) {
+  const issues = [];
+  const checked = [];
+  for (const it of items) {
+    checked.push(it.c);
+    const cp = it.c.codePointAt(0);
+    if (cp % 5 === 0) {
+      issues.push({
+        c: it.c,
+        type: 'fake_text',
+        where: '그림 오른쪽 아래',
+        problem: '(셀프테스트) 그림 안에 가짜 글자가 그려져 있습니다',
+        evidence: '해설에는 글자 설명이 없음',
+        confidence: 'high',
+      });
+    }
+    if (model === 'gemini' && cp % 7 === 0) {
+      issues.push({ c: it.c, type: 'missing_part', problem: '(셀프테스트) 해설의 조각이 그림에 없습니다', confidence: 'mid' });
+    }
+    if (model === 'gpt' && cp % 11 === 0) {
+      issues.push({ c: it.c, type: 'mismatch', problem: '(셀프테스트) 해설과 다른 사물이 그려졌습니다', confidence: 'low' });
+    }
+  }
+  return '```json\n' + JSON.stringify({ checked, issues }) + '\n```';
+}
+
+/** 한 배치를 한 모델에 보낸다 (6장). 실패하면 둘로 나눠 한 번 더 시도한다. */
+let mockPicCalls = 0;
+async function runPicBatchOnce(model, batch, meta, task, depth = 0) {
+  const chars = batch.items.map((it) => it.c);
+  const levelOf = (c) => meta.levelOf.get(c) || null;
+  const decorate = (issue) => ({ ...issue, level: levelOf(issue.c), file: picFileName(issue.c), pic_ko: meta.picOf.get(issue.c) || '' });
+  try {
+    if (KANJI_PIC_MOCK) {
+      mockPicCalls += 1;
+      const failEvery = Number(process.env.KANJI_PIC_MOCK_FAIL_EVERY || 0);
+      if (failEvery > 0 && mockPicCalls % failEvery === 0) throw new Error('(셀프테스트) 일부러 낸 오류');
+    }
+    let raw;
+    if (KANJI_PIC_MOCK) {
+      raw = mockPicAnswer(model, batch.items);
+    } else if (model === 'gemini') {
+      const parts = [];
+      batch.items.forEach((it, i) => {
+        parts.push({ text: picImageLabel(it, i + 1) });
+        parts.push({ inlineData: { mimeType: 'image/webp', data: String(it.dataUrl).split(',')[1] || '' } });
+      });
+      raw = await askGeminiApi(picBatchPrompt('gemini', batch, meta), {
+        system: PIC_SYSTEM,
+        temperature: 0.1,
+        maxTokens: 6000,
+        jsonMode: true,
+        parts,
+      });
+    } else {
+      if (!process.env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY 없음');
+      const content = [{ type: 'text', text: picBatchPrompt('gpt', batch, meta) }];
+      batch.items.forEach((it, i) => {
+        content.push({ type: 'text', text: picImageLabel(it, i + 1) });
+        content.push({ type: 'image_url', image_url: { url: it.dataUrl, detail: 'auto' } });
+      });
+      raw = await askOpenAI('', {
+        system: PIC_SYSTEM,
+        temperature: 0.1,
+        maxTokens: 6000,
+        jsonMode: true,
+        content,
+      });
+    }
+    const parsed = parsePicAnswer(raw);
+    const set = new Set(chars);
+    return {
+      ok: true,
+      issues: parsed.issues.filter((f) => set.has(f.c)).map(decorate),
+      checked: parsed.checked.filter((c) => set.has(c)),
+      chars,
+      charsFailed: [],
+      error: '',
+    };
+  } catch (err) {
+    const message = String(err?.message || err);
+    const blocked = kanjiBlockedError(message);
+    if (depth < 1 && batch.items.length > 1) {
+      log(task, model, `연상그림 배치 ${batch.index} 실패 → 둘로 나눠 다시 시도 (${message.slice(0, 90)})`);
+      const mid = Math.ceil(batch.items.length / 2);
+      const halves = [batch.items.slice(0, mid), batch.items.slice(mid)].filter((h) => h.length);
+      const results = [];
+      for (const half of halves) results.push(await runPicBatchOnce(model, { ...batch, items: half }, meta, task, depth + 1));
+      return {
+        ok: results.some((r) => r.ok),
+        issues: results.flatMap((r) => r.issues || []),
+        checked: results.flatMap((r) => r.checked || []),
+        chars,
+        charsFailed: results.flatMap((r) => (r.ok ? r.charsFailed : r.chars)),
+        error: message,
+        blocked: blocked && results.every((r) => !r.ok),
+      };
+    }
+    return { ok: false, issues: [], checked: [], chars, charsFailed: chars, error: message, blocked };
+  }
+}
+
+async function runPicCrosscheck(task) {
+  const startedAt = Date.now();
+  const wanted = ['gemini', 'gpt'].filter((m) => !Array.isArray(task.stages) || !task.stages.length || task.stages.includes(m));
+  const available = {
+    gemini: KANJI_PIC_MOCK || geminiReady(),
+    gpt: KANJI_PIC_MOCK || (!DRY && !!process.env.OPENAI_API_KEY),
+  };
+  const usable = wanted.filter((m) => available[m]);
+  const unavailable = wanted.filter((m) => !available[m]);
+  const modelErrors = {};
+  for (const m of unavailable) {
+    modelErrors[m] =
+      m === 'gemini' ? geminiUnavailableReason() : DRY ? 'dry-run 모드' : 'OPENAI_API_KEY 없음';
+    log(task, 'system', `${AGENT_LABEL[m]}는 이번 연상그림 검수에 참여하지 못했습니다 (${modelErrors[m]})`);
+    task.warnings.push(`${AGENT_LABEL[m]} 미참여`);
+  }
+  if (!usable.length) {
+    for (const m of wanted) {
+      task.stageOutputs[m] = dryRunText(m, task.prompt, PIC_MODE);
+      log(task, m, `${AGENT_LABEL[m]} 실행 불가 — 샘플 응답으로 대체 (${modelErrors[m]})`);
+    }
+    return null;
+  }
+
+  const { idx, selected, noPic, source } = await loadPicItems(task);
+  if (!selected.length) throw new Error('검수할 연상그림이 없습니다 — pics.js 의 PIC 해설을 확인해 주세요');
+  const batches = buildPicBatches(selected, PIC_DATA.batchSize);
+  log(
+    task,
+    'system',
+    `연상그림 배치 ${batches.length}개 (그림 ${PIC_DATA.batchSize}장씩) — ${usable.map((m) => AGENT_LABEL[m]).join(' · ')} 교차검수 시작 (10분~30분 걸립니다)`,
+  );
+
+  const levelOf = new Map(selected.map((it) => [it.c, it.level]));
+  const picOf = new Map(selected.map((it) => [it.c, it.pic_ko]));
+  const state = {};
+  for (const m of usable) {
+    state[m] = {
+      batches: 0,
+      okBatches: 0,
+      failedBatches: 0,
+      issues: [],
+      checked: new Set(),
+      errors: [],
+      stopped: '',
+      consecutiveFailures: 0,
+      otherFailures: 0,
+      unansweredChars: 0,
+    };
+  }
+  const imgSources = new Map();
+  const imgMissing = [];
+  let batchesOk = 0;
+  let batchesFailed = 0;
+
+  for (const batch of batches) {
+    const active = usable.filter((m) => !state[m].stopped);
+    if (!active.length) break;
+    const meta = { total: selected.length, index: batch.index, count: batch.count, levelOf, picOf };
+
+    // 1) 그림 6장을 준비 (병렬로 읽고 base64 data URL 로)
+    const loadImages = !KANJI_PIC_MOCK || batch.index <= Number(process.env.KANJI_PIC_MOCK_IMAGE_BATCHES || 2);
+    const loaded = await Promise.all(
+      batch.items.map(async (it) => {
+        if (!loadImages) return { ...it, dataUrl: 'data:image/webp;base64,' };
+        const img = await readPicImage(it.c);
+        if (!img.buf || !img.buf.length) {
+          imgMissing.push(it.c);
+          return null;
+        }
+        imgSources.set(img.source, (imgSources.get(img.source) || 0) + 1);
+        return { ...it, dataUrl: toDataUrl(img.buf, 'image/webp') };
+      }),
+    );
+    const prepared = loaded.filter(Boolean);
+    const missingHere = batch.items.length - prepared.length;
+    if (missingHere > 0) log(task, 'system', `연상그림 ${missingHere}장을 읽지 못해 이번 배치에서 뺐습니다`);
+
+    if (!prepared.length) {
+      batchesFailed += 1;
+      for (const m of active) {
+        state[m].batches += 1;
+        state[m].failedBatches += 1;
+        state[m].unansweredChars += batch.items.length;
+        state[m].errors.push('그림 파일을 읽지 못함');
+      }
+      log(task, 'system', `연상그림 배치 ${batch.index}/${batch.count} 건너뜀 — 그림 없음`);
+      continue;
+    }
+
+    // 2) 두 모델이 같은 그림 묶음을 각자 본다
+    if (batch.index === 1) log(task, 'system', `연상그림 배치 1/${batch.count} 시작 (그림 ${prepared.length}장)`);
+    const results = await Promise.all(
+      active.map(async (m) => ({ model: m, res: await runPicBatchOnce(m, { ...batch, items: prepared }, meta, task) })),
+    );
+    let anyOk = false;
+    for (const { model, res } of results) {
+      const st = state[model];
+      st.batches += 1;
+      if (res.ok) {
+        anyOk = true;
+        st.okBatches += 1;
+        st.consecutiveFailures = 0;
+        st.otherFailures = 0;
+      } else {
+        st.failedBatches += 1;
+        if (res.error) st.errors.push(res.error);
+        if (res.blocked) {
+          st.consecutiveFailures += 1;
+          st.otherFailures = 0;
+        } else {
+          st.otherFailures += 1;
+          st.consecutiveFailures = 0;
+        }
+        if (st.consecutiveFailures >= 3 && !st.stopped) {
+          st.stopped = res.error || '연속된 429·503 막힘';
+          log(task, 'system', `${AGENT_LABEL[model]}가 429·503 로 연속 3배치 막혀 중단합니다 — ${String(st.stopped).slice(0, 90)}`);
+        } else if (st.otherFailures >= 5 && !st.stopped) {
+          st.stopped = res.error || '연속 실패 5회';
+          log(task, 'system', `${AGENT_LABEL[model]}가 연속 5회 실패해 중단합니다 — ${String(st.stopped).slice(0, 90)}`);
+        }
+      }
+      st.unansweredChars += (res.charsFailed || []).length + missingHere;
+      for (const f of res.issues || []) st.issues.push(f);
+      for (const c of res.checked || []) st.checked.add(c);
+    }
+    if (anyOk) batchesOk += 1;
+    else batchesFailed += 1;
+    const summary = results
+      .map(({ model, res }) => `${AGENT_LABEL[model]} ${res.ok ? `${res.issues.length}건` : '실패'}`)
+      .join(' · ');
+    log(
+      task,
+      'system',
+      `연상그림 배치 ${batch.index}/${batch.count} 완료 — ${summary} (${prepared.map((it) => it.c).join('')})` +
+        (batchesFailed ? ` · 누적 실패 ${batchesFailed}` : ` · 남은 ${Math.max(0, batches.length - batch.index)}배치`),
+    );
+  }
+
+  const batchesRun = Object.values(state).reduce((n, st) => Math.max(n, st.batches), 0);
+  for (const m of usable) {
+    task.realOutputs.add(m);
+    const st = state[m];
+    log(
+      task,
+      m,
+      `${AGENT_LABEL[m]} 연상그림 검수 마침 — 배치 ${st.okBatches}/${st.batches} · 지적 ${st.issues.length}건` +
+        (st.unansweredChars ? ` · 미응답 ${st.unansweredChars}자` : ''),
+    );
+  }
+
+  const merged = mergePicFindings(state);
+  const body = buildPicReport({
+    selected,
+    batches,
+    state,
+    usable,
+    unavailable,
+    merged,
+    modelErrors,
+    elapsedMs: Date.now() - startedAt,
+    startedAt,
+    batchesOk,
+    batchesFailed,
+    source: {
+      index: source.index,
+      pics: source.pics,
+      img:
+        [...imgSources.entries()]
+          .map(([k, v]) => `${PIC_IMG_SOURCE_LABEL[k] || k} ${v}장`)
+          .join(', ') || '읽지 못함',
+    },
+  });
+  const author = usable.includes('gpt') ? 'gpt' : usable[0];
+  const stats = {
+    chars: selected.length,
+    levels: Object.fromEntries(PIC_DATA.levels.map((l) => [PIC_LEVEL_LABEL[l], selected.filter((it) => it.level === l).length])),
+    batches: batches.length,
+    batchesRun,
+    batchesOk,
+    batchesFailed,
+    images: Object.fromEntries(imgSources),
+    imagesMissing: imgMissing.length,
+    noPic,
+    models: Object.fromEntries(
+      usable.map((m) => [
+        m,
+        { okBatches: state[m].okBatches, failedBatches: state[m].failedBatches, issues: state[m].issues.length, unanswered: state[m].unansweredChars },
+      ]),
+    ),
+    unavailable,
+    agreed: merged.agreed.length,
+    single: merged.geminiOnly.length + merged.gptOnly.length,
+    geminiOnly: merged.geminiOnly.length,
+    gptOnly: merged.gptOnly.length,
+    elapsedMs: Date.now() - startedAt,
+  };
+  log(
+    task,
+    'system',
+    `연상그림 교차검수 완료 — 합의 ${merged.agreed.length}건 · 제미나이만 ${merged.geminiOnly.length}건 · 챗지피티만 ${merged.gptOnly.length}건 · 대상 ${selected.length}자`,
+  );
+  return { title: PIC_TITLE, body, author, stats };
+}
+
+/* ── 셀프테스트: 모델 없이 데이터·그림·배치·병합·보고서 전 경로 ── */
+async function picSelftest() {
+  const arg = (name, fallback = null) => {
+    const i = process.argv.indexOf(`--${name}`);
+    return i >= 0 ? process.argv[i + 1] : fallback;
+  };
+  const limit = Math.max(0, Number(arg('limit', '0')) || 0);
+  picSelftestLimit = limit;
+  const task = {
+    id: 'pic-selftest',
+    prompt: '빛나는 일본어 연상그림 검수 N5~N3',
+    title: '연상그림 교차검수 셀프테스트',
+    mode: PIC_MODE,
+    stages: ['gemini', 'gpt'],
+    logs: [],
+    warnings: [],
+    stageOutputs: {},
+    realOutputs: new Set(),
+    status: 'running',
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+  // --limit N : 앞에서 N자만 (loadPicItems 가 picSelftestLimit 만큼 자른다)
+  const started = Date.now();
+  try {
+    const res = await runPicCrosscheck(task);
+    if (!res) throw new Error('셀프테스트가 보고서를 만들지 못했습니다');
+    const outPath = arg('report', path.join(OUT_DIR, `pic-selftest-${Date.now()}.md`));
+    await fs.mkdir(path.dirname(outPath), { recursive: true });
+    await fs.writeFile(outPath, `# ${res.title}\n\n${res.body}`, 'utf8');
+    console.log(
+      `PIC_SELFTEST_RESULT ${JSON.stringify({ ok: true, reportPath: outPath, ...res.stats, totalElapsedMs: Date.now() - started })}`,
+    );
+    process.exit(0);
+  } catch (err) {
+    console.error(
+      `PIC_SELFTEST_RESULT ${JSON.stringify({ ok: false, error: String(err?.message || err), stack: String(err?.stack || '').split('\n').slice(0, 6) })}`,
+    );
+    process.exit(1);
+  }
+}
+
 function stagePrompts(prompt) {
   return officePrompts(prompt);
 }
-
 /**
  * CLI 실행 계획만 출력하는 셀프테스트 — 실제 CLI 를 부르지 않는다.
  * (Linux/macOS 에서 Windows 인용·인자 규칙·셔틀 우회를 회귀 검사할 수 있게 한다)
@@ -1810,6 +2300,13 @@ function cliPlanSelftest() {
 }
 
 function dryRunText(stage, prompt, mode) {
+  if (normalizeMode(mode) === PIC_MODE) {
+    const head =
+      stage === 'gemini'
+        ? '## 연상그림 문제 후보\n| # | 한자 | 급수 | 유형 | 문제 | 근거 |\n| --- | --- | --- | --- | --- | --- |\n| 1 | 開(샘플) | N4 | 가짜 글자 | 그림 안에 글자처럼 보이는 획이 그려진 후보 | 해설에 글자 설명이 없음 |\n| 2 | 語(샘플) | N3 | 해설 요소 누락 | 해설의 ‘입(口)’이 그림에 없는 후보 | pic_ko의 부품 대조 |\n\n## 확인 필요\n- (샘플) N5~N3 653자 · 109배치를 실제 모델로 재검수 필요'
+        : '## 연상그림 문제 후보\n| # | 한자 | 급수 | 유형 | 문제 | 근거 |\n| --- | --- | --- | --- | --- | --- |\n| 1 | 時(샘플) | N4 | 그림·해설 불일치 | 해설의 ‘해(日)’ 자리에 다른 사물이 그려진 후보 | pic_ko의 ‘해’ 구절과 대조 |\n| 2 | 議(샘플) | N3 | 가짜 글자 | 그림 오른쪽에 알파벳이 그려진 후보 | 해설에 글자 설명 없음 |\n\n## 확인 필요\n- (샘플) 그림 파일 이미지/webp 를 실제 Vision 모델로 보내야 확정';
+    return `${head}\n\n> 연상그림 검수 샘플 응답입니다.\n> GEMINI_API_KEY · OPENAI_API_KEY 가 없거나 dry-run 모드라서 N5~N3 653자 그림을 실제 모델에 보내지 못했습니다.\n> 지시: ${prompt}`;
+  }
   if (normalizeMode(mode) === KANJI_MODE) {
     const head =
       stage === 'gemini'
@@ -1870,16 +2367,22 @@ function buildTitle(prompt) {
 function buildBody(task) {
   const s = task.stageOutputs;
   const kanji = normalizeMode(task.mode) === KANJI_MODE;
-  const labels = kanji
+  const pic = normalizeMode(task.mode) === PIC_MODE;
+  const labels = pic
     ? {
-        gemini: '제미나이 — 한자·예문 교차검수',
-        gpt: '챗지피티 — 한자·예문 교차검수',
+        gemini: '제미나이 — 연상그림 교차검수',
+        gpt: '챗지피티 — 연상그림 교차검수',
       }
-    : {
-        gemini: '제미나이 — 분석',
-        gpt: '챗지피티 — 제목·후킹',
-        claude: '클로드 — 실행 초안',
-      };
+    : kanji
+      ? {
+          gemini: '제미나이 — 한자·예문 교차검수',
+          gpt: '챗지피티 — 한자·예문 교차검수',
+        }
+      : {
+          gemini: '제미나이 — 분석',
+          gpt: '챗지피티 — 제목·후킹',
+          claude: '클로드 — 실행 초안',
+        };
   const parts = [];
   for (const stage of ['gemini', 'gpt', 'claude']) {
     if (s[stage]) parts.push(`### ${labels[stage]}\n\n${s[stage]}`);
@@ -1929,6 +2432,18 @@ async function executeTask(task) {
   const stages = Array.isArray(task.stages) && task.stages.length ? task.stages : STAGES;
   const prompts = stagePrompts(task.prompt, task.mode);
   try {
+    //🎨 연상그림 검수 — 한자 6자 + 그림 6장을 두 모델의 눈(Vision)에 같은 묶음으로 보내는 전용 파이프라인
+    if (normalizeMode(task.mode) === PIC_MODE) {
+      const report = await runPicCrosscheck(task);
+      const title = task.title || buildTitle(task.prompt);
+      task.deliverable = report
+        ? { title: report.title, body: report.body, author: report.author }
+        : { title, body: buildBody(task), author: 'gemini' };
+      task.status = 'done';
+      task.finishedAt = Date.now();
+      log(task, 'system', '결과물이 준비되었습니다 (out/' + task.id + '.md)');
+      return;
+    }
     //빛나는 일본어 교차검수 — 한자 데이터 배치를 두 모델에 같은 내용으로 보내는 전용 파이프라인
     if (normalizeMode(task.mode) === KANJI_MODE) {
       const report = await runKanjiCrosscheck(task);
@@ -2003,7 +2518,8 @@ function enqueue(task) {
 
 function createTask(prompt, title, options = {}) {
   const stages = resolveStages(options);
-  const mode = normalizeMode(options.mode);
+  // mode 값이 없으면 지시문에서 한 번 더 본다 ("연상그림 검수 N5~N3" 처럼 글로만 온 경우)
+  const mode = normalizeMode(options.mode) || detectModeFromPrompt(prompt);
   const task = {
     id: `t${Date.now().toString(36)}${randomUUID().slice(0, 4)}`,
     prompt,
@@ -2031,6 +2547,9 @@ function createTask(prompt, title, options = {}) {
   }
   if (mode === KANJI_MODE) {
     log(task, 'system', '빛나는 일본어 한자·예문 교차검수 — N5~N1 전수 데이터를 제미나이·챗지피티에 같은 배치로 보냅니다');
+  }
+  if (mode === PIC_MODE) {
+    log(task, 'system', '연상그림 검수 (N5~N3) — 한자 6자와 그림 6장을 제미나이·챗지피티가 함께 봅니다');
   }
   return enqueue(task);
 }
@@ -2344,7 +2863,7 @@ async function readInboxItem(item) {
     options: {
       skipAgents: Array.isArray(item?.skipAgents) ? item.skipAgents : undefined,
       activeAgents: Array.isArray(item?.activeAgents) ? item.activeAgents : undefined,
-      mode: item?.mode || (item?.preset === 'kanji' ? KANJI_MODE : null),
+      mode: item?.mode || (item?.preset === 'kanji' ? KANJI_MODE : item?.preset === 'kanji-pic' ? PIC_MODE : null),
     },
   };
 }
@@ -2635,6 +3154,14 @@ const healthPayload = () => ({
     cacheDir: KANJI_DATA.cacheDir,
     localDir: KANJI_DATA.localDirs.find((d) => existsSync(path.join(d, 'index.js'))) || null,
   },
+  pic: {
+    mode: PIC_MODE,
+    levels: PIC_DATA.levels,
+    batchSize: PIC_DATA.batchSize,
+    siteBase: PIC_DATA.siteBase,
+    imgCacheDir: PIC_DATA.imgCacheDir,
+    localSiteDir: PIC_DATA.localSiteDirs.find((d) => existsSync(path.join(d, 'img'))) || null,
+  },
   sync: syncStatus(),
 });
 
@@ -2719,7 +3246,7 @@ const server = http.createServer(async (req, res) => {
       const task = createTask(prompt, body.title, {
         skipAgents: body.skipAgents,
         activeAgents: body.activeAgents,
-        mode: body.mode || (body.preset === 'kanji' ? KANJI_MODE : null),
+        mode: body.mode || (body.preset === 'kanji' ? KANJI_MODE : body.preset === 'kanji-pic' ? PIC_MODE : null),
       });
       return json(res, 200, { ok: true, id: task.id, stages: task.stages, skipped: task.skippedAgents });
     }
@@ -2857,6 +3384,11 @@ async function boot() {
   if (KANJI_SELFTEST) {
     await ensureDirs();
     await kanjiSelftest();
+    return;
+  }
+  if (PIC_SELFTEST) {
+    await ensureDirs();
+    await picSelftest();
     return;
   }
   await ensureDirs();

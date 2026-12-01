@@ -91,6 +91,14 @@ export const PRESETS: TaskPreset[] = [
       '빛나는 일본어(https://kangbitna90.github.io/kanji-warrior-game/kanji_site/)의 N5~N1 한자 2,136자를 교차검수해줘. kanji_site/data의 한자 표기·음독·훈독·히라가나(후리가나)·한글 뜻·예문 문법과 번역까지 전부. 제미나이와 챗지피티가 같은 한자 배치를 각자 보고, 두 모델이 함께 지적한 오류와 한쪽만 지적한 항목을 나눠서.',
     kind: 'kanji-crosscheck',
   },
+  {
+    id: 'kanjiPic',
+    chip: '🎨 연상그림 검수 (N5~N3)',
+    label: '연상그림 검수 (N5~N3)',
+    prompt:
+      '빛나는 일본어(https://kangbitna90.github.io/kanji-warrior-game/kanji_site/)의 N5~N3 한자 653자 연상그림(img/{hex}.webp)과 연상 해설(pic_ko)을 교차검수해줘. ① 그림 안에 가짜 글자·깨진 문자가 그려진 것 ② 해설에 나온 핵심 조각이 그림에 빠진 것 ③ 해설과 엉뚱한 사물이 그려져 연상이 안 되는 것을 찾아서.',
+    kind: 'kanji-pic-crosscheck',
+  },
 ];
 
 const KAIMONO_BODY = `## 한 줄 요약
@@ -396,6 +404,51 @@ const KANJI_BODY = `## 교차검수 개요
 ---
 *이 결과물은 데모 모드 샘플입니다. 로컬 브릿지를 연결하면 제미나이·챗지피티가 kanji_site/data의 실제 한자·예문을 배치로 나눠 교차검수합니다.*`;
 
+const PIC_BODY = `## 연상그림 검수 개요
+- **대상**: 빛나는 일본어 · キラキラ日本語 — N5~N3 한자 **653자** (N5 103 · N4 181 · N3 369)
+- **검수 자료**: \`kanji_site/img/{한자 코드포인트 hex}.webp\` 그림 + \`kanji_site/data/pics.js\` 의 \`PIC[한자]\`(pic_ko) 연상 해설
+- **검수 축**: (1) 그림 안의 **가짜 글자** (2) 해설에 나온 **핵심 조각 누락** (3) 해설과 **엉뚱한 그림**
+- **방식**: 제미나이(Gemini Vision)와 챗지피티(OpenAI Vision)가 **같은 그림 6장 묶음**을 각자 보고 검수 → 결과 병합 (109배치)
+- **판정 규칙**: 두 모델이 같은 한자의 같은 유형을 지적하면 **합의**, 한쪽만 지적하면 **확인 필요**
+
+> ⚠️ 데모 모드 샘플입니다. 로컬 브릿지를 연결하면 653자 그림을 6장씩 **109개 배치**로 나눠 두 모델이 실제로 본 결과로 바뀝니다.
+
+## 검수 범위
+| 급수 | 한자 | 배치(6장씩) | 검수 내용 |
+| --- | --- | --- | --- |
+| N5 | 103 | 18 | 가짜 글자 · 조각 누락 · 그림 불일치 |
+| N4 | 181 | 31 | 〃 |
+| N3 | 369 | 60 | 〃 |
+| **합계** | **653** | **109** | 세 급수 모두 \`pic_ko\` 해설과 \`img/*.webp\` 그림이 있음 |
+
+## 🎨 두 모델이 함께 지적한 문제 (샘플)
+| # | 한자 | 급수 | 유형 | 제미나이 | 챗지피티 | 이미지 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 開 | N4 | 가짜 글자 | 그림 오른쪽에 글자처럼 보이는 획이 새겨져 있음 | 문 안쪽에 한자 획이 그려져 연상이 깨짐 | \`img/958b.webp\` |
+| 2 | 語 | N3 | 해설 요소 누락 | 해설의 ‘입(口)’이 그림에 없음 | 말(言)만 있고 입이 빠져 있음 | \`img/8a9e.webp\` |
+| 3 | 時 | N4 | 그림·해설 불일치 | 해설은 ‘해(日)’인데 그림은 시계 | 태양이 아니라 시계가 그려져 있음 | \`img/6642.webp\` |
+
+## 🔎 한 모델만 지적한 항목 (확인 필요 · 샘플)
+| # | 한자 | 급수 | 유형 | 지적한 모델 | 사유 | 이미지 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 銀 | N3 | 가짜 글자 | 제미나이 | 그림 아래쪽에 가나(あ)가 그려짐 | \`img/9280.webp\` |
+| 2 | 験 | N3 | 해설 요소 누락 | 챗지피티 | 해설의 ‘말(馬)’이 그림에 없음 | \`img/9a13.webp\` |
+| 3 | 海 | N4 | 그림·해설 불일치 | 제미나이 | 해설의 ‘물(氵)’ 자리에 풍경이 그려짐 | \`img/6d77.webp\` |
+
+## 🛠 개선점
+1. **가짜 글자부터 고치기** — 그림 안에 박힌 글자는 학습을 방해합니다. 합의로 올라온 항목부터 다시 그립니다.
+2. **pic_ko 조각과 그림 대조 자동 점검** — 해설의 부품 목록(\`index.js\` e[7])과 그림을 자동 대조하면 누락 후보를 모델 없이 추릴 수 있습니다.
+3. **그림 다시 그리기 목록** — 검수 결과를 그림 생성기 프롬프트에 다시 넣어 재생성하면 같은 문제가 반복되지 않습니다.
+4. **N2~N1 확장** — N5~N3에서 기준을 다듬은 뒤 N2~N1 1,483자로 넓힙니다.
+
+## 다음 단계
+1. 합의로 올라온 항목부터 그림을 다시 그리고, 그 급수만 재검수
+2. 단독 지적은 대표님이 한 번 보고 ‘고칠 것 / 괜찮음’을 표시
+3. 고친 그림은 같은 배치 번호로 다시 돌려 확인
+
+---
+*이 결과물은 데모 모드 샘플입니다. 로컬 브릿지를 연결하면 제미나이·챗지피티가 kanji_site/img의 실제 그림과 pics.js 해설을 6장씩 묶어 교차검수합니다.*`;
+
 export const TASKS: Record<string, TaskDef> = {
   kaimono: {
     id: 'kaimono',
@@ -520,6 +573,34 @@ export const TASKS: Record<string, TaskDef> = {
     ],
     deliverable: { title: '빛나는 일본어 · 한자·예문 교차검수 (N5~N1)', body: KANJI_BODY },
   },
+  kanjiPic: {
+    id: 'kanjiPic',
+    label: '연상그림 검수 (N5~N3)',
+    prompt:
+      '빛나는 일본어(https://kangbitna90.github.io/kanji-warrior-game/kanji_site/)의 N5~N3 한자 653자 연상그림(img/{hex}.webp)과 연상 해설(pic_ko)을 교차검수해줘. ① 그림 안에 가짜 글자·깨진 문자가 그려진 것 ② 해설에 나온 핵심 조각이 그림에 빠진 것 ③ 해설과 엉뚱한 사물이 그려져 연상이 안 되는 것을 찾아서. 제미나이와 챗지피티가 같은 그림 6장 묶음을 각자 보고, 두 모델이 함께 지적한 것과 한쪽만 지적한 것을 나눠서.',
+    intro: '연상그림 검수네요. 653자를 그림 6장씩 109묶음으로 나눠 제미나이와 챗지피티가 같은 그림을 함께 보게 하겠습니다.',
+    report: '대표님, N5~N3 653자 연상그림 검수 끝났습니다. 두 모델이 함께 지적한 것과 한쪽만 지적한 것으로 나눠 놓았어요.',
+    kind: 'kanji-pic-crosscheck',
+    steps: [
+      {
+        agent: 'gemini',
+        assign: '제미나이, N5~N3 653자 중에 그림 안에 가짜 글자가 그려진 것부터 찾아 줘. 6장씩 묶어서.',
+        done: 'N5 103자부터 N3 369자까지 109배치 다 봤습니다. 가짜 글자 후보가 먼저 걸려요.',
+        log: '연상그림 배치 1/109 시작 → 109/109 완료 (N5 103 · N4 181 · N3 369자)',
+        workMs: 5200,
+        workLabel: '연상그림 109배치 검수 중',
+      },
+      {
+        agent: 'gpt',
+        assign: '챗지피티, 같은 그림 묶음으로 해설(pic_ko)에 있는 조각이 빠진 그림과 엉뚱한 그림을 봐 줘.',
+        done: '조각 누락 후보 12건, 엉뚱한 그림 9건이에요. 제미나이랑 겹치는 건 따로 표시했습니다.',
+        log: '109배치 완료 — 합의 3건 · 제미나이만 2건 · 챗지피티만 2건 (샘플)',
+        workMs: 4900,
+        workLabel: '연상그림 해설·그림 대조 중',
+      },
+    ],
+    deliverable: { title: '빛나는 일본어 · 연상그림 교차검수 (N5~N3)', body: PIC_BODY },
+  },
 };
 
 export const QUICK_REVISES = [
@@ -531,9 +612,21 @@ export const QUICK_REVISES = [
 
 /** fallback task for a free-text order from 대표님 */
 const KANJI_URL = /kangbitna90\.github\.io\/kanji-warrior-game\/kanji_site|빛나는\s*일본어/i;
+/** 연상그림 검수 지시 — 그림·pic_ko 를 말하면 한자·예문 검수보다 먼저 본다 */
+const KANJI_PIC_RE = /연상\s*그림|그림\s*검수|그림\s*교차\s*검수|pic_ko|img\/[0-9a-f]{4}\.webp/i;
+
+export function isKanjiPicCheck(prompt: string): boolean {
+  return KANJI_PIC_RE.test(prompt) && /검수|교차|확인|점검|리뷰|대조/.test(prompt);
+}
 
 export function isKanjiCrossCheck(prompt: string): boolean {
   return KANJI_URL.test(prompt) && /검수|교차|확인|점검|리뷰/.test(prompt);
+}
+
+export function buildKanjiPicTask(prompt: string): TaskDef {
+  const base = TASKS.kanjiPic;
+  const p = prompt.trim();
+  return { ...base, prompt: p || base.prompt, label: p.length > 0 && p.length <= 30 ? p : base.label };
 }
 
 export function buildKanjiTask(prompt: string): TaskDef {
@@ -549,6 +642,8 @@ export function skipNote(agents: AgentId[]): string {
 }
 
 export function buildFreeformTask(prompt: string): TaskDef {
+  // 연상그림 검수는 '빛나는 일본어'도 함께 들어 있어서 한자·예문 검수보다 먼저 본다
+  if (isKanjiPicCheck(prompt)) return buildKanjiPicTask(prompt);
   if (isKanjiCrossCheck(prompt)) return buildKanjiTask(prompt);
   const p = prompt.trim();
   const lower = p.toLowerCase();
