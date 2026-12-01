@@ -22,6 +22,7 @@ import { promises as fs, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildWinCmdLine, cmdArgProblem, planWinSpawn, resolveShimEntry } from './lib/win-cmd.mjs';
+import { GeminiPacer, geminiModelChain, retryPlan } from './lib/gemini-retry.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = '1.3.1';
@@ -57,6 +58,30 @@ const geminiVertexBase = () =>
 const geminiApiReady = () => !DRY && !!geminiApiKey();
 const geminiReady = () => !DRY && (!!geminiApiKey() || clis.gemini.installed);
 
+/* 429(무료 티어 RPM/RPD)·503(과부하) 되돌이 — 배치 몇 개로 제미나이가 통째로 멈추지 않게 한다.
+ *   · GEMINI_RETRY_ATTEMPTS : 같은 모델로 다시 불러 볼 횟수 (기본 3)
+ *   · GEMINI_RETRY_MAX_MS   : 한 번에 기다릴 수 있는 최대 시간 (기본 65000 — 60~65초)
+ *   · GEMINI_MIN_INTERVAL_MS: 배치 호출 사이 최소 간격 (기본 4000 — 무료 티어 RPM 보호, 0 이면 끔)
+ */
+const geminiRetryAttempts = () => {
+  const v = Number(process.env.GEMINI_RETRY_ATTEMPTS || 3);
+  if (!Number.isFinite(v)) return 3;
+  return Math.max(1, Math.min(6, Math.round(v)));
+};
+const geminiRetryMaxMs = () => {
+  const v = Number(process.env.GEMINI_RETRY_MAX_MS || 65000);
+  if (!Number.isFinite(v) || v <= 0) return 65000;
+  return Math.max(1000, Math.min(65000, Math.round(v)));
+};
+const geminiMinIntervalMs = () => {
+  const raw = process.env.GEMINI_MIN_INTERVAL_MS;
+  if (raw == null || String(raw).trim() === '') return 4000;
+  const v = Number(raw);
+  if (!Number.isFinite(v) || v < 0) return 4000;
+  return Math.min(120000, Math.round(v));
+};
+const geminiPacer = new GeminiPacer();
+
 /* GitHub 공용 우체통 — 저장소·경로·인증 방식 */
 const SYNC_ALLOW_DRY = /^(1|true|yes|on)$/i.test(String(process.env.SYNC_ALLOW_DRY || ''));
 const SYNC = {
@@ -84,6 +109,7 @@ const state = { processed: [] };
 /* ───────────── helpers ───────────── */
 
 const nowIso = () => new Date().toISOString();
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, Math.max(0, Number(ms) || 0)));
 
 function log(task, agent, text) {
   if (!task) {
@@ -418,20 +444,14 @@ function geminiAnswerText(raw) {
  *   윈도우 터미널에서 실제로 난 오류 (2026-12-01):
  *   404 NOT_FOUND: This model models/gemini-2.5-flash is no longer available to new users.
  *   Please update your code to use models/gemini-3.8-flash for the latest features and improvements.
+ * 후보 목록·순서는 lib/gemini-retry.mjs 의 GEMINI_MODEL_FALLBACKS 하나만 고친다.
  */
-const GEMINI_MODEL_FALLBACKS = ['gemini-3.8-flash', 'gemini-3-flash', 'gemini-2.5-flash'];
 const geminiModelMissing = (res) =>
   !!res && res.status === 404 && /NOT_FOUND|not\s*found|no longer available/i.test(String(res.raw || ''));
 
-/**
- * 이번 호출에서 시도할 모델 목록 — 첫 번째가 요청한 모델, 뒤는 404 NOT_FOUND 때 넘어갈 다음 후보.
- *   · GEMINI_MODEL 을 직접 지정했으면 그 모델만 쓴다 (사용자가 고른 모델을 조용히 바꾸지 않는다).
- */
-function geminiModelChain(requested) {
-  const explicit = String(process.env.GEMINI_MODEL || '').trim();
-  if (explicit) return [requested];
-  return [requested, ...GEMINI_MODEL_FALLBACKS.filter((m) => m !== requested)];
-}
+/** 이번 호출에서 시도할 모델 목록 — 첫 번째가 요청한 모델, 뒤는 막혔을 때 넘어갈 다음 후보.
+ *   · GEMINI_MODEL 을 직접 지정했으면 그 모델만 쓴다 (사용자가 고른 모델을 조용히 바꾸지 않는다). */
+const geminiModelsFor = (requested) => geminiModelChain(requested, { explicit: process.env.GEMINI_MODEL || '' });
 
 /**
  * Gemini 를 REST API 로 직접 부른다 (gemini.cmd · cmd.exe · TTY 없이).
@@ -441,8 +461,8 @@ function geminiModelChain(requested) {
  *    `aiplatform.googleapis.com/v1/publishers/google/models/<model>:generateContent` 로 한 번 더
  *    (이때 contents 에 `role: 'user'` 를 붙인다 — Vertex 형식)
  * 3) 둘 다 실패하면 어느 쪽이 어떤 본문으로 거절했는지 그대로 남긴다.
- * 4) 404 NOT_FOUND(모델이 더 이상 없음)면 GEMINI_MODEL_FALLBACKS 의 다음 모델로 한 번 더 시도한다.
- *    (GEMINI_MODEL 을 직접 지정했다면 그 모델만 쓴다)
+ * 4) 404 NOT_FOUND(모델이 더 이상 없음) · 429(무료 티어 한도) · 503(과부하)이면 다음 모델로 넘어간다.
+ *    (GEMINI_MODEL 을 직접 지정했으면 그 모델만 쓴다)
  */
 async function askGeminiApi(prompt, opts = {}) {
   const key = geminiApiKey();
@@ -468,6 +488,8 @@ async function askGeminiApi(prompt, opts = {}) {
     return err;
   };
   const post = async (url, withRole) => {
+    // 배치 사이 최소 간격 (무료 티어 RPM 보호) — 첫 호출은 기다리지 않는다
+    await geminiPacer.waitTurn(geminiMinIntervalMs());
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -475,18 +497,57 @@ async function askGeminiApi(prompt, opts = {}) {
       signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(CLI_TIMEOUT) : undefined,
     });
     const raw = await res.text().catch(() => '');
-    return { ok: res.ok, status: res.status, raw };
+    return {
+      ok: res.ok,
+      status: res.status,
+      raw,
+      headers: { 'retry-after': (res.headers && res.headers.get && res.headers.get('retry-after')) || '' },
+    };
   };
 
-  // 한 모델로 부른다: AI Studio → (권한 거절이면) Vertex
+  /** 404(모델 없음) · 429·503(다음 모델로 넘기라는 표시)를 그대로 판별한다 */
+  const responseFlags = (res) => {
+    const extra = {};
+    if (geminiModelMissing(res)) extra.modelMissing = true;
+    if (res?.modelExhausted) extra.modelExhausted = true;
+    return Object.keys(extra).length ? extra : null;
+  };
+
+  /**
+   * 한 주소를 부르되 429·503 이면 구글이 알려 준 시간만큼 실제로 기다렸다 다시 부른다.
+   *   · 기다리면 풀리는 것(RPM·잠깐의 과부하) → 같은 모델로 재시도
+   *   · 기다려도 안 되는 것(일일 할당량·60초 넘는 요구·재시도 소진) → modelExhausted 를 달아 돌려준다
+   *     (부른 쪽이 다음 모델 후보로 넘어간다)
+   */
+  const send = async (url, withRole, modelName) => {
+    const maxAttempts = geminiRetryAttempts();
+    const maxDelayMs = geminiRetryMaxMs();
+    let res = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      try {
+        res = await post(url, withRole);
+      } catch (err) {
+        throw boom(`Gemini API 연결 실패 (${url}) — ${String(err?.message || err)}`);
+      }
+      if (res.ok) return res;
+      const plan = retryPlan({ status: res.status, headers: res.headers, raw: res.raw, attempt, maxAttempts, maxDelayMs });
+      if (plan.retry) {
+        console.log(
+          `[gemini] ${modelName} ${res.status} — ${plan.reason === 'told' ? '구글이 알려준' : '지수 백오프'} ${(plan.delayMs / 1000).toFixed(1)}초 기다렸다 다시 시도 (${attempt + 1}/${maxAttempts})`,
+        );
+        await sleep(plan.delayMs);
+        continue;
+      }
+      if (plan.failover) res.modelExhausted = true;
+      return res;
+    }
+    return res;
+  };
+
+  // 한 모델로 부른다: AI Studio → (권한 거절이면) Vertex — 두 주소 모두 429·503 재시도를 거친다
   const attemptModel = async (modelName) => {
     const studioUrl = `${geminiApiBase()}/v1beta/models/${modelName}:generateContent`;
-    let first;
-    try {
-      first = await post(studioUrl, false);
-    } catch (err) {
-      throw boom(`Gemini API 연결 실패 (${studioUrl}) — ${String(err?.message || err)}`);
-    }
+    const first = await send(studioUrl, false, modelName);
     if (first.ok) {
       const text = geminiAnswerText(first.raw);
       console.log(`[gemini] Gemini API (${modelName}) 응답 ${text.length}자`);
@@ -496,14 +557,7 @@ async function askGeminiApi(prompt, opts = {}) {
     const blocked = /API_KEY_SERVICE_BLOCKED|ACCESS_TOKEN_TYPE_UNSUPPORTED/i.test(first.raw);
     if ((first.status === 401 || first.status === 403) && (blocked || /^AQ\./.test(key))) {
       const vertexUrl = `${geminiVertexBase()}/v1/publishers/google/models/${modelName}:generateContent`;
-      let second;
-      try {
-        second = await post(vertexUrl, true);
-      } catch (err) {
-        throw boom(
-          `Gemini API 실패 — AI Studio(${studioUrl}) ${first.status}: ${first.raw.slice(0, 400)} / Vertex(${vertexUrl}) 연결 실패: ${String(err?.message || err)}`,
-        );
-      }
+      const second = await send(vertexUrl, true, modelName);
       if (second.ok) {
         const text = geminiAnswerText(second.raw);
         console.log(`[gemini] Gemini API (${modelName}) Vertex 경로로 응답 ${text.length}자`);
@@ -511,16 +565,16 @@ async function askGeminiApi(prompt, opts = {}) {
       }
       throw boom(
         `Gemini API 실패 — AI Studio(${studioUrl}) ${first.status}: ${first.raw.slice(0, 400)} / Vertex(${vertexUrl}) ${second.status}: ${second.raw.slice(0, 400)}`,
-        geminiModelMissing(second) ? { modelMissing: true } : null,
+        responseFlags(second) || responseFlags(first),
       );
     }
     throw boom(
       `Gemini API ${first.status} (AI Studio ${studioUrl}): ${first.raw.slice(0, 400)}`,
-      geminiModelMissing(first) ? { modelMissing: true } : null,
+      responseFlags(first),
     );
   };
 
-  const models = geminiModelChain(model);
+  const models = geminiModelsFor(model);
   let lastError = null;
   for (let i = 0; i < models.length; i += 1) {
     try {
@@ -528,8 +582,9 @@ async function askGeminiApi(prompt, opts = {}) {
     } catch (err) {
       lastError = err;
       const next = models[i + 1];
-      if (!err?.modelMissing || !next) throw err;
-      console.log(`[gemini] ${models[i]} 모델을 쓸 수 없습니다 (404 NOT_FOUND) — ${next} 로 다시 시도`);
+      const why = err?.modelMissing ? '404 NOT_FOUND' : err?.modelExhausted ? '429·503 재시도·모델 순환' : '';
+      if (!why || !next) throw err;
+      console.log(`[gemini] ${models[i]} 모델을 쓸 수 없습니다 (${why}) — ${next} 로 다시 시도`);
     }
   }
   throw lastError || boom('Gemini API 실패');
@@ -1097,6 +1152,12 @@ function mockKanjiAnswer(model, items) {
 
 /** 한 배치를 한 모델에 보낸다. 실패하면 큰 배치만 둘로 나눠 한 번 더 시도한다. */
 let mockKanjiCalls = 0;
+
+/** 배치 실패가 '429·503 로 막힌' 것인지 — 내부 재시도·모델 폴백을 다 지나온 오류만 여기에 걸린다 */
+function kanjiBlockedError(message) {
+  const s = String(message || '');
+  return /\b429\b|\b503\b|RESOURCE_EXHAUSTED|UNAVAILABLE|quota|overloaded|과부하|한도/i.test(s);
+}
 async function runKanjiBatchOnce(model, batch, meta, task, depth = 0) {
   const requested = batch.items.map((it) => it.c);
   try {
@@ -1120,6 +1181,7 @@ async function runKanjiBatchOnce(model, batch, meta, task, depth = 0) {
     };
   } catch (err) {
     const message = String(err?.message || err);
+    const blocked = kanjiBlockedError(message);
     if (depth < 1 && batch.items.length > 12) {
       log(task, model, `${meta.levelLabel} 배치 ${meta.index} 실패 → 둘로 나눠 다시 시도 (${message.slice(0, 90)})`);
       const mid = Math.ceil(batch.items.length / 2);
@@ -1136,6 +1198,8 @@ async function runKanjiBatchOnce(model, batch, meta, task, depth = 0) {
         charsRequested: requested,
         charsFailed: failedChars,
         error: message,
+        // 내부 재시도·모델 폴백을 다 지나고도 429·503 이면 그때만 '막혔다'로 센다
+        blocked: blocked && results.every((r) => !r.ok),
         level: batch.levelLabel,
       };
     }
@@ -1146,6 +1210,7 @@ async function runKanjiBatchOnce(model, batch, meta, task, depth = 0) {
       charsRequested: requested,
       charsFailed: requested,
       error: message,
+      blocked,
       level: batch.levelLabel,
     };
   }
@@ -1493,6 +1558,7 @@ async function runKanjiCrosscheck(task) {
       errors: [],
       stopped: '',
       consecutiveFailures: 0,
+      otherFailures: 0,
       batchesLeft: 0,
     };
   }
@@ -1503,13 +1569,29 @@ async function runKanjiCrosscheck(task) {
     if (res.ok) {
       st.okBatches += 1;
       st.consecutiveFailures = 0;
+      st.otherFailures = 0;
     } else {
       st.failedBatches += 1;
-      st.consecutiveFailures += 1;
       if (res.error) st.errors.push(res.error);
+      // 429·503 은 askGeminiApi 안에서 이미 여러 번 기다렸다 다른 모델까지 다 부른 뒤다.
+      //   그래도 막혔다면 진짜로 막힌 것이므로 그 연속 횟수만 센다 (단발 429·503 로는 멈추지 않는다).
+      if (res.blocked) {
+        st.consecutiveFailures += 1;
+        st.otherFailures = 0;
+      } else {
+        st.otherFailures += 1;
+        st.consecutiveFailures = 0;
+      }
       if (st.consecutiveFailures >= 3 && !st.stopped) {
-        st.stopped = res.error || '연속 실패 3회';
-        log(task, 'system', `${AGENT_LABEL[model]}가 연속 3회 실패해 중단합니다 — ${String(st.stopped).slice(0, 100)}`);
+        st.stopped = res.error || '연속된 429·503 막힘';
+        log(
+          task,
+          'system',
+          `${AGENT_LABEL[model]}가 429·503 로 연속 3배치가 모두 막혀 중단합니다 (재시도·모델 순환까지 마친 뒤) — ${String(st.stopped).slice(0, 100)}`,
+        );
+      } else if (st.otherFailures >= 5 && !st.stopped) {
+        st.stopped = res.error || '연속 실패 5회';
+        log(task, 'system', `${AGENT_LABEL[model]}가 연속 5회 실패해 중단합니다 — ${String(st.stopped).slice(0, 100)}`);
       }
     }
     const failed = new Set(res.charsFailed || []);

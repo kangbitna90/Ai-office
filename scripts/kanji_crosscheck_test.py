@@ -17,8 +17,15 @@
    - AI Studio 엔드포인트 · x-goog-api-key · generationConfig(JSON·temperature 0.1)
    - `AQ.` Vertex Express 키가 401/403(API_KEY_SERVICE_BLOCKED)이면 Vertex 엔드포인트로 재시도(role: user)
    - 둘 다 거절하면 어느 쪽이 어떤 본문으로 거절했는지 그대로 남김 · GOOGLE_API_KEY 별칭
-   - 모델이 내려가 404 NOT_FOUND 면 다음 후보(`gemini-3.8-flash` → `gemini-3-flash` → `gemini-2.5-flash`)로 자동 재시도
+   - 모델이 내려가 404 NOT_FOUND 면 다음 후보(`gemini-3.8-flash` → `gemini-3-flash` → `gemini-2.5-flash` …)로 자동 재시도
      (`GEMINI_MODEL` 을 직접 지정했을 때는 그 모델만 부른다)
+9) 429(무료 티어 한도)·503(과부하) 자동 복구 — 실제로 난 3회 연속 실패로 제미나이만 멈추던 문제
+   - `retryDelay`("1s")가 있으면 그만큼 **실제로 기다렸다** 같은 모델을 다시 부른다 (호출 간격 0.9초 이상)
+   - 일일/모델 할당량(`per day`)·60초 넘는 대기 요구는 기다리지 않고 다음 후보 모델로 넘어간다
+   - 503 은 지수 백오프(2초)로 같은 모델을 다시 부른다
+   - 모든 후보가 막히면 5개 모델을 차례로 부르고 멈춘다 (끝없이 매달리지 않는다)
+   - 배치 호출 사이 최소 간격(`GEMINI_MIN_INTERVAL_MS`)이 실제로 지켜진다
+   - 한 배치가 429 로 막혀도 다음 배치부터 계속 검수한다 (연속 실패 허용치)
 
 결과: scripts/kanji-test-results.json
 """
@@ -55,6 +62,8 @@ def run_selftest(args, env_extra=None, timeout=300):
     env["PATH"] = os.path.dirname(NODE) + ":" + env.get("PATH", "")
     env.pop("OPENAI_API_KEY", None)
     for key in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_MODEL", "GEMINI_API_BASE", "GEMINI_VERTEX_BASE"):
+        env.pop(key, None)
+    for key in ("GEMINI_RETRY_ATTEMPTS", "GEMINI_RETRY_MAX_MS", "GEMINI_MIN_INTERVAL_MS"):
         env.pop(key, None)
     env["KANJI_MOCK_FAIL_EVERY"] = "0"
     env.update(env_extra or {})
@@ -685,7 +694,12 @@ class MockGemini:
                 except json.JSONDecodeError:
                     body = {"_raw": raw}
                 outer.requests.append(
-                    {"path": self.path, "headers": {k.lower(): v for k, v in self.headers.items()}, "body": body}
+                    {
+                        "path": self.path,
+                        "headers": {k.lower(): v for k, v in self.headers.items()},
+                        "body": body,
+                        "t": time.time(),
+                    }
                 )
                 status, payload = outer.responder(self.path, body)
                 data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -725,6 +739,9 @@ def start_live_bridge(port, env_extra, cwd=BRIDGE):
         "GEMINI_MODEL",
         "GEMINI_API_BASE",
         "GEMINI_VERTEX_BASE",
+        "GEMINI_RETRY_ATTEMPTS",
+        "GEMINI_RETRY_MAX_MS",
+        "GEMINI_MIN_INTERVAL_MS",
         "KANJI_MOCK_AGENTS",
         "GEMINI_CMD",
     ):
@@ -832,6 +849,8 @@ def gemini_api_test():
         "GEMINI_VERTEX_BASE": f"http://127.0.0.1:{GEMINI_PORT}",
         # CLI 가 있으면 안 되는 경로 — API 로만 끝나야 한다
         "GEMINI_CMD": f"{OUT}/gemini-api-shim/gemini-not-installed",
+        # 호출 간격은 따로 재는 시험에서만 켠다 (나머지 시험은 빠르게)
+        "GEMINI_MIN_INTERVAL_MS": "0",
     }
 
     # ── 1. GEMINI_API_KEY → fetch 직접 호출 (CLI 없음) ──
@@ -987,6 +1006,164 @@ def gemini_api_test():
     check("explicit GEMINI_MODEL: no silent switch to another model", "다시 시도" not in "".join(run5["logs"]), "".join(run5["logs"])[-400:])
 
 
+def gemini_retry_test():
+    """429·503 을 만나도 기다렸다 다시 부르고, 기다려도 안 되면 다음 모델로 넘어간다.
+
+    재현한 실제 오류 (2026-12-01 윈도우 PC 터미널 · 새벽 로그 tmx3m7poha449):
+      429 Quota exceeded for metric: …generate_content_free_tier_requests
+      503 서버 과부하
+      → 배치 3개가 연속 실패해 제미나이만 통째로 중단됐다 (기다렸다 다시 부르는 길이 없었다).
+    """
+    base = {
+        "GEMINI_API_BASE": f"http://127.0.0.1:{GEMINI_PORT}",
+        "GEMINI_VERTEX_BASE": f"http://127.0.0.1:{GEMINI_PORT}",
+        "GEMINI_API_KEY": "AIzaFAKE-retry-key",
+        "GEMINI_CMD": f"{OUT}/gemini-api-shim/gemini-not-installed",
+        "GEMINI_MIN_INTERVAL_MS": "0",
+    }
+    kanji_task = {
+        "prompt": "빛나는 일본어 교차검수 N5 배치 120자씩",
+        "mode": "kanji-crosscheck",
+        "activeAgents": ["gemini"],
+    }
+    two_batch_task = {
+        "prompt": "빛나는 일본어 교차검수 N5 배치 60자씩",
+        "mode": "kanji-crosscheck",
+        "activeAgents": ["gemini"],
+    }
+
+    def quota_429(delay="1s", message="Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 10, model: gemini-3.8-flash"):
+        return 429, {
+            "error": {
+                "code": 429,
+                "status": "RESOURCE_EXHAUSTED",
+                "message": message,
+                "details": [{"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": delay}],
+            }
+        }
+
+    def gap(reqs, i=1):
+        return round(reqs[i]["t"] - reqs[i - 1]["t"], 2) if len(reqs) > i else -1
+
+    def model_of(req):
+        return req["path"].split("/models/")[1].split(":")[0] if "/models/" in req["path"] else req["path"]
+
+    # ── 6. 429 + retryDelay "1s" → 실제로 1초 기다렸다 같은 모델로 다시 부른다 ──
+    state6 = {"n": 0}
+
+    def busy_then_ok(path, body):
+        state6["n"] += 1
+        if state6["n"] == 1:
+            return quota_429("1s")
+        return 200, gemini_candidates(["日"], GEMINI_FINDINGS)
+
+    run6 = gemini_case(busy_then_ok, base, kanji_task)
+    reqs6 = run6["requests"]
+    logs6 = "".join(run6["logs"])
+    check(
+        "429: the same model is called again after the told delay",
+        len(reqs6) == 2 and model_of(reqs6[0]) == model_of(reqs6[1]) == "gemini-3.8-flash",
+        [r["path"] for r in reqs6],
+    )
+    check("429: it really waits for retryDelay (1s), not 0s", gap(reqs6) >= 0.9, gap(reqs6))
+    check("429: task finishes after the retry", (run6["detail"] or {}).get("status") == "done", (run6["detail"] or {}).get("status") or logs6[-400:])
+    check("429: bridge log says how long it waited", "1.0초 기다렸다 다시 시도" in logs6, logs6[-400:])
+
+    # ── 7. 일일/모델 할당량(300초 대기 요구) → 기다리지 않고 다음 모델로 ──
+    def daily_quota(path, body):
+        if "/gemini-3.8-flash" in path:
+            return quota_429("300s", "Quota exceeded: GenerateRequestsPerDay per model limit: 250 per day")
+        return 200, gemini_candidates(["日"], GEMINI_FINDINGS)
+
+    run7 = gemini_case(daily_quota, base, kanji_task)
+    reqs7 = run7["requests"]
+    logs7 = "".join(run7["logs"])
+    check(
+        "429 daily quota: the next model is tried without a long wait",
+        len(reqs7) == 2 and model_of(reqs7[0]) == "gemini-3.8-flash" and model_of(reqs7[1]) == "gemini-3-flash",
+        [r["path"] for r in reqs7],
+    )
+    check("429 daily quota: it does not sit and wait", 0 <= gap(reqs7) < 1.0, gap(reqs7))
+    check("429 daily quota: task finishes on the next model", (run7["detail"] or {}).get("status") == "done", (run7["detail"] or {}).get("status") or logs7[-400:])
+    check("429 daily quota: bridge log says the model was swapped", "429·503 재시도·모델 순환" in logs7 and "gemini-3-flash 로 다시 시도" in logs7, logs7[-400:])
+
+    # ── 8. 503(과부하) → 지수 백오프로 같은 모델을 다시 부른다 ──
+    state8 = {"n": 0}
+
+    def overloaded_then_ok(path, body):
+        state8["n"] += 1
+        if state8["n"] == 1:
+            return 503, {"error": {"code": 503, "status": "UNAVAILABLE", "message": "The model is overloaded. Please try again later."}}
+        return 200, gemini_candidates(["日"], GEMINI_FINDINGS)
+
+    run8 = gemini_case(overloaded_then_ok, base, kanji_task)
+    reqs8 = run8["requests"]
+    logs8 = "".join(run8["logs"])
+    check(
+        "503: the same model is retried",
+        len(reqs8) == 2 and model_of(reqs8[0]) == model_of(reqs8[1]) == "gemini-3.8-flash",
+        [r["path"] for r in reqs8],
+    )
+    check("503: it backs off before retrying", gap(reqs8) >= 1.9, gap(reqs8))
+    check("503: task finishes after the retry", (run8["detail"] or {}).get("status") == "done", (run8["detail"] or {}).get("status") or logs8[-400:])
+    check("503: bridge log says it backed off", "지수 백오프" in logs8, logs8[-400:])
+
+    # ── 9. 모든 후보가 막히면 5개 모델을 차례로 부르고 멈춘다 (끝없이 매달리지 않는다) ──
+    def all_blocked(path, body):
+        return quota_429("300s", "Quota exceeded: GenerateRequestsPerDay per model limit: 250 per day")
+
+    run9 = gemini_case(all_blocked, base, kanji_task, timeout=240)
+    reqs9 = run9["requests"]
+    models9 = [model_of(r) for r in reqs9]
+    logs9 = "".join(run9["logs"])
+    check(
+        "all models blocked: every fallback candidate is tried in order",
+        models9[:5] == ["gemini-3.8-flash", "gemini-3-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"],
+        models9,
+    )
+    check(
+        "all models blocked: no retry loop on quota (one call per candidate)",
+        set(models9) <= {"gemini-3.8-flash", "gemini-3-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"}
+        and len(reqs9) <= 15,
+        models9,
+    )
+    check("all models blocked: the task still ends with a report", (run9["detail"] or {}).get("status") == "done", (run9["detail"] or {}).get("status") or logs9[-400:])
+    md9 = (((run9["detail"] or {}).get("deliverable") or {}).get("body")) or ""
+    check("all models blocked: report says the kanji got no answer", "응답을 받지 못한" in md9, md9[-400:])
+
+    # ── 10. 배치 호출 사이 최소 간격 (무료 티어 RPM 보호) ──
+    def always_ok(path, body):
+        return 200, gemini_candidates(["日"], GEMINI_FINDINGS)
+
+    run10 = gemini_case(always_ok, {**base, "GEMINI_MIN_INTERVAL_MS": "1200"}, two_batch_task)
+    reqs10 = run10["requests"]
+    check("pacing: two batches make two calls", len(reqs10) == 2, [r["path"] for r in reqs10])
+    check("pacing: calls are spaced by GEMINI_MIN_INTERVAL_MS", gap(reqs10) >= 1.1, gap(reqs10))
+
+    # ── 11. 한 배치가 429 로 막혀도 제미나이는 멈추지 않는다 (연속 실패 허용치) ──
+    state11 = {"n": 0}
+
+    def first_batch_blocked(path, body):
+        state11["n"] += 1
+        if state11["n"] <= 5:  # 첫 배치를 모델 후보 5개가 모두 막힘
+            return quota_429("300s", "Quota exceeded: GenerateRequestsPerDay per model limit: 250 per day")
+        return 200, gemini_candidates(["日"], GEMINI_FINDINGS)
+
+    small_batch_task = {
+        "prompt": "빛나는 일본어 교차검수 N5 배치 10자씩",
+        "mode": "kanji-crosscheck",
+        "activeAgents": ["gemini"],
+    }
+    run11 = gemini_case(first_batch_blocked, {**base, "GEMINI_RETRY_ATTEMPTS": "1"}, small_batch_task, timeout=240)
+    logs11 = "".join(run11["logs"])
+    check("one blocked batch does not stop gemini", "중단합니다" not in logs11, logs11[-500:])
+    check(
+        "gemini keeps reviewing the next batches",
+        (run11["detail"] or {}).get("status") == "done" and "제미나이 검수 마침" in logs11 and "배치 10/11" in logs11,
+        logs11[-500:],
+    )
+
+
 def main():
     # ── 0. 윈도우 명령줄 인용 + 레벨 범위 해석 (데이터 없이 빠르게) ──
     windows_cmdline_test()
@@ -1066,6 +1243,9 @@ def main():
 
     # ── 6c. GEMINI_API_KEY → gemini CLI 없이 REST API 직접 호출 (모의 Gemini 서버) ──
     gemini_api_test()
+
+    # ── 6d. 429·503 자동 대기 · 모델 순환 · 호출 간격 (모의 Gemini 서버) ──
+    gemini_retry_test()
 
     # ── 7. 우체통(GitHub) 지시 → 한자 교차검수 → outbox 업로드 ──
     outbox_test()
