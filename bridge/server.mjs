@@ -22,7 +22,7 @@ import { promises as fs, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildWinCmdLine, cmdArgProblem, planWinSpawn, resolveShimEntry } from './lib/win-cmd.mjs';
-import { GeminiPacer, geminiModelChain, modelUnavailable, pacificDayKey, retryPlan, runWithModelFallback } from './lib/gemini-retry.mjs';
+import { GeminiPacer, geminiModelChain, isQuotaExhausted, modelUnavailable, pacificDayKey, retryPlan, runWithModelFallback } from './lib/gemini-retry.mjs';
 import {
   PIC_BATCH_SIZE,
   PIC_LEVEL_LABEL,
@@ -573,8 +573,10 @@ async function askGeminiApi(prompt, opts = {}) {
         continue;
       }
       if (plan.failover) res.modelExhausted = true;
-      // 일일 한도(하루치) 소진 — 오늘은 이 모델로 더 불러도 소용없다
-      if (plan.failover && plan.reason === 'quota') res.dailyQuota = true;
+      // '하루치(per day)' 한도만 오늘 하루 죽은 모델로 기억한다. 분당(RPM) 429 는 잠깐 뒤에 살아난다
+      if (plan.failover && plan.reason === 'quota' && isQuotaExhausted({ status: res.status, raw: res.raw })) {
+        res.dailyQuota = true;
+      }
       return res;
     }
     return res;
