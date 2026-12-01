@@ -373,3 +373,19 @@ test('보고서: 일부 배치가 실패해도 완료된 결과는 남고, 못 �
 test('표 안의 | 와 줄바꿈을 망가뜨리지 않는다', () => {
   assert.equal(picCell('a|b\nc'), 'a\\|b c');
 });
+
+test('보고서: 429 로 중단한 모델은 남은 배치를 밝힌다', () => {
+  const body = buildPicReport({
+    selected: [item('日', 5)],
+    batches: Array.from({ length: 109 }, (_, i) => ({ index: i + 1, count: 109, items: [] })),
+    state: {
+      gemini: { batches: 12, okBatches: 9, failedBatches: 3, issues: [], stopped: '429 RESOURCE_EXHAUSTED' },
+      gpt: { batches: 109, okBatches: 109, failedBatches: 0, issues: [] },
+    },
+    usable: ['gemini', 'gpt'],
+    merged: { agreed: [], geminiOnly: [], gptOnly: [], all: [] },
+    elapsedMs: 1000,
+  });
+  assert.match(body, /제미나이 \| 9\/12 \| 3 \| 0건 \| 중단: 429 RESOURCE_EXHAUSTED · 남은 배치 97개 미실행/);
+  assert.match(body, /중단: 429 RESOURCE_EXHAUSTED · 남은 배치 97개 미실행 — 완료된 배치 결과는/);
+});

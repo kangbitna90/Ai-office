@@ -478,8 +478,9 @@ export function buildPicReport(ctx) {
       continue;
     }
     const st = perModel(m) || {};
+    const left = Math.max(0, (batches.length || 0) - (st.batches || 0));
     const note = st.stopped
-      ? `중단: ${picCell(st.stopped).slice(0, 60)}`
+      ? `중단: ${picCell(st.stopped).slice(0, 50)}${left ? ` · 남은 배치 ${left}개 미실행` : ''}`
       : st.unansweredChars
         ? `미응답 ${st.unansweredChars}자`
         : '정상 완료';
@@ -514,7 +515,10 @@ export function buildPicReport(ctx) {
       const bits = [];
       if (st.failedBatches) bits.push(`실패 배치 ${st.failedBatches}개`);
       if (st.unansweredChars) bits.push(`응답을 받지 못한 한자 ${st.unansweredChars}자`);
-      if (st.stopped) bits.push(`중단: ${picCell(st.stopped).slice(0, 100)}`);
+      if (st.stopped) {
+        const left = Math.max(0, (batches.length || 0) - (st.batches || 0));
+        bits.push(`중단: ${picCell(st.stopped).slice(0, 100)}${left ? ` · 남은 배치 ${left}개 미실행` : ''}`);
+      }
       L.push(
         `- ${m === 'gemini' ? '제미나이' : '챗지피티'}: ${bits.join(' · ')} — 완료된 배치 결과는 위에 그대로 실었습니다`,
       );
