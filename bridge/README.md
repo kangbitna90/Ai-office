@@ -180,7 +180,7 @@ Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽�
 ### 빛나는 일본어 교차검수 (N5~N1 한자·예문 전수)
 
 `🔍 빛나는 일본어 교차검수` 프리셋은 **모바일 UI를 보는 작업이 아닙니다.**
-브릿지가 `kangbitna90/kanji-warrior-game` 의 **`kanji_site/data`** 를 읽어
+브릿지가 `kangbitna90/kirakira-jp` 의 **`data`** 를 읽어
 한자 **2,136자**(N5 103 · N4 181 · N3 369 · N2 370 · N1 1,113)의
 **표제어 · 음독/훈독 · 히라가나(후리가나) · 한국어 뜻/훈 · 예문 문장 · 예문 한국어 번역**을
 제미나이(Gemini CLI)와 챗지피티(OpenAI API)에게 **같은 배치**로 보내 교차검수합니다.
@@ -194,8 +194,8 @@ Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽�
 
 | 환경변수 | 기본값 | 설명 |
 | --- | --- | --- |
-| `KANJI_DATA_DIR` | (자동) | kanji-warrior-game 저장소의 `kanji_site/data` 경로. 없으면 아래 순서로 찾습니다 |
-| `KANJI_REPO` / `KANJI_BRANCH` | `kangbitna90/kanji-warrior-game` / `main` | GitHub에서 받을 때 쓸 저장소 |
+| `KANJI_DATA_DIR` | (자동) | kirakira-jp 저장소의 `data` 경로. 없으면 아래 순서로 찾습니다 |
+| `KANJI_REPO` / `KANJI_BRANCH` | `kangbitna90/kirakira-jp` / `main` | GitHub에서 받을 때 쓸 저장소 |
 | `KANJI_CACHE_DIR` | `bridge/cache/kanji` | 내려받은 index.js·k/*.js 캐시 폴더 |
 | `KANJI_BATCH_SIZE` | `50` | 한 번에 보낼 한자 수 (5~120) |
 | `KANJI_LEVELS` | `N5,N4,N3,N2,N1` | 검수할 레벨 (지시문에 `N1` · `N5~N3` 처럼 적어도 됨) |
@@ -209,8 +209,8 @@ Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽�
 ### 🎨 연상그림 검수 (N5~N3 그림·해설 교차검수) — 2026-12-01 추가
 
 `🎨 연상그림 검수 (N5~N3)` 프리셋은 그림 생성기가 지시대로 그리지 않은 경우를 잡는 검수입니다.
-브릿지가 `kanji_site/data/index.js`(뜻·부품) + `pics.js`(`PIC[한자]` = pic_ko 연상 해설)와
-그림 `kanji_site/img/{4자리 소문자 hex}.webp` 를 읽어, **N5 103 · N4 181 · N3 369 = 653자**를
+브릿지가 `data/index.js`(뜻·부품) + `pics.js`(`PIC[한자]` = pic_ko 연상 해설)와
+그림 `img/{4자리 소문자 hex}.webp` 를 읽어, **N5 103 · N4 181 · N3 369 = 653자**를
 **그림 6장씩 109배치**로 나눠 제미나이(Gemini Vision)와 챗지피티(OpenAI Vision)에게 **같은 묶음**으로 보냅니다.
 
 - 검수 유형: `fake_text`(그림 안의 가짜 글자·깨진 문자) · `missing_part`(pic_ko 의 핵심 조각 누락) · `mismatch`(해설과 엉뚱한 그림)
@@ -224,8 +224,8 @@ Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽�
 | --- | --- | --- |
 | `PIC_BATCH_SIZE` | `6` | 한 번에 보낼 그림 장수 (1~12) |
 | `PIC_MAX_CHARS` | `0`(전체 653자) | 앞에서 몇 자만 먼저 볼지 — 그림을 다시 그린 뒤 일부만 확인할 때 |
-| `KANJI_SITE_DIR` | (자동) | `kanji_site` 폴더 경로 (그림·데이터를 로컬에서 읽을 때) |
-| `KANJI_SITE_BASE` | `https://kangbitna90.github.io/kanji-warrior-game/kanji_site/` | 그림을 인터넷에서 받을 때 기준 주소 |
+| `KANJI_SITE_DIR` | (자동) | 사이트 루트(`index.html`·`data`·`img`가 있는 폴더) 경로 (그림·데이터를 로컬에서 읽을 때) |
+| `KANJI_SITE_BASE` | `https://kangbitna90.github.io/kirakira-jp/` | 그림을 인터넷에서 받을 때 기준 주소 |
 | `KANJI_IMG_CACHE_DIR` | `bridge/cache/kanji/img` | 내려받은 그림 캐시 폴더 |
 | `GEMINI_MIN_INTERVAL_MS` | `4000` | 제미나이 배치 호출 사이 간격 — 무료 티어 RPM 보호 |
 

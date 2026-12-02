@@ -376,7 +376,7 @@ export function buildPicReport(ctx) {
   );
   L.push('');
   L.push(
-    '> 그림 파일은 `kanji_site/img/{한자 코드포인트 hex}.webp`, 해설은 `kanji_site/data/pics.js` 의 `PIC[한자]`(pic_ko)입니다.',
+    '> 그림 파일은 `img/{한자 코드포인트 hex}.webp`, 해설은 `data/pics.js` 의 `PIC[한자]`(pic_ko)입니다.',
   );
   L.push('');
 
@@ -384,7 +384,7 @@ export function buildPicReport(ctx) {
   L.push('');
   L.push('| 항목 | 내용 |');
   L.push('| --- | --- |');
-  L.push(`| 데이터 | \`kangbitna90/kanji-warrior-game\` · \`kanji_site/data\` (index.js + pics.js) · \`kanji_site/img\` |`);
+  L.push(`| 데이터 | \`kangbitna90/kirakira-jp\` · \`data\` (index.js + pics.js) · \`img\` |`);
   if (source.index || source.pics || source.img) {
     L.push(
       `| 읽은 곳 | 한자 목록 ${shortSource(source.index)} · 해설 ${shortSource(source.pics)} · 그림 ${shortSource(source.img)} |`,

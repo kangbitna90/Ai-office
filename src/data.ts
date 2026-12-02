@@ -88,7 +88,7 @@ export const PRESETS: TaskPreset[] = [
     chip: '🔍 빛나는 일본어 교차검수',
     label: '빛나는 일본어 교차검수',
     prompt:
-      '빛나는 일본어(https://kangbitna90.github.io/kanji-warrior-game/kanji_site/)의 N5~N1 한자 2,136자를 교차검수해줘. kanji_site/data의 한자 표기·음독·훈독·히라가나(후리가나)·한글 뜻·예문 문법과 번역까지 전부. 제미나이와 챗지피티가 같은 한자 배치를 각자 보고, 두 모델이 함께 지적한 오류와 한쪽만 지적한 항목을 나눠서.',
+      '빛나는 일본어(https://kangbitna90.github.io/kirakira-jp/)의 N5~N1 한자 2,136자를 교차검수해줘. kanji_site/data의 한자 표기·음독·훈독·히라가나(후리가나)·한글 뜻·예문 문법과 번역까지 전부. 제미나이와 챗지피티가 같은 한자 배치를 각자 보고, 두 모델이 함께 지적한 오류와 한쪽만 지적한 항목을 나눠서.',
     kind: 'kanji-crosscheck',
   },
   {
@@ -96,7 +96,7 @@ export const PRESETS: TaskPreset[] = [
     chip: '🎨 연상그림 검수 (N5~N3)',
     label: '연상그림 검수 (N5~N3)',
     prompt:
-      '빛나는 일본어(https://kangbitna90.github.io/kanji-warrior-game/kanji_site/)의 N5~N3 한자 653자 연상그림(img/{hex}.webp)과 연상 해설(pic_ko)을 교차검수해줘. ① 그림 안에 가짜 글자·깨진 문자가 그려진 것 ② 해설에 나온 핵심 조각이 그림에 빠진 것 ③ 해설과 엉뚱한 사물이 그려져 연상이 안 되는 것을 찾아서.',
+      '빛나는 일본어(https://kangbitna90.github.io/kirakira-jp/)의 N5~N3 한자 653자 연상그림(img/{hex}.webp)과 연상 해설(pic_ko)을 교차검수해줘. ① 그림 안에 가짜 글자·깨진 문자가 그려진 것 ② 해설에 나온 핵심 조각이 그림에 빠진 것 ③ 해설과 엉뚱한 사물이 그려져 연상이 안 되는 것을 찾아서.',
     kind: 'kanji-pic-crosscheck',
   },
 ];
@@ -344,7 +344,7 @@ const BOKGUK_BODY = `## 제목 후보
 
 const KANJI_BODY = `## 교차검수 개요
 - **대상**: 빛나는 일본어 · キラキラ日本語 — N5~N1 한자 **2,136자** (N5 103 · N4 181 · N3 369 · N2 370 · N1 1,113)
-- **검수 데이터**: kangbitna90/kanji-warrior-game · \`kanji_site/data\` (index.js + k/*.js) — 한자 2,136자 · 예문 4,922개
+- **검수 데이터**: kangbitna90/kirakira-jp · \`data\` (index.js + k/*.js) — 한자 2,136자 · 예문 4,922개
 - **검수 축**: (a) 한자 표기 (b) 음독·훈독·히라가나(후리가나) (c) 한글 뜻·번역 (d) 예문 문법·자연스러움
 - **방식**: 제미나이(Gemini CLI)와 챗지피티(OpenAI API)가 **같은 한자 배치**를 각자 검수 → 결과 병합
 - **판정 규칙**: 두 모델이 같은 한자의 같은 항목을 지적하면 **오류 확실**, 한쪽만 지적하면 **확인 필요**
@@ -549,7 +549,7 @@ export const TASKS: Record<string, TaskDef> = {
     id: 'kanji',
     label: '빛나는 일본어 교차검수',
     prompt:
-      '빛나는 일본어(https://kangbitna90.github.io/kanji-warrior-game/kanji_site/)의 N5~N1 한자 2,136자를 교차검수해줘. kanji_site/data의 한자 표기·음독·훈독·히라가나(후리가나)·한글 뜻·예문 문법과 번역까지 전부.',
+      '빛나는 일본어(https://kangbitna90.github.io/kirakira-jp/)의 N5~N1 한자 2,136자를 교차검수해줘. kanji_site/data의 한자 표기·음독·훈독·히라가나(후리가나)·한글 뜻·예문 문법과 번역까지 전부.',
     intro: '빛나는 일본어 한자·예문 교차검수네요. 클로드 없이 제미나이와 챗지피티가 같은 한자 데이터를 각자 보게 하겠습니다.',
     report: '대표님, 한자 2,136자 교차검수 끝났습니다. 두 모델이 함께 지적한 오류와 한쪽만 지적한 항목으로 나눠 정리했어요.',
     kind: 'kanji-crosscheck',
@@ -577,7 +577,7 @@ export const TASKS: Record<string, TaskDef> = {
     id: 'kanjiPic',
     label: '연상그림 검수 (N5~N3)',
     prompt:
-      '빛나는 일본어(https://kangbitna90.github.io/kanji-warrior-game/kanji_site/)의 N5~N3 한자 653자 연상그림(img/{hex}.webp)과 연상 해설(pic_ko)을 교차검수해줘. ① 그림 안에 가짜 글자·깨진 문자가 그려진 것 ② 해설에 나온 핵심 조각이 그림에 빠진 것 ③ 해설과 엉뚱한 사물이 그려져 연상이 안 되는 것을 찾아서. 제미나이와 챗지피티가 같은 그림 6장 묶음을 각자 보고, 두 모델이 함께 지적한 것과 한쪽만 지적한 것을 나눠서.',
+      '빛나는 일본어(https://kangbitna90.github.io/kirakira-jp/)의 N5~N3 한자 653자 연상그림(img/{hex}.webp)과 연상 해설(pic_ko)을 교차검수해줘. ① 그림 안에 가짜 글자·깨진 문자가 그려진 것 ② 해설에 나온 핵심 조각이 그림에 빠진 것 ③ 해설과 엉뚱한 사물이 그려져 연상이 안 되는 것을 찾아서. 제미나이와 챗지피티가 같은 그림 6장 묶음을 각자 보고, 두 모델이 함께 지적한 것과 한쪽만 지적한 것을 나눠서.',
     intro: '연상그림 검수네요. 653자를 그림 6장씩 109묶음으로 나눠 제미나이와 챗지피티가 같은 그림을 함께 보게 하겠습니다.',
     report: '대표님, N5~N3 653자 연상그림 검수 끝났습니다. 두 모델이 함께 지적한 것과 한쪽만 지적한 것으로 나눠 놓았어요.',
     kind: 'kanji-pic-crosscheck',
@@ -611,7 +611,7 @@ export const QUICK_REVISES = [
 ];
 
 /** fallback task for a free-text order from 대표님 */
-const KANJI_URL = /kangbitna90\.github\.io\/kanji-warrior-game\/kanji_site|빛나는\s*일본어/i;
+const KANJI_URL = /kangbitna90\.github\.io\/(?:kanji-warrior-game\/kanji_site|kirakira-jp)|빛나는\s*일본어/i;
 /** 연상그림 검수 지시 — 그림·pic_ko 를 말하면 한자·예문 검수보다 먼저 본다 */
 const KANJI_PIC_RE = /연상\s*그림|그림\s*검수|그림\s*교차\s*검수|pic_ko|img\/[0-9a-f]{4}\.webp/i;
 
