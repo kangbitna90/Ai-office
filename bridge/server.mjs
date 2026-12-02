@@ -2543,7 +2543,12 @@ async function runKanjiSiteSyncTask(task) {
   const opts = kanjiSiteSyncOptions(task);
   log(task, 'sync', `동기화 대상 폴더: ${picked.dir}`);
   if (opts.dryRun) log(task, 'sync', 'dry-run — 어떤 파일을 바꿀지 확인만 합니다');
-  if (KANJI_SITE_SYNC.busy) log(task, 'sync', '자동 동기화가 방금 돌았습니다 — 그 결과에 이어서 확인합니다');
+  if (KANJI_SITE_SYNC.busy) {
+    // 자동 동기화가 도는 중이면 끝날 때까지 기다린다 (같은 ZIP 을 두 번 받지 않게)
+    log(task, 'sync', '자동 동기화가 끝나기를 기다립니다…');
+    const deadline = Date.now() + 10 * 60 * 1000;
+    while (KANJI_SITE_SYNC.busy && Date.now() < deadline) await sleep(3000);
+  }
   KANJI_SITE_SYNC.busy = true;
   let report;
   try {
