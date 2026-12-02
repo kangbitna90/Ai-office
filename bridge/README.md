@@ -309,7 +309,7 @@ PC 폴더와 다르면 바뀐 파일만 받아 덮어씁니다. 2026-12-02 에 �
 | 환경변수 | 기본값 | 설명 |
 | --- | --- | --- |
 | `KANJI_SITE_SYNC_DIR` | `C:\클로드코드_\kanji_site` | 맞출 PC 폴더 (없으면 이 폴더는 만들지 않고 건너뜀) |
-| `KANJI_SITE_SYNC_REPO` / `_BRANCH` | `kangbitna90/kanji-warrior-game` / `main` | 받아 올 저장소 |
+| `KANJI_SITE_SYNC_REPO` / `_BRANCH` | `kangbitna90/kirakira-jp` / `main` | 받아 올 저장소 (사이트가 저장소 루트에 있습니다) |
 | `KANJI_SITE_SYNC_AUTO` | `1` (켬) | `off` 면 자동 확인을 끄고 우체통 지시로만 실행 |
 | `KANJI_SITE_SYNC_INTERVAL_MS` | `600000` (10분) | 자동 확인 간격 (최소 1분) |
 

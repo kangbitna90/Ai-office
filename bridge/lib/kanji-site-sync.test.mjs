@@ -110,7 +110,7 @@ async function fakeGithub({ commit, files, compare = null, branch = 'main' }) {
     }
     if (p.startsWith('/repos/o/r/git/trees/')) {
       const tree = Object.entries(files).map(([rel, data]) => ({
-        path: `kanji_site/${rel}`,
+        path: rel,
         mode: '100644',
         type: 'blob',
         size: Buffer.byteLength(data),
@@ -122,7 +122,7 @@ async function fakeGithub({ commit, files, compare = null, branch = 'main' }) {
       if (!compare) return send(404, { message: 'Not Found' });
       return send(200, { files: compare });
     }
-    const rawMatch = /^\/o\/r\/([0-9a-f]{7,40})\/kanji_site\/(.+)$/.exec(p);
+    const rawMatch = /^\/o\/r\/([0-9a-f]{7,40})\/(.+)$/.exec(p);
     if (rawMatch) {
       const rel = rawMatch[2];
       if (!(rel in files)) return send(404, 'not found');
@@ -132,7 +132,7 @@ async function fakeGithub({ commit, files, compare = null, branch = 'main' }) {
     if (zipMatch) {
       // 실제 GitHub ZIP 처럼 사이트 밖 파일이 먼저 오는 경우도 섞어 둔다
       const inner = { [`kanji-warrior-game-${commit}/README.md`]: 'readme' };
-      for (const [rel, data] of Object.entries(files)) inner[`kanji-warrior-game-${commit}/kanji_site/${rel}`] = data;
+      for (const [rel, data] of Object.entries(files)) inner[`kanji-warrior-game-${commit}/${rel}`] = data;
       return send(200, makeZip(inner), 'application/zip');
     }
     return send(404, { message: 'not found' });
@@ -238,7 +238,7 @@ test('대상 폴더: 환경변수 → C:\\클로드코드_\\kanji_site 순서', 
 });
 
 test('대상 폴더: 추측한 후보는 사이트 폴더처럼 보일 때만 쓴다 (엉뚱한 폴더 보호)', () => {
-  const guess = path.join('C:\\ai-office\\bridge', '..', '..', 'kanji_site');
+  const guess = path.join('C:\\ai-office\\bridge', '..', '..', 'kirakira-jp');
   const emptyGuess = pickSiteTargetDir({
     platform: 'win32',
     env: {},
@@ -289,9 +289,9 @@ test('증분: 바뀐 파일만 받고, 같은 크기로 바뀐 파일도 잡고,
       'img/6016.webp': Buffer.from([9, 9, 9]),
     },
     compare: [
-      { filename: 'kanji_site/data/pics.js', status: 'modified' },
-      { filename: 'kanji_site/img/6016.webp', status: 'added' },
-      { filename: 'kanji_site/data/old.js', status: 'removed' },
+      { filename: 'data/pics.js', status: 'modified' },
+      { filename: 'img/6016.webp', status: 'added' },
+      { filename: 'data/old.js', status: 'removed' },
     ],
   });
   t.after(gh.close);
@@ -416,7 +416,7 @@ test('많이 바뀌면 ZIP 하나로 받아 필요한 파일만 반영한다', a
   assert.equal(await readMaybe(root, 'data/k/1003.js'), 'window.K3=1');
   assert.equal(await readMaybe(root, 'audit/keep.md'), '보존');
   assert.ok(gh.requests.some((p) => p.startsWith('/archive/')));
-  assert.ok(!gh.requests.some((p) => p.includes('/kanji_site/data/k/')), 'ZIP 으로 받았으면 파일별 요청은 없어야 한다');
+  assert.ok(!gh.requests.some((p) => p.includes('/data/k/')), 'ZIP 으로 받았으면 파일별 요청은 없어야 한다');
 });
 
 test('대상 폴더가 없으면 새로 만들지 않고 알린다', async (t) => {

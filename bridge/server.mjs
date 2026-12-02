@@ -123,13 +123,13 @@ const SYNC = {
 const SYNC_STATE_FILE = path.join(__dirname, 'sync', '.state.json');
 const SYNC_MIRROR_OUTBOX = path.join(SYNC.repoRoot, 'bridge', 'sync', 'outbox');
 
-/* 「빛나는 일본어」 PC 폴더 동기화 — GitHub 최신 kanji_site 를 빛나님 PC 폴더에 맞춘다.
+/* 「빛나는 일본어」 PC 폴더 동기화 — GitHub 최신 사이트(kirakira-jp)를 빛나님 PC 폴더에 맞춘다.
  *   · 우체통 지시(`mode: "kanji-site-sync"`)로 한 번 실행하고,
  *   · 브릿지가 켜질 때 + 10분마다 스스로 확인해서 바뀐 게 있으면 조용히 맞춘다 (KANJI_SITE_SYNC_AUTO=off 로 끔).
  *   · PC 폴더는 새로 만들지 않는다 — 없으면 로그로만 알린다.
  */
 const KANJI_SITE_SYNC = {
-  repo: String(process.env.KANJI_SITE_SYNC_REPO || 'kangbitna90/kanji-warrior-game').trim(),
+  repo: String(process.env.KANJI_SITE_SYNC_REPO || 'kangbitna90/kirakira-jp').trim(),
   branch: String(process.env.KANJI_SITE_SYNC_BRANCH || 'main').trim(),
   stateFile: path.join(__dirname, 'sync', 'kanji-site-sync.state.json'),
   intervalMs: Math.max(60000, Number(process.env.KANJI_SITE_SYNC_INTERVAL_MS || 600000)),
@@ -1843,12 +1843,12 @@ async function kanjiSelftest() {
 
 /* ───────────── 🎨 연상그림 교차검수 (N5~N3) ─────────────
  *
- *  kanji_site/data/index.js (window.K) + pics.js (window.PIC) + img/{hex}.webp 를 읽어
+ *  data/index.js (window.K) + pics.js (window.PIC) + img/{hex}.webp 를 읽어
  *  한자 6자와 그림 6장을 한 묶음으로 제미나이(Gemini Vision)와 챗지피티(OpenAI Vision)에
  *  같은 내용으로 보낸다. 결과는 (한자+유형)으로 묶어 '둘 다 지적 = 합의 / 한쪽만 = 확인 필요'로 나뉜다.
  *
  *  · 데이터: 로컬 클론 → 캐시(bridge/cache/kanji) → GitHub raw
- *  · 그림   : 로컬 kanji_site/img → 캐시(bridge/cache/kanji/img) → GitHub Pages(img) → raw
+ *  · 그림   : 로컬 img → 캐시(bridge/cache/kanji/img) → GitHub Pages(img) → raw
  *  · 배치   : 6장씩 (653자면 109배치) · 그림 간격은 기존 GeminiPacer 재사용
  */
 const PIC_DATA = {
