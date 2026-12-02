@@ -131,31 +131,48 @@ export function safeJoin(root, rel) {
 
 /* ───────────── 대상 폴더 찾기 ───────────── */
 
-/** PC 폴더 후보 — 빛나님 PC 의 `C:\클로드코드_\kanji_site` 가 첫 후보다 */
+/** PC 폴더 후보 — 빛나님 PC 의 `C:\클로드코드_\kanji_site` 가 첫 후보다.
+ *  trusted=true 인 곳(KANJI_SITE_SYNC_DIR·C:\클로드코드_\kanji_site)은 있으면 바로 쓰고,
+ *  나머지(추측한 곳)는 사이트 폴더처럼 보일 때만 쓴다 — 엉뚱한 폴더를 건드리지 않게.
+ */
 export function candidateSiteDirs({ env = {}, bridgeDir = process.cwd(), cwd = process.cwd(), platform = process.platform } = {}) {
   const list = [];
   const custom = String(env.KANJI_SITE_SYNC_DIR || '').trim();
-  if (custom) list.push(path.resolve(custom));
-  if (platform === 'win32') list.push('C:\\클로드코드_\\kanji_site');
-  list.push(path.join(bridgeDir, '..', '..', REMOTE_PREFIX));
-  list.push(path.join(bridgeDir, '..', '..', 'kanji-warrior-game', REMOTE_PREFIX));
-  list.push(path.join(cwd, 'kanji-warrior-game', REMOTE_PREFIX));
-  return Array.from(new Set(list));
+  if (custom) list.push({ dir: path.resolve(custom), trusted: true });
+  if (platform === 'win32') list.push({ dir: 'C:\\클로드코드_\\kanji_site', trusted: true });
+  list.push({ dir: path.join(bridgeDir, '..', '..', REMOTE_PREFIX), trusted: false });
+  list.push({ dir: path.join(bridgeDir, '..', '..', 'kanji-warrior-game', REMOTE_PREFIX), trusted: false });
+  list.push({ dir: path.join(cwd, 'kanji-warrior-game', REMOTE_PREFIX), trusted: false });
+  const seen = new Set();
+  return list.filter((c) => (seen.has(c.dir) ? false : (seen.add(c.dir), true)));
+}
+
+/** 폴더가 「빛나는 일본어」 사이트 폴더처럼 보이는지 */
+function looksLikeSiteDir(dir, check) {
+  for (const marker of ['index.html', 'data', 'img', 'app.js']) {
+    try {
+      if (check(path.join(dir, marker))) return true;
+    } catch {
+      /* ignore */
+    }
+  }
+  return false;
 }
 
 /** 실제로 있는 첫 후보. 없으면 dir: null (새로 만들지 않는다) */
 export function pickSiteTargetDir(opts = {}) {
   const check = opts.exists || existsSync;
-  const candidates = candidateSiteDirs(opts).map((dir) => {
+  const candidates = candidateSiteDirs(opts).map((entry) => {
     let exists = false;
     try {
-      exists = !!check(dir);
+      exists = !!check(entry.dir);
     } catch {
       exists = false;
     }
-    return { dir, exists };
+    const looksLikeSite = exists ? looksLikeSiteDir(entry.dir, check) : false;
+    return { dir: entry.dir, trusted: entry.trusted, exists, looksLikeSite };
   });
-  const found = candidates.find((c) => c.exists);
+  const found = candidates.find((c) => c.exists && (c.trusted || c.looksLikeSite));
   return { dir: found ? found.dir : null, candidates };
 }
 

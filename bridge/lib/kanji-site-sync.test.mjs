@@ -237,6 +237,25 @@ test('대상 폴더: 환경변수 → C:\\클로드코드_\\kanji_site 순서', 
   assert.ok(none.candidates.length >= 2);
 });
 
+test('대상 폴더: 추측한 후보는 사이트 폴더처럼 보일 때만 쓴다 (엉뚱한 폴더 보호)', () => {
+  const guess = path.join('C:\\ai-office\\bridge', '..', '..', 'kanji_site');
+  const emptyGuess = pickSiteTargetDir({
+    platform: 'win32',
+    env: {},
+    bridgeDir: 'C:\\ai-office\\bridge',
+    exists: (dir) => dir === guess, // 빈 폴더만 있다
+    });
+  assert.equal(emptyGuess.dir, null);
+
+  const realGuess = pickSiteTargetDir({
+    platform: 'win32',
+    env: {},
+    bridgeDir: 'C:\\ai-office\\bridge',
+    exists: (dir) => dir === guess || dir === path.join(guess, 'index.html'),
+  });
+  assert.equal(realGuess.dir, guess);
+});
+
 /* ───────────── 본체: 증분 동기화 ───────────── */
 
 test('증분: 바뀐 파일만 받고, 같은 크기로 바뀐 파일도 잡고, 로컬 전용 폴더는 그대로 둔다', async (t) => {
