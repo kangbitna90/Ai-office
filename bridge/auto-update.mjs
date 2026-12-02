@@ -78,6 +78,7 @@ const PRESERVE = [
   'node_modules', 'dist', '.git', '.env', '.env.local',
   'bridge/out', 'bridge/cache', 'bridge/tasks',
   'bridge/sync/inbox', 'bridge/sync/outbox', 'bridge/sync/.state.json',
+  'bridge/sync/kanji-site-sync.state.json',
   'bridge/node_modules', 'bridge/.last-update-sha', 'bridge/start-windows.bat.new', 'bridge/.update.lock',
 ];
 

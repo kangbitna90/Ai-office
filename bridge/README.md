@@ -261,6 +261,63 @@ node server.mjs --kanji-selftest
 node server.mjs --kanji-selftest --levels N5 --batch 20
 ```
 
+### 🔄 PC 폴더 자동 동기화 (kanji-site-sync) — 2026-12-02 추가
+
+빛나님 PC 의 `C:\클로드코드_\kanji_site` 폴더를 **GitHub 최신본으로 자동으로 맞춥니다.**
+(방향은 GitHub → PC 한쪽입니다. PC → GitHub 은 앞의 「원드라이브-깃허브 동기화」가 맡습니다.)
+
+**켜 두면 알아서 합니다** — 브릿지가 켜질 때 한 번, 그다음 **10분마다** 최신 커밋을 확인해서
+PC 폴더와 다르면 바뀐 파일만 받아 덮어씁니다. 2026-12-02 에 빛나님이 "복붙 동기화를 내가 해야 하냐"고
+하신 뒤로는 손으로 할 일이 없습니다. 파일을 바꿨을 때만 `bridge/sync/outbox/kanji-site-sync-auto.md` 로 짧게 알립니다.
+
+**우체통으로 한 번 더 확인시키기도 합니다.** `bridge/sync/inbox/` 에 아래 파일을 올리면 15초 안에 실행되고
+결과가 `bridge/sync/outbox/<id>.md` 로 올라갑니다 (AI 는 한 명도 부르지 않습니다).
+
+```json
+{
+  "id": "hoshi-kanji-sync-20261202-1",
+  "prompt": "깃허브 최신 kanji_site 를 PC 폴더로 동기화해줘",
+  "title": "PC 폴더 동기화",
+  "mode": "kanji-site-sync",
+  "sync": { "paths": ["index.html", "app.js", "style.css", "parts.js", "data", "img"], "force": false }
+}
+```
+
+- `sync.paths` 생략 가능 (기본: `index.html` · `app.js` · `style.css` · `parts.js` · `data/` · `img/`, PC 에 `audio/` 가 있으면 `audio/` 까지).
+- `sync.force: true` 면 “이미 맞춘 커밋”이어도 다시 확인합니다. `sync.dryRun: true` 면 무엇을 바꿀지 확인만 합니다.
+- 같은 `id` 는 한 번만 실행됩니다 — 다시 시키려면 새 `id` 로 올립니다.
+
+**지키는 것**
+
+| | |
+| --- | --- |
+| 사이트 파일만 덮어씀 | `index.html` · `app.js` · `style.css` · `parts.js` · `data/` · `img/` (+ 있으면 `audio/`) |
+| PC 전용 폴더는 안 건드림 | `audit/` · `raw/` · `review/` · `img_cand/` · `img_new/` 등은 읽지도 쓰지도 않음 |
+| GitHub 에서 지운 파일은 안 지움 | PC 에 그대로 두고 보고서에만 적음 |
+| 덮어쓰기 전 원본 보관 | `<PC 폴더>\.kanji-sync-backup\<시각>\` |
+| PC 폴더를 새로 만들지 않음 | 폴더가 없으면 로그·보고서로만 알림 (`KANJI_SITE_SYNC_DIR` 로 위치 지정 가능) |
+
+**받아 오는 방법** (내려받는 양을 최소로)
+
+1. 최신 커밋 1번 확인 → 이미 맞춰 둔 커밋이면 **아무것도 받지 않음** (0.3초)
+2. 파일 목록(tree) 1번으로 원격 크기·목록을 받아, PC 에 없거나 크기가 다른 파일만 받음
+3. 크기가 같아도 커밋 비교(compare)에서 바뀐 파일로 나오면 내용까지 확인
+4. 바뀐 파일이 400개를 넘으면(첫 동기화 등) 저장소 ZIP 하나(150MB 안팎)를 받아 **필요한 항목만 메모리에서 풀어 씀** — 임시 폴더를 만들지 않습니다
+5. ZIP 이 막히면(방화벽·용량) 파일별로 받는 길로 자동 전환
+6. 받지 못한 파일이 하나라도 있으면 “맞춘 커밋”으로 기록하지 않고 다음 확인 때 다시 시도
+
+| 환경변수 | 기본값 | 설명 |
+| --- | --- | --- |
+| `KANJI_SITE_SYNC_DIR` | `C:\클로드코드_\kanji_site` | 맞출 PC 폴더 (없으면 이 폴더는 만들지 않고 건너뜀) |
+| `KANJI_SITE_SYNC_REPO` / `_BRANCH` | `kangbitna90/kanji-warrior-game` / `main` | 받아 올 저장소 |
+| `KANJI_SITE_SYNC_AUTO` | `1` (켬) | `off` 면 자동 확인을 끄고 우체통 지시로만 실행 |
+| `KANJI_SITE_SYNC_INTERVAL_MS` | `600000` (10분) | 자동 확인 간격 (최소 1분) |
+
+상태는 `http://localhost:3456/api/kanji-site-sync` (GET) 에서 보고, `POST /api/kanji-site-sync/now` 로 바로 돌려 볼 수 있습니다.
+맞춰 둔 커밋은 `bridge/sync/kanji-site-sync.state.json` 에 남습니다 (내 PC 에만, GitHub 에는 안 올라감).
+
+> 첫 동기화는 ZIP 을 받고 4천~1만 8천 개 파일을 쓰기 때문에 **1~3분** 걸릴 수 있습니다. 그 다음부터는 바뀐 파일만 받아 몇 초입니다.
+
 결과 파일은 자동으로 저장됩니다.
 
 | 경로 | 내용 |
@@ -356,6 +413,7 @@ setx GITHUB_TOKEN "ghp_여기에붙여넣기"
 ```
 
 - `prompt` 만 있으면 실행됩니다. `skipAgents` · `mode` 는 생략 가능합니다.
+- `mode: "kanji-site-sync"` 로 올리면 AI 를 부르지 않고 **PC 폴더 동기화만** 합니다 (4장의 🔄 항목 참고). `sync: { paths, force, dryRun }` 로 범위를 좁힐 수 있습니다.
 - `id` 는 **주문마다 새로** 지어 주세요. 같은 `id` 는 한 번만 실행되므로, 다시 시키려면 새 `id` 를 씁니다.
 - 결과는 `bridge/sync/outbox/<id>.md`(보고서) 와 `<id>.json`(`status`, `body`, `prompt` 포함)으로 올라갑니다.
 - 접수되면 먼저 `status: "running"` 이 올라가고, 끝나면 `status: "done"`(또는 `error`)으로 바뀝니다.

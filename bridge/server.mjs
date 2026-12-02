@@ -24,6 +24,13 @@ import { fileURLToPath } from 'node:url';
 import { buildWinCmdLine, cmdArgProblem, planWinSpawn, resolveShimEntry } from './lib/win-cmd.mjs';
 import { GeminiPacer, geminiModelChain, isQuotaExhausted, modelUnavailable, pacificDayKey, retryPlan, runWithModelFallback } from './lib/gemini-retry.mjs';
 import {
+  SYNC_MODE as KANJI_SITE_SYNC_MODE,
+  buildSyncMarkdown as buildKanjiSiteSyncMarkdown,
+  normalizeSyncMode,
+  pickSiteTargetDir,
+  syncKanjiSite,
+} from './lib/kanji-site-sync.mjs';
+import {
   PIC_BATCH_SIZE,
   PIC_LEVEL_LABEL,
   PIC_LEVELS,
@@ -42,7 +49,7 @@ import {
 } from './lib/kanji-pic.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const VERSION = '1.3.2';
+const VERSION = '1.4.0';
 const argPort = (() => {
   const i = process.argv.indexOf('--port');
   return i >= 0 ? Number(process.argv[i + 1]) : NaN;
@@ -116,6 +123,41 @@ const SYNC = {
 const SYNC_STATE_FILE = path.join(__dirname, 'sync', '.state.json');
 const SYNC_MIRROR_OUTBOX = path.join(SYNC.repoRoot, 'bridge', 'sync', 'outbox');
 
+/* 「빛나는 일본어」 PC 폴더 동기화 — GitHub 최신 kanji_site 를 빛나님 PC 폴더에 맞춘다.
+ *   · 우체통 지시(`mode: "kanji-site-sync"`)로 한 번 실행하고,
+ *   · 브릿지가 켜질 때 + 10분마다 스스로 확인해서 바뀐 게 있으면 조용히 맞춘다 (KANJI_SITE_SYNC_AUTO=off 로 끔).
+ *   · PC 폴더는 새로 만들지 않는다 — 없으면 로그로만 알린다.
+ */
+const KANJI_SITE_SYNC = {
+  repo: String(process.env.KANJI_SITE_SYNC_REPO || 'kangbitna90/kanji-warrior-game').trim(),
+  branch: String(process.env.KANJI_SITE_SYNC_BRANCH || 'main').trim(),
+  stateFile: path.join(__dirname, 'sync', 'kanji-site-sync.state.json'),
+  intervalMs: Math.max(60000, Number(process.env.KANJI_SITE_SYNC_INTERVAL_MS || 600000)),
+  auto: !/^(0|false|no|off)$/i.test(String(process.env.KANJI_SITE_SYNC_AUTO ?? '1').trim()),
+  busy: false,
+  lastCheckAt: null,
+  lastResult: null,
+};
+
+function kanjiSiteTarget() {
+  return pickSiteTargetDir({ env: process.env, bridgeDir: __dirname, cwd: process.cwd(), platform: process.platform });
+}
+
+function kanjiSiteSyncStatus() {
+  const picked = kanjiSiteTarget();
+  return {
+    mode: KANJI_SITE_SYNC_MODE,
+    enabled: KANJI_SITE_SYNC.auto && !DRY,
+    repo: KANJI_SITE_SYNC.repo,
+    branch: KANJI_SITE_SYNC.branch,
+    dir: picked.dir,
+    candidates: picked.candidates,
+    intervalSec: Math.round(KANJI_SITE_SYNC.intervalMs / 1000),
+    lastCheckAt: KANJI_SITE_SYNC.lastCheckAt,
+    lastResult: KANJI_SITE_SYNC.lastResult,
+  };
+}
+
 const STAGES = ['gemini', 'gpt', 'claude'];
 const AGENT_LABEL = { gemini: '제미나이', gpt: '챗지피티', claude: '클로드' };
 const KANJI_SITE = 'https://kangbitna90.github.io/kanji-warrior-game/kanji_site/';
@@ -188,6 +230,9 @@ function canonicalAgent(raw) {
 function normalizeMode(raw) {
   // 2026-12-01: `kanji-pic-crosscheck`(연상그림 검수)가 늘어 mode 해석을 lib/kanji-pic.mjs 의
   //   detectTaskMode 하나로 모았다. 알 수 없는 값이면 null 이고, 부른 쪽이 지시문에서 한 번 더 본다.
+  // 2026-12-02: `kanji-site-sync`(PC 폴더 동기화)는 AI 를 부르지 않는 별도 일이라 먼저 본다.
+  const siteSync = normalizeSyncMode(raw);
+  if (siteSync) return siteSync;
   const mode = detectTaskMode(raw);
   if (mode) return mode;
   const key = String(raw || '').trim().toLowerCase();
@@ -198,6 +243,8 @@ function normalizeMode(raw) {
 
 /** which stages to run — honours skipAgents / activeAgents / kanji mode */
 function resolveStages(options = {}) {
+  // PC 폴더 동기화는 AI 를 한 명도 부르지 않는다 (파일만 맞추는 일)
+  if (normalizeMode(options.mode) === KANJI_SITE_SYNC_MODE) return [];
   const skip = new Set();
   const add = (raw) => {
     const id = canonicalAgent(raw);
@@ -2470,12 +2517,153 @@ async function persistTask(task) {
   );
 }
 
+/* ───────────── 「빛나는 일본어」 PC 폴더 동기화 실행 ───────────── */
+
+function kanjiSiteSyncOptions(task) {
+  const o = task?.syncOptions && typeof task.syncOptions === 'object' ? task.syncOptions : {};
+  return {
+    repo: String(o.repo || KANJI_SITE_SYNC.repo),
+    branch: String(o.branch || KANJI_SITE_SYNC.branch),
+    paths: Array.isArray(o.paths) && o.paths.length ? o.paths : null,
+    force: !!o.force,
+    dryRun: !!o.dryRun || DRY,
+  };
+}
+
+/** 우체통 지시로 들어온 `mode: "kanji-site-sync"` 작업 */
+async function runKanjiSiteSyncTask(task) {
+  const picked = kanjiSiteTarget();
+  if (!picked.dir) {
+    const tried = picked.candidates.map((c) => c.dir).join('\n- ');
+    throw new Error(
+      `PC 동기화 폴더를 찾지 못했습니다. 확인한 곳:\n- ${tried}\n`
+        + '폴더를 새로 만들지는 않습니다. 다른 곳에 있다면 KANJI_SITE_SYNC_DIR 로 알려 주세요.',
+    );
+  }
+  const opts = kanjiSiteSyncOptions(task);
+  log(task, 'sync', `동기화 대상 폴더: ${picked.dir}`);
+  if (opts.dryRun) log(task, 'sync', 'dry-run — 어떤 파일을 바꿀지 확인만 합니다');
+  if (KANJI_SITE_SYNC.busy) log(task, 'sync', '자동 동기화가 방금 돌았습니다 — 그 결과에 이어서 확인합니다');
+  KANJI_SITE_SYNC.busy = true;
+  let report;
+  try {
+    report = await syncKanjiSite({
+      targetDir: picked.dir,
+      repo: opts.repo,
+      branch: opts.branch,
+      paths: opts.paths,
+      force: opts.force,
+      dryRun: opts.dryRun,
+      token: SYNC.token,
+      statePath: KANJI_SITE_SYNC.stateFile,
+      log: (msg) => log(task, 'sync', msg),
+    });
+  } finally {
+    KANJI_SITE_SYNC.busy = false;
+  }
+  KANJI_SITE_SYNC.lastCheckAt = nowIso();
+  KANJI_SITE_SYNC.lastResult = {
+    at: KANJI_SITE_SYNC.lastCheckAt,
+    trigger: 'inbox',
+    commit: report.head?.short || null,
+    method: report.method,
+    written: report.written.length,
+    taskId: task.id,
+  };
+  const title = report.unchanged
+    ? `🔄 PC 폴더 이미 최신 — kanji_site ${report.head?.short || ''}`
+    : `🔄 PC 폴더 동기화 완료 — ${report.written.length}개 파일 (kanji_site ${report.head?.short || ''})`;
+  return { title, body: buildKanjiSiteSyncMarkdown(report), report };
+}
+
+/** 자동 동기화가 파일을 바꿈 경우 우체통에 짧게 알린다 (한 파일을 계속 덮어씀) */
+async function publishKanjiSiteSyncNotice(report) {
+  if (!syncState.enabled) return;
+  const key = 'kanji-site-sync-auto';
+  const title = `PC 폴더 자동 동기화 — ${report.written.length}개 파일 (kanji_site ${report.head?.short || ''})`;
+  const body = buildKanjiSiteSyncMarkdown(report);
+  const payload = {
+    id: key,
+    source: 'pc-auto',
+    status: 'done',
+    title,
+    mode: KANJI_SITE_SYNC_MODE,
+    repo: report.repo,
+    branch: report.branch,
+    target: report.target,
+    commit: report.head || null,
+    written: report.written,
+    removedUpstream: report.removedUpstream,
+    bridgeVersion: VERSION,
+    finishedAt: nowIso(),
+    body,
+  };
+  try {
+    await uploadFiles(
+      [
+        { path: `${SYNC.outboxDir}/${key}.md`, text: redactSecrets(`# ${title}\n\n${body}`) },
+        { path: `${SYNC.outboxDir}/${key}.json`, text: redactSecrets(JSON.stringify(payload, null, 2)) },
+      ],
+      `sync: kanji_site auto ${report.head?.short || ''}`,
+    );
+  } catch (err) {
+    console.log(`[kanji-sync] 우체통에 알림을 올리지 못했습니다: ${String(err?.message || err).slice(0, 160)}`);
+  }
+}
+
+/** 브릿지가 켜질 때 · 10분마다 — 바뀐 게 있으면 조용히 PC 폴더를 맞춘다 */
+async function kanjiSiteAutoSync(trigger = 'interval') {
+  if (!KANJI_SITE_SYNC.auto || DRY || KANJI_SITE_SYNC.busy) return null;
+  const picked = kanjiSiteTarget();
+  if (!picked.dir) return null;
+  KANJI_SITE_SYNC.busy = true;
+  try {
+    const report = await syncKanjiSite({
+      targetDir: picked.dir,
+      repo: KANJI_SITE_SYNC.repo,
+      branch: KANJI_SITE_SYNC.branch,
+      token: SYNC.token,
+      statePath: KANJI_SITE_SYNC.stateFile,
+      log: (msg) => console.log(`[kanji-sync] ${msg}`),
+    });
+    KANJI_SITE_SYNC.lastCheckAt = nowIso();
+    KANJI_SITE_SYNC.lastResult = {
+      at: KANJI_SITE_SYNC.lastCheckAt,
+      trigger,
+      commit: report.head?.short || null,
+      method: report.method,
+      written: report.written.length,
+    };
+    if (report.written.length) {
+      console.log(`[kanji-sync] PC 폴더 ${report.written.length}개 파일을 최신본으로 맞췄습니다 (${report.head?.short || ''})`);
+      await publishKanjiSiteSyncNotice(report);
+    }
+    return report;
+  } catch (err) {
+    const message = String(err?.message || err).slice(0, 200);
+    KANJI_SITE_SYNC.lastResult = { at: nowIso(), trigger, error: message };
+    console.log(`[kanji-sync] 자동 동기화를 마치지 못했습니다: ${message}`);
+    return null;
+  } finally {
+    KANJI_SITE_SYNC.busy = false;
+  }
+}
+
 async function executeTask(task) {
   task.status = 'running';
   broadcast({ type: 'task', task: publicTask(task) });
   const stages = Array.isArray(task.stages) && task.stages.length ? task.stages : STAGES;
   const prompts = stagePrompts(task.prompt, task.mode);
   try {
+    //🔄 PC 폴더 동기화 — GitHub 최신 kanji_site 를 PC 폴더에 맞추는 파일 작업 (AI 호출 없음)
+    if (normalizeMode(task.mode) === KANJI_SITE_SYNC_MODE) {
+      const result = await runKanjiSiteSyncTask(task);
+      task.deliverable = { title: result.title, body: result.body, author: 'claude' };
+      task.status = 'done';
+      task.finishedAt = Date.now();
+      log(task, 'system', '결과물이 준비되었습니다 (out/' + task.id + '.md)');
+      return;
+    }
     //🎨 연상그림 검수 — 한자 6자 + 그림 6장을 두 모델의 눈(Vision)에 같은 묶음으로 보내는 전용 파이프라인
     if (normalizeMode(task.mode) === PIC_MODE) {
       const report = await runPicCrosscheck(task);
@@ -2576,6 +2764,7 @@ function createTask(prompt, title, options = {}) {
     stages,
     skippedAgents: STAGES.filter((s) => !stages.includes(s)),
     mode,
+    syncOptions: options.sync && typeof options.sync === 'object' ? options.sync : null,
     source: options.source || 'pc',
     syncId: options.syncId || null,
     claudeSkipped: false,
@@ -2594,6 +2783,9 @@ function createTask(prompt, title, options = {}) {
   }
   if (mode === PIC_MODE) {
     log(task, 'system', '연상그림 검수 (N5~N3) — 한자 6자와 그림 6장을 제미나이·챗지피티가 함께 봅니다');
+  }
+  if (mode === KANJI_SITE_SYNC_MODE) {
+    log(task, 'system', '「빛나는 일본어」 PC 폴더 동기화 — GitHub 최신 kanji_site 를 PC 폴더에 맞춥니다 (AI 없이 파일만)');
   }
   return enqueue(task);
 }
@@ -2908,6 +3100,7 @@ async function readInboxItem(item) {
       skipAgents: Array.isArray(item?.skipAgents) ? item.skipAgents : undefined,
       activeAgents: Array.isArray(item?.activeAgents) ? item.activeAgents : undefined,
       mode: item?.mode || (item?.preset === 'kanji' ? KANJI_MODE : item?.preset === 'kanji-pic' ? PIC_MODE : null),
+      sync: item?.sync && typeof item.sync === 'object' ? item.sync : null,
     },
   };
 }
@@ -3207,6 +3400,7 @@ const healthPayload = () => ({
     localSiteDir: PIC_DATA.localSiteDirs.find((d) => existsSync(path.join(d, 'img'))) || null,
   },
   sync: syncStatus(),
+  kanjiSiteSync: kanjiSiteSyncStatus(),
 });
 
 function statusPage() {
@@ -3331,6 +3525,44 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/sync/now' && req.method === 'POST') {
       const sync = await syncTick(true);
       return json(res, 200, { ok: true, sync });
+    }
+    if (pathname === '/api/kanji-site-sync' && req.method === 'GET') {
+      return json(res, 200, { ok: true, kanjiSiteSync: kanjiSiteSyncStatus() });
+    }
+    if (pathname === '/api/kanji-site-sync/now' && req.method === 'POST') {
+      const raw = await readBody(req);
+      let body = {};
+      try {
+        body = JSON.parse(raw || '{}');
+      } catch {
+        body = {};
+      }
+      const picked = kanjiSiteTarget();
+      if (!picked.dir) return json(res, 400, { ok: false, error: 'PC 동기화 폴더를 찾지 못했습니다', candidates: picked.candidates });
+      try {
+        const report = await syncKanjiSite({
+          targetDir: picked.dir,
+          repo: KANJI_SITE_SYNC.repo,
+          branch: KANJI_SITE_SYNC.branch,
+          paths: Array.isArray(body.paths) ? body.paths : null,
+          force: !!body.force,
+          dryRun: !!body.dryRun || DRY,
+          token: SYNC.token,
+          statePath: KANJI_SITE_SYNC.stateFile,
+          log: (msg) => console.log(`[kanji-sync] ${msg}`),
+        });
+        KANJI_SITE_SYNC.lastCheckAt = nowIso();
+        KANJI_SITE_SYNC.lastResult = {
+          at: KANJI_SITE_SYNC.lastCheckAt,
+          trigger: 'api',
+          commit: report.head?.short || null,
+          method: report.method,
+          written: report.written.length,
+        };
+        return json(res, 200, { ok: true, report, markdown: buildKanjiSiteSyncMarkdown(report) });
+      } catch (err) {
+        return json(res, 500, { ok: false, error: String(err?.message || err) });
+      }
     }
     return await serveStatic(req, res, pathname);
   } catch (err) {
@@ -3475,6 +3707,21 @@ async function boot() {
       syncTick().catch(() => {});
     }, SYNC.intervalMs);
     syncTick().catch(() => {});
+  }
+  const siteTarget = kanjiSiteTarget();
+  if (KANJI_SITE_SYNC.auto && !DRY && siteTarget.dir) {
+    console.log(
+      `  PC 동기화 ${siteTarget.dir} ← ${KANJI_SITE_SYNC.repo}@${KANJI_SITE_SYNC.branch}`
+        + ` (켜질 때 · ${Math.round(KANJI_SITE_SYNC.intervalMs / 60000)}분마다 확인)`,
+    );
+    setTimeout(() => {
+      kanjiSiteAutoSync('startup').catch(() => {});
+    }, 4000);
+    setInterval(() => {
+      kanjiSiteAutoSync('interval').catch(() => {});
+    }, KANJI_SITE_SYNC.intervalMs);
+  } else if (KANJI_SITE_SYNC.auto && !DRY) {
+    console.log(`  PC 동기화 대상 폴더 없음 — 확인한 곳: ${siteTarget.candidates.map((c) => c.dir).join(' / ')}`);
   }
 }
 

@@ -15,3 +15,5 @@ bridge/cache/
 bridge/.last-update-sha
 bridge/start-windows.bat.new
 bridge/.update.lock
+bridge/sync/kanji-site-sync.state.json
+bridge/cache/
