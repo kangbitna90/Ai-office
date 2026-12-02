@@ -124,6 +124,8 @@ const SYNC = {
   branch: String(process.env.SYNC_BRANCH || 'main').trim(),
   inboxDir: 'bridge/sync/inbox',
   outboxDir: 'bridge/sync/outbox',
+  // v1.5.0+: 새 모드가 준비된 뒤에 돌려야 하는 지시를 미리 두는 곳 (구버전은 이 폴더를 보지 않음)
+  pendingDir: 'bridge/sync/pending',
   repoRoot: process.env.SYNC_REPO_ROOT ? path.resolve(process.env.SYNC_REPO_ROOT) : path.join(__dirname, '..'),
   api: String(process.env.GITHUB_API_BASE || 'https://api.github.com').replace(/\/+$/, ''),
   token: String(process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '').trim(),
@@ -3228,6 +3230,12 @@ async function syncTick(manual = false) {
     const entries = (await remoteList(SYNC.inboxDir)).filter(
       (e) => e.name.endsWith('.json') && !e.name.startsWith('.') && !e.name.startsWith('_'),
     );
+    // 2026-12-03: `bridge/sync/pending/` 은 "새 브릿지가 되면 돌릴 지시" 를 미리 두는 곳이다.
+    //   구버전(≤v1.4.0)은 이 폴더를 아예 보지 않으므로, 모르는 mode 로 잘못 돌아가는 일이 없다.
+    const pending = (await remoteList(SYNC.pendingDir).catch(() => []))
+      .filter((e) => e.name.endsWith('.json') && !e.name.startsWith('.') && !e.name.startsWith('_'))
+      .map((e) => ({ ...e, fromPending: true }));
+    if (pending.length) entries.push(...pending);
     for (const entry of entries) {
       const id = entry.name.replace(/\.json$/i, '');
       if (!id || syncState.processed[id]) continue;
