@@ -1,0 +1,12 @@
+{
+  "id": "hoshi-kanji-sync-20261202-1",
+  "prompt": "깃허브(kangbitna90/kanji-warrior-game) main 의 최신 kanji_site 를 이 PC 의 폴더 C:\\클로드코드_\\kanji_site 로 지금 동기화해줘. 오늘 저녁에 고친 枠·入 설명문과 data/pics.js 등 사이트 파일을 최신본으로 맞추고, audit/·raw/·review/·img_cand/ 같은 PC 전용 작업 폴더는 절대 건드리지 말고, GitHub 에서 지워진 파일도 PC 에서 지우지 마.",
+  "title": "PC 폴더 동기화 (kanji_site)",
+  "mode": "kanji-site-sync",
+  "sync": {
+    "force": false
+  },
+  "from": "피쿠리(폰)",
+  "note": "브릿지 v1.4.0 이상의 kanji-site-sync 모드용. paths 를 비워 두면 index.html·app.js·style.css·parts.js·data/·img/ (+ PC 에 audio/ 가 있으면 audio/) 를 맞춘다.",
+  "createdAt": "2026-12-02T13:55:00.000Z"
+}
