@@ -726,6 +726,8 @@ const KANJI_DATA = {
         process.env.KANJI_DATA_DIR,
         path.join(__dirname, '..', '..', 'kanji-warrior-game', 'kanji_site', 'data'),
         path.join(process.cwd(), 'kanji-warrior-game', 'kanji_site', 'data'),
+        'C:\\클로드코드_\\kanji_site\\data',
+        'C:/클로드코드_/kanji_site/data',
       ]
         .filter(Boolean)
         .map((p) => path.resolve(String(p))),
@@ -1816,6 +1818,8 @@ const PIC_DATA = {
         process.env.KANJI_SITE_DIR,
         path.join(__dirname, '..', '..', 'kanji-warrior-game', 'kanji_site'),
         path.join(process.cwd(), 'kanji-warrior-game', 'kanji_site'),
+        'C:\\클로드코드_\\kanji_site',
+        'C:/클로드코드_/kanji_site',
       ]
         .filter(Boolean)
         .map((p) => path.resolve(String(p))),
