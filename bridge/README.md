@@ -326,6 +326,32 @@ PC 폴더와 다르면 바뀐 파일만 받아 덮어씁니다. 2026-12-02 에 �
 | `bridge/tasks/outbox/<작업id>.json` | 프롬프트·본문·상태가 담긴 JSON |
 | `bridge/sync/outbox/<id>.md` · `.json` | GitHub 공용 우체통으로 같이 올라가는 사본 |
 
+### 🗣️ 4자 토론 (debate) — 2026-12-03 추가
+
+제미나이·챗지피티·클로드가 **한 주제를 두고 서로 주고받는** 모드입니다. (피쿠리는 지시서를 쓰고 결과를 최종 검토하는 네 번째 자리)
+
+1. **1라운드** — 세 사람이 지시서의 모든 안건에 대해 각자 실행안·리스크·우선순위를 낸다 (서로의 답은 아직 못 봄)
+2. **2라운드** — 앞선 기록을 모두 읽고, 상대 이름을 짚어 동의·반대하고 자기 안을 고친다
+3. **합의안** — 의장(클로드 우선, 없으면 챗지피티)이 기록에 있는 것만 골라 한 장으로 정리한다. 합의가 안 된 쟁점은 「이견」 표에 남긴다
+
+```json
+{
+  "id": "hoshi-kirakira-upcycle-20261203-1",
+  "prompt": "토론 지시서 전문 (전제 자산·안건·규칙)",
+  "title": "🗣️ 4자 토론 — 주제",
+  "mode": "debate",
+  "debate": { "rounds": 2, "chair": "claude" }
+}
+```
+
+- `debate.rounds` — 1~3 (기본 2). 3라운드로 늘리면 모델 호출이 3회 더 늘어납니다.
+- `debate.chair` — `claude` · `gpt` · `gemini` · `auto`(기본). 의장이 실패하면 다음 사람이 이어받습니다.
+- 한 사람이 두 라운드 연속 실패하면 그 사람은 빼고 나머지로 끝까지 갑니다 (클로드 사용량 한도 대응).
+- 의장까지 실패해도 **토론 기록은 버리지 않고** “합의안 없음 + 토론 전문” 보고서로 올라갑니다.
+- 모델 호출은 `1라운드 3회 + 2라운드 3회 + 의장 1회 = 7회`, 보통 **15~20분** 걸립니다. 제미나이 무료 한도(모델별 하루 20회)로도 충분합니다.
+- 결과는 `bridge/sync/outbox/<id>.md` 한 장에 **합의안 + 부록(라운드별 전문)** 으로 올라갑니다.
+- 이 모드는 **v1.5.0 이상**에 들어 있습니다. 그 전 PC에서 이 지시를 집으면 기본 3단계 파이프라인으로 돌아 토론이 되지 않으니, `start-windows.bat` 을 한 번 다시 켜 주세요(자동 업데이트).
+
 ---
 
 ## 5. GitHub 공용 우체통 — 피쿠리와 복붙 없이 주고받기
@@ -414,6 +440,7 @@ setx GITHUB_TOKEN "ghp_여기에붙여넣기"
 
 - `prompt` 만 있으면 실행됩니다. `skipAgents` · `mode` 는 생략 가능합니다.
 - `mode: "kanji-site-sync"` 로 올리면 AI 를 부르지 않고 **PC 폴더 동기화만** 합니다 (4장의 🔄 항목 참고). `sync: { paths, force, dryRun }` 로 범위를 좁힐 수 있습니다.
+- `mode: "debate"` 는 **4자 토론**입니다 (4장의 🗣️ 항목 참고). `debate: { rounds, chair }` 로 라운드 수·의장을 정합니다.
 - `id` 는 **주문마다 새로** 지어 주세요. 같은 `id` 는 한 번만 실행되므로, 다시 시키려면 새 `id` 를 씁니다.
 - 결과는 `bridge/sync/outbox/<id>.md`(보고서) 와 `<id>.json`(`status`, `body`, `prompt` 포함)으로 올라갑니다.
 - 접수되면 먼저 `status: "running"` 이 올라가고, 끝나면 `status: "done"`(또는 `error`)으로 바뀝니다.
@@ -519,7 +546,7 @@ bridge/
 | 메서드 | 경로 | 설명 |
 | --- | --- | --- |
 | GET | `/api/health` | 상태 + 설치된 CLI + GitHub 우체통(`sync`) 상태 |
-| POST | `/api/task` | `{ "prompt": "...", "skipAgents": ["claude"], "mode": "kanji-crosscheck" }` → 작업 생성 |
+| POST | `/api/task` | `{ "prompt": "...", "skipAgents": ["claude"], "mode": "kanji-crosscheck" }` → 작업 생성 (`mode: "debate"` + `debate: { rounds, chair }` 는 4자 토론) |
 | GET | `/api/task/:id` | 진행 상태·로그·결과물 |
 | POST | `/api/task/:id/revision` | `{ "instruction": "...", "skipAgents": ["claude"] }` → 수정 재실행 (skip 설정은 원 작업에서 이어받음) |
 | GET | `/api/tasks` | 최근 작업 목록 |

@@ -47,9 +47,18 @@ import {
   picImageLabel,
   toDataUrl,
 } from './lib/kanji-pic.mjs';
+import {
+  DEBATE_AGENTS,
+  DEBATE_MODE,
+  DEBATE_SYSTEM,
+  debateLabel,
+  isDebateMode,
+  parseDebateOptions,
+  runDebateFlow,
+} from './lib/debate.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const argPort = (() => {
   const i = process.argv.indexOf('--port');
   return i >= 0 ? Number(process.argv[i + 1]) : NaN;
@@ -233,6 +242,8 @@ function normalizeMode(raw) {
   // 2026-12-02: `kanji-site-sync`(PC 폴더 동기화)는 AI 를 부르지 않는 별도 일이라 먼저 본다.
   const siteSync = normalizeSyncMode(raw);
   if (siteSync) return siteSync;
+  // 2026-12-03: `debate` — 제미나이·챗지피티·클로드가 라운드를 돌며 서로 반박하고 의장이 합의안을 쓰는 4자 토론
+  if (isDebateMode(raw)) return DEBATE_MODE;
   const mode = detectTaskMode(raw);
   if (mode) return mode;
   const key = String(raw || '').trim().toLowerCase();
@@ -2395,6 +2406,14 @@ function cliPlanSelftest() {
 }
 
 function dryRunText(stage, prompt, mode) {
+  if (isDebateMode(mode)) {
+    const head = {
+      gemini: '## 1. 안건별 제안 (dry-run 샘플)\n### 안건 1 — 사이트\n- 실행안: 오답노트 SRS·검색·모바일 UX 순으로 손본다\n- 리스크: 혼자 유지보수할 범위를 넘길 수 있음\n- 우선순위: 중',
+      gpt: '## 1. 안건별 제안 (dry-run 샘플)\n### 안건 2 — 블로그\n- 실행안: 롱테일 키워드 30개 표 → 원고 초안 → 빛나님 검수 후 발행\n- 리스크: 자동 대량 발행은 정책 위반\n- 우선순위: 중',
+      claude: '## 1. 안건별 제안 (dry-run 샘플)\n### 안건 3·4 — 앱·유튜브\n- 실행안: PWA → Capacitor 순서, 숏츠는 ffmpeg 배치 스크립트\n- 리스크: 심사 4.2(단순 웹 래퍼) 거절\n- 우선순위: 유튜브 상 / 앱 하',
+    }[stage];
+    return `${head || '## 샘플 응답'}\n\n> 4자 토론 샘플 응답입니다. dry-run 이거나 모델 키가 없어 실제 토론을 돌리지 못했습니다.\n> 지시: ${String(prompt || '').slice(0, 200)}`;
+  }
   if (normalizeMode(mode) === PIC_MODE) {
     const head =
       stage === 'gemini'
@@ -2451,6 +2470,80 @@ async function runStage(task, stage, prompt) {
   } catch (err) {
     return { ok: false, text: '', error: String(err?.message || err) };
   }
+}
+
+/* ───────────── 4자 토론 (debate) ─────────────
+ *  제미나이·챗지피티·클로드가 1라운드에 각자 제안하고, 2라운드에 서로의 답을 읽고 반박·수정한 뒤
+ *  의장(클로드 우선, 없으면 챗지피티)이 합의안을 한 장으로 정리한다.
+ *  부장 피쿠리는 지시서를 쓰고 이 결과를 최종 검토하는 4번째 자리다.
+ *  · 한 사람이 두 라운드 연속 실패하면 그 사람은 빼고 나머지로 끝까지 간다 (클로드 사용량 한도 대응)
+ *  · 의장도 실패하면 기록은 버리지 않고 "합의안 없음 + 토론 전문" 보고서로 돌려준다
+ */
+
+async function askDebateAgent(agent, prompt) {
+  if (agent === 'gemini') {
+    if (geminiApiReady()) return askGeminiApi(prompt, { system: DEBATE_SYSTEM, maxTokens: 4000, temperature: 0.6 });
+    if (clis.gemini.installed) return askCli('gemini', prompt);
+    throw new Error(geminiUnavailableReason());
+  }
+  if (agent === 'gpt') {
+    if (!process.env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY 없음');
+    return askOpenAI(prompt, { system: DEBATE_SYSTEM, maxTokens: 4000, temperature: 0.6 });
+  }
+  if (!clis.claude.installed) throw new Error(clis.claude.detail || 'Claude Code 미설치');
+  const text = await askCli('claude', prompt);
+  // some CLI versions print the limit notice on stdout and exit 0
+  if (isRateLimitError(text) && text.length < 600) throw new Error(text.trim().slice(0, 200));
+  return text;
+}
+
+async function runDebate(task) {
+  const agenda = String(task.prompt || '');
+  const title = task.title || buildTitle(agenda);
+  const participants = (Array.isArray(task.stages) && task.stages.length ? task.stages : DEBATE_AGENTS).filter((agent) =>
+    DEBATE_AGENTS.includes(agent),
+  );
+  const { rounds } = parseDebateOptions(task.debate);
+
+  log(task, 'system',
+    `4자 토론 시작 — ${(participants.length ? participants : ['gpt']).map(debateLabel).join('·')} · ${rounds}라운드`);
+
+  const result = await runDebateFlow({
+    agenda,
+    title,
+    participants,
+    options: task.debate,
+    bridgeVersion: VERSION,
+    ask: (agent, prompt) => (DRY ? dryRunText(agent, prompt, DEBATE_MODE) : askDebateAgent(agent, prompt)),
+    onEvent: (event) => {
+      const name = debateLabel(event.agent);
+      if (event.type === 'round-start') log(task, event.agent, `${name} ${event.round}라운드 시작`);
+      else if (event.type === 'round-done') log(task, event.agent, `${name} ${event.round}라운드 완료 (${event.chars}자)`);
+      else if (event.type === 'round-fail') {
+        log(task, event.agent, `${name} ${event.round}라운드 실패 — ${String(event.error).slice(0, 100)}`);
+        if (event.agent === 'claude' && isRateLimitError(event.error)) {
+          task.claudeSkipped = true;
+          task.skippedAgents = Array.from(new Set([...(task.skippedAgents || []), 'claude']));
+        }
+      } else if (event.type === 'chair-start') log(task, event.agent, `${name} 의장 — 합의안 정리 시작`);
+      else if (event.type === 'chair-done') log(task, event.agent, `${name} 합의안 완료 (${event.chars}자)`);
+      else if (event.type === 'chair-fail') log(task, event.agent, `합의안 실패 — ${String(event.error).slice(0, 100)}`);
+    },
+  });
+
+  // 마지막 발언을 그 사람의 최종 답으로 남긴다 (buildBody·결과 화면용)
+  for (const entry of result.entries) {
+    if (!entry.text) continue;
+    task.stageOutputs[entry.agent] = entry.text;
+    if (!DRY) task.realOutputs.add(entry.agent);
+  }
+  task.warnings.push(...result.warnings);
+
+  log(task, 'system',
+    result.hasConsensus
+      ? `4자 토론 끝 — ${result.entries.filter((e) => e.text).length}개 발언 · 합의안 ${result.chairText.length}자`
+      : `4자 토론 끝 — 합의안 없이 기록만 남겼습니다 (${String(result.chairError).slice(0, 80)})`);
+  return result.report;
 }
 
 function buildTitle(prompt) {
@@ -2673,6 +2766,15 @@ async function executeTask(task) {
       log(task, 'system', '결과물이 준비되었습니다 (out/' + task.id + '.md)');
       return;
     }
+    //🗣️ 4자 토론 — 제미나이·챗지피티·클로드가 라운드를 돌며 서로 반박하고 의장이 합의안을 쓴다
+    if (normalizeMode(task.mode) === DEBATE_MODE) {
+      const report = await runDebate(task);
+      task.deliverable = { title: report.title, body: report.body, author: report.author };
+      task.status = 'done';
+      task.finishedAt = Date.now();
+      log(task, 'system', '결과물이 준비되었습니다 (out/' + task.id + '.md)');
+      return;
+    }
     //🎨 연상그림 검수 — 한자 6자 + 그림 6장을 두 모델의 눈(Vision)에 같은 묶음으로 보내는 전용 파이프라인
     if (normalizeMode(task.mode) === PIC_MODE) {
       const report = await runPicCrosscheck(task);
@@ -2774,6 +2876,7 @@ function createTask(prompt, title, options = {}) {
     skippedAgents: STAGES.filter((s) => !stages.includes(s)),
     mode,
     syncOptions: options.sync && typeof options.sync === 'object' ? options.sync : null,
+    debate: options.debate && typeof options.debate === 'object' ? options.debate : null,
     source: options.source || 'pc',
     syncId: options.syncId || null,
     claudeSkipped: false,
@@ -2795,6 +2898,9 @@ function createTask(prompt, title, options = {}) {
   }
   if (mode === KANJI_SITE_SYNC_MODE) {
     log(task, 'system', '「빛나는 일본어」 PC 폴더 동기화 — GitHub 최신 kanji_site 를 PC 폴더에 맞춥니다 (AI 없이 파일만)');
+  }
+  if (mode === DEBATE_MODE) {
+    log(task, 'system', '4자 토론 — 제미나이·챗지피티·클로드가 라운드로 주고받고 의장이 합의안을 정리합니다');
   }
   return enqueue(task);
 }
@@ -3110,6 +3216,7 @@ async function readInboxItem(item) {
       activeAgents: Array.isArray(item?.activeAgents) ? item.activeAgents : undefined,
       mode: item?.mode || (item?.preset === 'kanji' ? KANJI_MODE : item?.preset === 'kanji-pic' ? PIC_MODE : null),
       sync: item?.sync && typeof item.sync === 'object' ? item.sync : null,
+      debate: item?.debate && typeof item.debate === 'object' ? item.debate : null,
     },
   };
 }
@@ -3494,6 +3601,7 @@ const server = http.createServer(async (req, res) => {
         skipAgents: body.skipAgents,
         activeAgents: body.activeAgents,
         mode: body.mode || (body.preset === 'kanji' ? KANJI_MODE : body.preset === 'kanji-pic' ? PIC_MODE : null),
+        debate: body.debate,
       });
       return json(res, 200, { ok: true, id: task.id, stages: task.stages, skipped: task.skippedAgents });
     }
