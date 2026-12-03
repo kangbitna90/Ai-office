@@ -243,6 +243,7 @@ test('처음 실행: 내려받아 바뀐 파일만 덮어쓰고, 화면 코드�
       'bridge/sync/inbox/hoshi-1.json': '{"id":"hoshi-1","from":"archive"}\n',
       'docs/screens/new.png': 'png',
       'scripts/verify.py': 'print("ok")\n',
+      'reports/2026-12-03-토론.html': '<html>보고서</html>\n',
     }),
   });
 
@@ -258,6 +259,7 @@ test('처음 실행: 내려받아 바뀐 파일만 덮어쓰고, 화면 코드�
     assert.match(await read(root, 'package.json'), /0\.2\.0/);
     assert.ok(exists(root, 'docs/screens/new.png'), '새로 추가된 파일도 들어와야 함');
     assert.ok(exists(root, 'scripts/verify.py'));
+    assert.ok(exists(root, 'reports/2026-12-03-토론.html'), '토론 보고서(reports/)도 따라와야 함');
 
     // 화면 코드가 바뀌었으니 dist/index.html 삭제 → start-windows.bat 이 다시 빌드
     assert.equal(exists(root, 'dist/index.html'), false, 'dist/index.html 은 지워져야 함');

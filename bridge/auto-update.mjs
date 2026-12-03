@@ -71,7 +71,7 @@ const BAT_NEW = path.join(ROOT, 'bridge', 'start-windows.bat.new');
 
 /** ZIP 에서 이 PC 로 가져올 최상위 항목 (나머지 파일은 건드리지 않음) */
 const UPDATE_TOPS = ['src', 'bridge', 'index.html', 'package.json', 'package-lock.json',
-  'tsconfig.json', 'vite.config.ts', 'README.md', '.gitignore', 'docs', 'scripts'];
+  'tsconfig.json', 'vite.config.ts', 'README.md', '.gitignore', 'docs', 'scripts', 'reports'];
 
 /** 이 PC 에서만 생기는 데이터 — 업데이트가 절대 지우거나 덮어쓰지 않음 */
 const PRESERVE = [
