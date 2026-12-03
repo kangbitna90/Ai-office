@@ -18,7 +18,7 @@
 import http from 'node:http';
 import { spawn, execFile } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { promises as fs, existsSync } from 'node:fs';
+import { promises as fs, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildWinCmdLine, cmdArgProblem, planWinSpawn, resolveShimEntry } from './lib/win-cmd.mjs';
@@ -57,10 +57,22 @@ import {
   runDebateFlow,
 } from './lib/debate.mjs';
 import { buildReportFiles as buildTaskReportFiles } from './lib/report-export.mjs';
+import {
+  CLAUDE_EXEC_MODE,
+  buildClaudeArgs,
+  buildExecReport,
+  describeClaudeFailure,
+  isClaudeExecMode,
+  parseExecOptions,
+  parseStreamEvent,
+  resolveWorkDir,
+} from './lib/claude-exec.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // 1.6.0 — 토론 결과를 저장소 루트 reports/ 에 읽기 좋은 MD·HTML 로도 남긴다 (2026-12-03)
-const VERSION = '1.6.0';
+// 1.7.0 — `claude-exec` 모드: 우체통 지시를 PC 클로드에 "그대로" 넘겨 작업 폴더에서 실행한다
+//         (로컬 파일 접근·파일 쓰기·ffmpeg 렌더, 제한시간 기본 3시간) (2026-12-04)
+const VERSION = '1.7.0';
 const argPort = (() => {
   const i = process.argv.indexOf('--port');
   return i >= 0 ? Number(process.argv[i + 1]) : NaN;
@@ -248,6 +260,8 @@ function normalizeMode(raw) {
   if (siteSync) return siteSync;
   // 2026-12-03: `debate` — 제미나이·챗지피티·클로드가 라운드를 돌며 서로 반박하고 의장이 합의안을 쓰는 4자 토론
   if (isDebateMode(raw)) return DEBATE_MODE;
+  // 2026-12-04: `claude-exec` — 지시문을 감싸지 않고 PC 클로드가 작업 폴더에서 직접 실행 (영상 제작 등)
+  if (isClaudeExecMode(raw)) return CLAUDE_EXEC_MODE;
   const mode = detectTaskMode(raw);
   if (mode) return mode;
   const key = String(raw || '').trim().toLowerCase();
@@ -260,6 +274,9 @@ function normalizeMode(raw) {
 function resolveStages(options = {}) {
   // PC 폴더 동기화는 AI 를 한 명도 부르지 않는다 (파일만 맞추는 일)
   if (normalizeMode(options.mode) === KANJI_SITE_SYNC_MODE) return [];
+  // PC 클로드 실행 모드도 3단계 프롬프트를 돌지 않는다 — 전용 러너가 지시문을 그대로 넘긴다.
+  //   (표시·기록에는 클로드 한 명만 참여한 것으로 남긴다 — skippedAgents 가 셋 다 되는 것을 막는다)
+  if (normalizeMode(options.mode) === CLAUDE_EXEC_MODE) return ['claude'];
   const skip = new Set();
   const add = (raw) => {
     const id = canonicalAgent(raw);
@@ -362,9 +379,9 @@ async function detectCli(key, envName) {
  *    → 인용·줄바꿈·`%`·셔틀의 `%*` 재해석 문제가 원천적으로 사라진다.
  *  · 진입 파일을 못 찾았을 때만 cmd.exe 로 부르고, 그때는 인자 안전 검사를 한다.
  */
-function spawnFor(bin, args) {
+function spawnFor(bin, args, extra = {}) {
   const plan = planWinSpawn(bin, args);
-  return spawn(plan.command, plan.args, plan.options);
+  return spawn(plan.command, plan.args, { ...plan.options, ...extra });
 }
 
 function runCommand(bin, args, input, timeoutMs = CLI_TIMEOUT) {
@@ -2755,6 +2772,352 @@ async function kanjiSiteAutoSync(trigger = 'interval') {
   }
 }
 
+/** 우체통 JSON 한 건을 읽어 "브릿지가 이 지시를 어떻게 해석할지"만 출력한다 — 실제 실행 없음 */
+function claudeExecSelftest() {
+  const fileArg = process.argv.slice(2).find((a) => a && !a.startsWith('--'));
+  const out = { selftest: 'claude-exec', bridgeVersion: VERSION, ok: false };
+  try {
+    if (!fileArg) throw new Error('사용법: node bridge/server.mjs --claude-exec-selftest <우체통 JSON 경로>');
+    out.file = fileArg;
+    const raw = readFileSync(fileArg, 'utf8');
+    const item = JSON.parse(raw);
+    out.jsonParsed = true;
+    out.id = item.id || null;
+    out.title = item.title || null;
+    out.promptChars = String(item.prompt || '').length;
+    out.promptWithin20000 = out.promptChars > 0 && out.promptChars <= 20000;
+    out.mode = normalizeMode(item.mode);
+    out.modeRecognized = out.mode === CLAUDE_EXEC_MODE;
+    out.exec = parseExecOptions(item.exec);
+    out.stages = resolveStages({ mode: item.mode, activeAgents: item.activeAgents });
+    const resolved = resolveWorkDir({
+      options: out.exec,
+      exists: (p) => {
+        try {
+          return existsSync(p);
+        } catch {
+          return false;
+        }
+      },
+      listDir: (p) => {
+        try {
+          return readdirSync(p);
+        } catch {
+          return [];
+        }
+      },
+    });
+    out.workDir = { found: resolved.dir, source: resolved.source, tried: resolved.tried.slice(0, 8) };
+    out.claudeArgs = buildClaudeArgs(out.exec, { stream: true });
+    out.ok = out.jsonParsed && out.modeRecognized && out.promptWithin20000;
+  } catch (err) {
+    out.error = String(err?.message || err);
+  }
+  console.log(`CLAUDE_EXEC_SELFTEST_RESULT ${JSON.stringify(out)}`);
+  if (!out.ok) process.exitCode = 1;
+}
+
+/* ───────────── PC 클로드 실행 모드 (v1.7.0) ─────────────
+ *
+ * 우체통 지시 중 `mode: "claude-exec"` 는 지시문을 "대본·집필" 틀로 감싸지 않고
+ * PC 클로드에게 그대로 넘긴다. 빛나님이 `클로드코드_\두자춘` 처럼 로컬 폴더에
+ * 재료(음성·그림)를 넣어 두고 "바로 제작"을 맡기는 일은 이 경로로만 돌는다.
+ *
+ *  · 작업 폴더: `exec.cwd` → `클로드코드_\<exec.folder>` (드라이브·바탕화면·문서 순) → 이름 검색
+ *  · 권한: 파일 쓰기·명령 실행이 필요하므로 `--dangerously-skip-permissions`
+ *  · 시간: `exec.timeoutMs` (기본 3시간, 2분~8시간)
+ *  · 진행: stream-json 출력을 해석해 사무실 화면 로그에 남긴다 (받지 못하는 버전이면 일반 출력으로 재시도)
+ *  · 결과: `output/` 산출물 목록 + 클로드 마지막 보고를 우체통 outbox 로 돌려준다
+ */
+const CLAUDE_EXEC_SELFTEST = process.argv.includes('--claude-exec-selftest');
+
+/** 작업 폴더의 `output/`(필요하면 `out/`도) 안 파일 목록 — 상대 경로·크기 */
+function listProducedFiles(cwd, depth = 2) {
+  const out = [];
+  const seen = new Set();
+  const walk = (dir, rel, level) => {
+    if (level > depth) return;
+    let names = [];
+    try {
+      names = readdirSync(dir);
+    } catch {
+      return;
+    }
+    for (const name of names) {
+      if (name.startsWith('.')) continue;
+      const abs = path.join(dir, name);
+      const relPath = rel ? path.posix.join(rel, name) : name;
+      let st = null;
+      try {
+        st = statSync(abs);
+      } catch {
+        continue;
+      }
+      if (st.isDirectory()) {
+        walk(abs, relPath, level + 1);
+      } else if (!seen.has(relPath)) {
+        seen.add(relPath);
+        out.push({ path: relPath, size: st.size, mtime: st.mtimeMs });
+      }
+    }
+  };
+  for (const name of ['output', 'out', 'renders']) {
+    walk(path.join(cwd, name), name, 1);
+  }
+  return out.sort((a, b) => (b.mtime || 0) - (a.mtime || 0));
+}
+
+/** 자식 프로세스와 그 자식들까지 종료 (윈도우는 taskkill /T) */
+function killTree(child) {
+  if (!child || !child.pid) return;
+  try {
+    if (process.platform === 'win32') {
+      execFile('taskkill', ['/pid', String(child.pid), '/T', '/F'], () => {});
+      return;
+    }
+  } catch {
+    /* 아래 kill 로 넘어간다 */
+  }
+  try {
+    child.kill('SIGTERM');
+  } catch {
+    /* 이미 끝났으면 무시 */
+  }
+}
+
+/**
+ * 클로드를 한 번 띄운다. 결과는 { ok, exitCode, stdout, stderr, timedOut, finalText, optionRejected }
+ * - stream: `--output-format stream-json` 으로 진행을 한 줄씩 로그에 흘린다
+ * - 후최 로그 파일: `bridge/out/<taskId>.claude.log` (PC에만 남는다)
+ */
+function spawnClaudeOnce({ task, bin, args, prompt, cwd, timeoutMs, logPath, stream }) {
+  return new Promise((resolve) => {
+    let child;
+    try {
+      child = spawnFor(bin, args, { cwd });
+    } catch (err) {
+      resolve({ ok: false, exitCode: null, stdout: '', stderr: String(err?.message || err), timedOut: false, finalText: '', optionRejected: false });
+      return;
+    }
+    let stdout = '';
+    let stderr = '';
+    let finalText = '';
+    let lastLine = '';
+    let lastLogged = '';
+    let settled = false;
+    let timedOut = false;
+    const lineBuf = { rest: '' };
+    const startedAt = Date.now();
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      timedOut = true;
+      killTree(child);
+    }, Math.max(60000, Number(timeoutMs) || 60000));
+
+    // 종료 신호를 받고도 자식이 안 죽는 경우(윈도우 손자 프로세스) 큐가 영원히 막히지 않게 30초 뒤 포기
+    const hardStop = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      clearInterval(heartbeat);
+      resolve({ ok: false, exitCode: null, stdout, stderr: `${stderr}\n프로세스가 끝나지 않아 중단했습니다`, timedOut: true, finalText, optionRejected: false });
+    }, Math.max(60000, Number(timeoutMs) || 60000) + 30000);
+
+    const heartbeat = setInterval(() => {
+      if (settled) return;
+      const line = lastLine.trim();
+      if (line && line !== lastLogged) {
+        lastLogged = line;
+        log(task, 'claude', `… ${line.slice(0, 200)}`);
+      } else {
+        log(task, 'claude', `… 작업 중 (${Math.round((Date.now() - startedAt) / 60000)}분 경과)`);
+      }
+    }, 45000);
+
+    const onStdout = (d) => {
+      const chunk = d.toString();
+      stdout += chunk;
+      if (stdout.length > 4_000_000) stdout = stdout.slice(-2_000_000);
+      if (stream) {
+        const text = lineBuf.rest + chunk;
+        const lines = text.split(/\r?\n/);
+        lineBuf.rest = lines.pop() || '';
+        for (const line of lines) {
+          const ev = parseStreamEvent(line);
+          if (!ev) continue;
+          if (ev.kind === 'text' || ev.kind === 'tool') {
+            lastLine = ev.text;
+          } else if (ev.kind === 'result') {
+            finalText = ev.text;
+          }
+        }
+        if (lineBuf.rest.length > 1_000_000) lineBuf.rest = lineBuf.rest.slice(-200_000);
+      } else {
+        const trimmed = chunk.replace(/\r/g, '').split('\n').filter((s) => s.trim());
+        if (trimmed.length) lastLine = trimmed[trimmed.length - 1].slice(0, 300);
+      }
+    };
+
+    child.stdout?.on('data', onStdout);
+    child.stderr?.on('data', (d) => {
+      stderr += d.toString();
+      if (stderr.length > 200_000) stderr = stderr.slice(-100_000);
+    });
+    child.on('error', (err) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      clearTimeout(hardStop);
+      clearInterval(heartbeat);
+      resolve({ ok: false, exitCode: null, stdout, stderr: `${stderr}\n${String(err?.message || err)}`, timedOut, finalText, optionRejected: false });
+    });
+    child.on('close', (code) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      clearTimeout(hardStop);
+      clearInterval(heartbeat);
+      const combined = `${stderr}\n${stdout}`.toLowerCase();
+      const optionRejected =
+        !timedOut &&
+        Number(code) !== 0 &&
+        !stdout.trim() &&
+        /unknown option|unknown argument|invalid option|unexpected argument|error: option|--output-format/.test(combined);
+      resolve({
+        ok: !timedOut && Number(code) === 0,
+        exitCode: Number.isFinite(Number(code)) ? Number(code) : null,
+        stdout,
+        stderr,
+        timedOut,
+        finalText,
+        optionRejected,
+      });
+    });
+    try {
+      child.stdin?.write(prompt);
+      child.stdin?.end();
+    } catch {
+      /* stdin 이 이미 닫혔으면 무시 */
+    }
+
+    // 끝나면 원본 출력을 로그 파일로 남긴다 (사무실 화면에는 요약만 간다)
+    child.on('close', async () => {
+      try {
+        await fs.writeFile(
+          logPath,
+          `# ${task.title || task.id}\n# 폴더 ${cwd}\n# 시작 ${nowIso()}\n\n[stdout]\n${stdout}\n\n[stderr]\n${stderr}\n`,
+          'utf8',
+        );
+      } catch {
+        /* best-effort */
+      }
+    });
+  });
+}
+
+async function runClaudeExecTask(task) {
+  const opts = task.exec || parseExecOptions(null);
+  const startedAt = Date.now();
+  const exists = (p) => {
+    try {
+      return existsSync(p);
+    } catch {
+      return false;
+    }
+  };
+  const resolved = resolveWorkDir({
+    options: opts,
+    exists,
+    listDir: (p) => {
+      try {
+        return readdirSync(p);
+      } catch {
+        return [];
+      }
+    },
+  });
+  if (!resolved.dir) {
+    const near = resolved.nearby.length ? ` / 클로드코드_ 안 폴더: ${resolved.nearby.slice(0, 20).join(', ')}` : '';
+    throw new Error(
+      `작업 폴더를 찾지 못했습니다 — 확인한 곳: ${resolved.tried.slice(0, 14).join(' / ')}${near}`,
+    );
+  }
+  const cwd = resolved.dir;
+  log(task, 'system', `PC 클로드 실행 — 폴더 ${cwd} (제한 ${Math.round(opts.timeoutMs / 60000)}분)`);
+  try {
+    await fs.mkdir(path.join(cwd, 'output'), { recursive: true });
+  } catch {
+    /* 폴더를 못 만들면 클로드가 직접 한다 */
+  }
+  if (DRY) {
+    task.deliverable = {
+      title: task.title,
+      author: 'claude',
+      body: [
+        '🧪 dry-run — 실제 클로드는 부르지 않았습니다.',
+        '',
+        `- 찾은 작업 폴더: \`${cwd}\` (${resolved.source})`,
+        `- 실행 인자: \`claude ${buildClaudeArgs(opts, { stream: true }).join(' ')}\``,
+        `- 지시문 길이: ${String(task.prompt || '').length}자`,
+        `- 제한 시간: ${Math.round(opts.timeoutMs / 60000)}분`,
+      ].join('\n'),
+    };
+    log(task, 'system', 'dry-run — 실행 계획만 확인했습니다');
+    return;
+  }
+
+  const logPath = path.join(OUT_DIR, `${task.id}.claude.log`);
+  const bin = clis.claude.path || process.env.CLAUDE_CMD || 'claude';
+  let result = await spawnClaudeOnce({
+    task,
+    bin,
+    args: buildClaudeArgs(opts, { stream: true }),
+    prompt: task.prompt,
+    cwd,
+    timeoutMs: opts.timeoutMs,
+    logPath,
+    stream: true,
+  });
+  if (result.optionRejected) {
+    log(task, 'system', '이 클로드 버전이 stream-json 출력을 받지 않아 일반 출력으로 다시 실행합니다');
+    result = await spawnClaudeOnce({
+      task,
+      bin,
+      args: buildClaudeArgs(opts, { stream: false }),
+      prompt: task.prompt,
+      cwd,
+      timeoutMs: opts.timeoutMs,
+      logPath,
+      stream: false,
+    });
+  }
+
+  const outputs = listProducedFiles(cwd);
+  const hint = result.timedOut
+    ? `제한 시간 ${Math.round(opts.timeoutMs / 60000)}분을 넘겨 중단했습니다. 남은 산출물과 진행 파일을 확인하세요.`
+    : describeClaudeFailure({ exitCode: result.exitCode, stderr: result.stderr, stdout: result.stdout });
+  const body = buildExecReport({
+    ok: result.ok,
+    cwd,
+    exitCode: result.exitCode,
+    durationMs: Date.now() - startedAt,
+    timeoutMs: opts.timeoutMs,
+    outputText: result.finalText || result.stdout,
+    stderrTail: result.stderr,
+    outputs: outputs.map((f) => ({ path: f.path, size: f.size })),
+    notes: [
+      `진행 로그: 이 PC의 \`bridge/out/${path.basename(logPath)}\``,
+      `폴더를 찾은 방법: ${resolved.source === 'exec.cwd' ? '지시서에 적힌 경로' : resolved.source === 'search' ? '이름 검색' : '기본 후보 경로'}`,
+    ],
+    hint,
+  });
+  task.deliverable = { title: task.title, body, author: 'claude' };
+  task.status = result.ok ? 'done' : 'error';
+  if (!result.ok) task.error = hint || `클로드 종료 코드 ${result.exitCode}${result.timedOut ? ' (시간 초과)' : ''}`;
+  log(task, 'system', result.ok ? `클로드 실행 완료 — 산출물 ${outputs.length}개` : `클로드 실행 실패: ${task.error}`);
+}
+
 async function executeTask(task) {
   task.status = 'running';
   broadcast({ type: 'task', task: publicTask(task) });
@@ -2768,6 +3131,13 @@ async function executeTask(task) {
       task.status = 'done';
       task.finishedAt = Date.now();
       log(task, 'system', '결과물이 준비되었습니다 (out/' + task.id + '.md)');
+      return;
+    }
+    //💻 PC 클로드 실행 — 지시문을 감싸지 않고 작업 폴더에서 직접 돌린다 (영상 제작 등)
+    if (normalizeMode(task.mode) === CLAUDE_EXEC_MODE) {
+      await runClaudeExecTask(task);
+      task.finishedAt = Date.now();
+      if (task.status === 'done') log(task, 'system', '결과물이 준비되었습니다 (out/' + task.id + '.md)');
       return;
     }
     //🗣️ 4자 토론 — 제미나이·챗지피티·클로드가 라운드를 돌며 서로 반박하고 의장이 합의안을 쓴다
@@ -2839,6 +3209,13 @@ async function executeTask(task) {
   } catch (err) {
     task.status = 'error';
     task.error = String(err.message || err);
+    if (normalizeMode(task.mode) === CLAUDE_EXEC_MODE && !task.deliverable) {
+      task.deliverable = {
+        title: task.title,
+        author: 'claude',
+        body: `❌ PC 클로드 실행을 시작하지 못했습니다.\n\n${task.error}`,
+      };
+    }
     log(task, 'system', `작업 실패: ${task.error}`);
   } finally {
     try {
@@ -2881,6 +3258,7 @@ function createTask(prompt, title, options = {}) {
     mode,
     syncOptions: options.sync && typeof options.sync === 'object' ? options.sync : null,
     debate: options.debate && typeof options.debate === 'object' ? options.debate : null,
+    exec: mode === CLAUDE_EXEC_MODE ? parseExecOptions(options.exec) : null,
     source: options.source || 'pc',
     syncId: options.syncId || null,
     claudeSkipped: false,
@@ -2905,6 +3283,14 @@ function createTask(prompt, title, options = {}) {
   }
   if (mode === DEBATE_MODE) {
     log(task, 'system', '4자 토론 — 제미나이·챗지피티·클로드가 라운드로 주고받고 의장이 합의안을 정리합니다');
+  }
+  if (mode === CLAUDE_EXEC_MODE) {
+    const exec = task.exec || parseExecOptions(null);
+    log(
+      task,
+      'system',
+      `PC 클로드 실행 모드 — 폴더 \`${exec.cwd || `클로드코드_\\${exec.folder}`}\` 에서 지시문을 그대로 실행합니다 (제한 ${Math.round(exec.timeoutMs / 60000)}분)`,
+    );
   }
   return enqueue(task);
 }
@@ -3166,9 +3552,14 @@ async function remoteOutboxStatus(id) {
   if (!found) return null;
   try {
     const parsed = JSON.parse(found.text);
-    return { status: String(parsed?.status || ''), at: parsed?.finishedAt || parsed?.receivedAt || null };
+    return {
+      status: String(parsed?.status || ''),
+      at: parsed?.finishedAt || parsed?.receivedAt || null,
+      mode: parsed?.mode || null,
+      bridgeVersion: parsed?.bridgeVersion || null,
+    };
   } catch {
-    return { status: 'unreadable', at: null };
+    return { status: 'unreadable', at: null, mode: null, bridgeVersion: null };
   }
 }
 
@@ -3221,6 +3612,7 @@ async function readInboxItem(item) {
       mode: item?.mode || (item?.preset === 'kanji' ? KANJI_MODE : item?.preset === 'kanji-pic' ? PIC_MODE : null),
       sync: item?.sync && typeof item.sync === 'object' ? item.sync : null,
       debate: item?.debate && typeof item.debate === 'object' ? item.debate : null,
+      exec: item?.exec && typeof item.exec === 'object' ? item.exec : null,
     },
   };
 }
@@ -3241,12 +3633,6 @@ async function syncTick(manual = false) {
     for (const entry of entries) {
       const id = entry.name.replace(/\.json$/i, '');
       if (!id || syncState.processed[id]) continue;
-      const done = await remoteOutboxStatus(id).catch(() => null);
-      if (done && (done.status === 'done' || done.status === 'error')) {
-        syncState.processed[id] = { at: nowIso(), status: done.status, taskId: null };
-        await saveSyncState();
-        continue;
-      }
       const file = await remoteRead(entry.path);
       if (!file) continue;
       let item = {};
@@ -3264,6 +3650,21 @@ async function syncTick(manual = false) {
         await saveSyncState();
         console.log(`[sync] ${entry.path} 에 prompt 가 없습니다`);
         continue;
+      }
+      // 2026-12-04: 같은 id 의 결과가 이미 있어도 "다른 모드로 잘못 끝난 결과"면 다시 집는다.
+      //   (예: 구버전 브릿지가 `claude-exec` 를 모른 채 일반 3단계로 돌려 done 을 찍은 경우)
+      const wantMode = normalizeMode(parsed.options?.mode) || null;
+      const done = await remoteOutboxStatus(id).catch(() => null);
+      if (done && (done.status === 'done' || done.status === 'error')) {
+        const sameMode = (done.mode || null) === (wantMode || null);
+        if (sameMode || !wantMode) {
+          syncState.processed[id] = { at: nowIso(), status: done.status, taskId: null };
+          await saveSyncState();
+          continue;
+        }
+        console.log(
+          `[sync] ${id} — 지난 결과가 다른 모드(${done.mode || '없음'}, 브릿지 ${done.bridgeVersion || '?'})로 끝나 다시 실행합니다`,
+        );
       }
       // 먼저 기록해 두어 다음 주기에 두 번 실행되지 않게 한다
       syncState.processed[id] = { at: nowIso(), status: 'queued', taskId: null };
@@ -3661,6 +4062,7 @@ const server = http.createServer(async (req, res) => {
         activeAgents: body.activeAgents,
         mode: body.mode || (body.preset === 'kanji' ? KANJI_MODE : body.preset === 'kanji-pic' ? PIC_MODE : null),
         debate: body.debate,
+        exec: body.exec,
       });
       return json(res, 200, { ok: true, id: task.id, stages: task.stages, skipped: task.skippedAgents });
     }
@@ -3686,6 +4088,7 @@ const server = http.createServer(async (req, res) => {
             skipAgents: Array.isArray(body.skipAgents) ? body.skipAgents : task.skippedAgents,
             activeAgents: body.activeAgents,
             mode: body.mode || task.mode,
+            exec: body.exec || task.exec,
           },
         );
         return json(res, 200, { ok: true, id: next.id, stages: next.stages, skipped: next.skippedAgents });
@@ -3818,6 +4221,7 @@ async function pollInbox() {
         skipAgents: item?.skipAgents,
         activeAgents: item?.activeAgents,
         mode: item?.mode,
+        exec: item?.exec,
       });
       console.log(`[inbox] 작업 등록 ${task.id} — ${task.title}`);
     }
@@ -3829,6 +4233,10 @@ async function pollInbox() {
 /* ───────────── boot ───────────── */
 
 async function boot() {
+  if (CLAUDE_EXEC_SELFTEST) {
+    claudeExecSelftest();
+    return;
+  }
   if (process.argv.includes('--cli-plan-selftest')) {
     cliPlanSelftest();
     return;
