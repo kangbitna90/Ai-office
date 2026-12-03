@@ -67,6 +67,7 @@ import {
   parseStreamEvent,
   resolveWorkDir,
 } from './lib/claude-exec.mjs';
+import { decidePickup } from './lib/mailbox-pickup.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // 1.6.0 — 토론 결과를 저장소 루트 reports/ 에 읽기 좋은 MD·HTML 로도 남긴다 (2026-12-03)
@@ -3632,7 +3633,11 @@ async function syncTick(manual = false) {
     if (pending.length) entries.push(...pending);
     for (const entry of entries) {
       const id = entry.name.replace(/\.json$/i, '');
-      if (!id || syncState.processed[id]) continue;
+      if (!id) continue;
+      const prior = syncState.processed[id];
+      // 이미 처리한 id 는 건너뛴다. 다만 pending 지시는 한 번 더 확인한다 —
+      //   구버전이 잘못 해석해 끝낸 경우 새 브릿지가 다시 집으려면 결과의 mode 를 봐야 한다.
+      if (prior && !(entry.fromPending && !prior.rechecked)) continue;
       const file = await remoteRead(entry.path);
       if (!file) continue;
       let item = {};
@@ -3655,16 +3660,27 @@ async function syncTick(manual = false) {
       //   (예: 구버전 브릿지가 `claude-exec` 를 모른 채 일반 3단계로 돌려 done 을 찍은 경우)
       const wantMode = normalizeMode(parsed.options?.mode) || null;
       const done = await remoteOutboxStatus(id).catch(() => null);
-      if (done && (done.status === 'done' || done.status === 'error')) {
-        const sameMode = (done.mode || null) === (wantMode || null);
-        if (sameMode || !wantMode) {
-          syncState.processed[id] = { at: nowIso(), status: done.status, taskId: null };
-          await saveSyncState();
-          continue;
+      const runningHere = !!(prior && prior.taskId && tasks.has(prior.taskId));
+      const decision = decidePickup({ prior, outbox: done, wantMode, runningHere });
+      if (decision === 'run') {
+        if (prior && done && (done.status === 'done' || done.status === 'error')) {
+          console.log(
+            `[sync] ${id} — 지난 결과가 다른 모드(${done.mode || '없음'}, 브릿지 ${done.bridgeVersion || '?'})로 끝나 다시 실행합니다`,
+          );
         }
-        console.log(
-          `[sync] ${id} — 지난 결과가 다른 모드(${done.mode || '없음'}, 브릿지 ${done.bridgeVersion || '?'})로 끝나 다시 실행합니다`,
-        );
+      } else if (decision === 'skip-record') {
+        syncState.processed[id] = { at: nowIso(), status: done.status, taskId: null, rechecked: true };
+        await saveSyncState();
+        continue;
+      } else if (decision === 'skip-rechecked') {
+        if (prior && !prior.rechecked) {
+          prior.rechecked = true;
+          if (done && (done.status === 'done' || done.status === 'error')) prior.status = done.status;
+          await saveSyncState();
+        }
+        continue;
+      } else {
+        continue;
       }
       // 먼저 기록해 두어 다음 주기에 두 번 실행되지 않게 한다
       syncState.processed[id] = { at: nowIso(), status: 'queued', taskId: null };

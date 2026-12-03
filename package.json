@@ -8,7 +8,7 @@
     "dev": "vite --port 5000 --strictPort",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173 --strictPort",
-    "test": "node --test bridge/lib/win-cmd.test.mjs bridge/lib/gemini-retry.test.mjs bridge/lib/kanji-pic.test.mjs bridge/lib/pic-multimodal.test.mjs bridge/lib/kanji-site-sync.test.mjs bridge/lib/debate.test.mjs bridge/lib/report-export.test.mjs bridge/lib/claude-exec.test.mjs bridge/auto-update.test.mjs"
+    "test": "node --test bridge/lib/win-cmd.test.mjs bridge/lib/gemini-retry.test.mjs bridge/lib/kanji-pic.test.mjs bridge/lib/pic-multimodal.test.mjs bridge/lib/kanji-site-sync.test.mjs bridge/lib/debate.test.mjs bridge/lib/report-export.test.mjs bridge/lib/claude-exec.test.mjs bridge/lib/mailbox-pickup.test.mjs bridge/auto-update.test.mjs"
   },
   "devDependencies": {
     "typescript": "5.6.3",
