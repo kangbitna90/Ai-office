@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>『杜子春』 대본 · 콘티</title>
+<style>
+
+:root{
+  --bg:#faf7f2; --paper:#fffdf9; --ink:#2f2a28; --sub:#6d645c;
+  --line:#e4dcd0; --accent:#8a5a6b; --accent2:#5c6b7a; --chip:#f1e9df;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Hiragino Sans","Yu Gothic",sans-serif;
+  line-height:1.65; font-size:16px; -webkit-text-size-adjust:100%;
+}
+header.top{
+  padding:34px 20px 26px; background:linear-gradient(180deg,#f3ece2,#faf7f2);
+  border-bottom:1px solid var(--line);
+}
+header.top h1{margin:0 0 6px; font-size:1.5rem; letter-spacing:-0.01em}
+header.top p{margin:0; color:var(--sub); font-size:.92rem}
+.wrap{max-width:1080px; margin:0 auto; padding:0 20px}
+nav.toc{
+  position:sticky; top:0; z-index:20; background:rgba(250,247,242,.96);
+  backdrop-filter:blur(6px); border-bottom:1px solid var(--line);
+  display:flex; gap:6px; overflow-x:auto; padding:8px 14px; scrollbar-width:none;
+}
+nav.toc::-webkit-scrollbar{display:none}
+nav.toc a{
+  flex:0 0 auto; text-decoration:none; color:var(--sub); font-size:.85rem;
+  padding:6px 11px; border-radius:999px; background:var(--chip); white-space:nowrap;
+}
+nav.toc a:hover{color:var(--ink)}
+section{padding:34px 0 10px}
+h2.sec{
+  font-size:1.15rem; margin:0 0 16px; padding-bottom:8px; border-bottom:2px solid var(--accent);
+  display:inline-block;
+}
+h3.scene{
+  font-size:1.05rem; margin:30px 0 4px; color:var(--accent);
+}
+h3.scene small{color:var(--sub); font-weight:400; font-size:.8rem; display:block; margin-top:2px}
+p.note{color:var(--sub); font-size:.9rem}
+table{width:100%; border-collapse:collapse; background:var(--paper); font-size:.92rem}
+th,td{border:1px solid var(--line); padding:8px 10px; vertical-align:top; text-align:left}
+th{background:var(--chip); font-weight:600; color:var(--sub); font-size:.82rem; white-space:nowrap}
+td.num{color:var(--sub); font-size:.78rem; text-align:right; white-space:nowrap; width:3em}
+td.jp{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif; line-height:1.75}
+td.kr{color:#3a3431}
+td.kana{font-size:.86rem; color:var(--accent2)}
+td.memo{font-size:.78rem; color:var(--sub)}
+.info td:first-child{width:9em; color:var(--sub); background:#fdfbf7}
+.scene-meta{
+  background:var(--paper); border:1px solid var(--line); border-left:4px solid var(--accent);
+  border-radius:6px; padding:12px 14px; margin:10px 0 14px; font-size:.9rem;
+}
+.scene-meta dl{margin:0; display:grid; grid-template-columns:6.2em 1fr; gap:3px 10px}
+.scene-meta dt{color:var(--sub); font-size:.82rem}
+.scene-meta dd{margin:0}
+details.paste{margin:14px 0 26px; border:1px solid var(--line); border-radius:6px; background:#f7f3ec}
+details.paste summary{
+  cursor:pointer; padding:9px 13px; font-size:.86rem; color:var(--accent); font-weight:600;
+  list-style:none;
+}
+details.paste summary::-webkit-details-marker{display:none}
+details.paste summary::before{content:"▸ "; }
+details.paste[open] summary::before{content:"▾ "}
+details.paste pre{
+  margin:0; padding:12px 14px; border-top:1px dashed var(--line);
+  white-space:pre-wrap; word-break:break-word; font-size:.86rem; line-height:1.9; color:#33383d;
+  font-family:"Hiragino Sans","Yu Gothic",sans-serif;
+}
+.hero-meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+.hero-meta span{
+  background:var(--paper); border:1px solid var(--line); border-radius:999px;
+  padding:4px 11px; font-size:.8rem; color:var(--sub);
+}
+.tag{color:var(--accent); font-weight:600}
+footer{padding:30px 0 60px; color:var(--sub); font-size:.8rem; border-top:1px solid var(--line); margin-top:30px}
+@media (max-width:720px){
+  body{font-size:15px}
+  header.top h1{font-size:1.22rem}
+  table,thead,tbody,tr,td,th{display:block; width:100%}
+  thead{display:none}
+  tr{border:1px solid var(--line); border-radius:8px; margin-bottom:10px; background:var(--paper); overflow:hidden}
+  td{border:none; border-top:1px dashed var(--line); padding:8px 12px}
+  td:first-child{border-top:none; background:var(--chip); font-size:.75rem; text-align:left}
+  td.num{width:auto; text-align:left}
+  td:before{
+    content:attr(data-label); display:block; font-size:.72rem; color:var(--sub); margin-bottom:2px;
+  }
+  .scene-meta dl{grid-template-columns:1fr}
+  .scene-meta dt{margin-top:6px}
+  .info td:first-child{width:auto}
+  .info tr{border:none; border-top:1px dashed var(--line); background:none; margin:0}
+  .info td:first-child{background:var(--chip); border-radius:0}
+}
+@media print{
+  nav.toc{display:none}
+  details.paste{display:block}
+  body{background:#fff}
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+<div class="wrap">
+<h1>『杜子春』 원문 · 한국어 번역 · 낭독대본 · 장면 콘티</h1>
+<p>아쿠타가와 류노스케 (芥川龍之介) · 유튜브 「자면서 듣는 일본어」 낭독 롱폼 제작용</p>
+<div class="hero-meta">
+<span>일본어 <b>9,005</b>자</span>
+<span>유닛 <b>231</b>개</span>
+<span>장면 <b>15</b>개</span>
+<span>예상 낭독 <b>27분</b> (0.9배속 30분)</span>
+<span>출처 아오조라 문고 43015</span>
+</div></div></header>
+<nav class="toc">
+<a href="#overview">개요</a>
+<a href="#howto">사용법</a>
+<a href="#words">오독 주의</a>
+<a href="#board">장면 콘티</a>
+<a href="#script">문장별 대본</a>
+<a href="#sc1">S1</a>
+<a href="#sc2">S2</a>
+<a href="#sc3">S3</a>
+<a href="#sc4">S4</a>
+<a href="#sc5">S5</a>
+<a href="#sc6">S6</a>
+<a href="#sc7">S7</a>
+<a href="#sc8">S8</a>
+<a href="#sc9">S9</a>
+<a href="#sc10">S10</a>
+<a href="#sc11">S11</a>
+<a href="#sc12">S12</a>
+<a href="#sc13">S13</a>
+<a href="#sc14">S14</a>
+<a href="#sc15">S15</a>
+<a href="#check">검수 기록</a>
+</nav>
+<main class="wrap">
+<section id="overview">
+<h2 class="sec">개요</h2>
+<table class="info"><tbody>
+<tr><td>원문 출처</td><td>아오조라 문고(青空文庫) 작품 ID 43015 — <a href="https://www.aozora.gr.jp/cards/000879/card43015.html">図書カード</a></td></tr>
+<tr><td>底本</td><td>「蜘蛛の糸・杜子春」新潮文庫、新潮社 1968년 11월 15일 발행 / 1989년 5월 30일 46쇄</td></tr>
+<tr><td>初出</td><td>「赤い鳥」 1920년(다이쇼 9년) 7월호</td></tr>
+<tr><td>입력·교정</td><td>蒋龍 / noriko saito (아오조라 문고)</td></tr>
+<tr><td>저작권</td><td>아쿠타가와 류노스케 사망 1927년 → 일본·한국 모두 퍼블릭 도메인</td></tr>
+<tr><td>자막 규격</td><td>1920×1080 · 일본어 50px · 한국어 48px · 줄 간격 16px · 「」 없이</td></tr>
+<tr><td>음향</td><td>낭독이 BGM보다 16dB 이상 크게</td></tr>
+</tbody></table>
+</section>
+<section id="howto">
+<h2 class="sec">사용법</h2>
+<p>1. <a href="#board">장면 콘티</a>를 먼저 보고 15개 장면의 색과 구도를 잡습니다.</p>
+<p>2. <a href="#script">문장별 대본</a>에서 씬마다 열리는 <b>통붙여넣기</b> 상자를 펼쳐 AivisSpeech에 통째로 붙여넣고, 씬 단위로 음성을 뽑습니다.</p>
+<p>3. 뽑은 음성을 유닛(자막 한 화면) 단위로 잘라 일본어·한국어 자막과 맞춥니다.</p>
+<p class="note">③ 낭독 텍스트는 <b>전부 히라가나로 푼 것</b>이라 한자 오독이 없습니다. 띄어쓰기는 악센트구 구분, <code>、</code>는 짧은 쉼, <code>。 </code>는 긴 쉼입니다.</p>
+<h3 class="scene">AivisSpeech 설정</h3>
+<ul>
+<li>話速 0.95~1.0 (수면용으로 0.9도 가능. 대신 전체 길이가 늘어납니다)</li>
+<li>ピッチ -0.02 정도만 낮게, 抑揚 1.0 그대로</li>
+<li>音量 -2dB 정도, 마스터에서 BGM보다 16dB 위로</li>
+<li>감정/스타일 프리셋은 「淡々」 계열이나 속삭임 계열을 씬별로 고정</li>
+<li>문장이 2~3유닛에 걸친 곳은 씬 통째로 뽑아 자르는 편이 호흡이 자연스럽습니다</li>
+<li>낭독 텍스트에서 대시(――)는 쉼표로 바꿔 두었습니다</li>
+<li>씬 사이는 편집에서 2초 정적을 넣으세요</li>
+</ul>
+</section>
+<section id="words">
+<h2 class="sec">오독 주의 단어</h2>
+<p class="note">③ 낭독 텍스트에는 이미 히라가나로 반영되어 있습니다. 음성 검수 때 대조용으로 쓰세요.</p>
+<table><thead><tr><th>표기</th><th>읽기</th><th>메모</th></tr></thead><tbody>
+<tr><td>杜子春</td><td>とししゅん</td><td class='memo'>주인공 이름. 「とししゅん」. 전체 231유닛에 66회 등장하므로 가장 중요</td></tr>
+<tr><td>洛陽</td><td>らくよう</td><td class='memo'>도읍 이름</td></tr>
+<tr><td>片目眇</td><td>かためすがめ</td><td class='memo'>眇 단독은 「すがめ」</td></tr>
+<tr><td>峨眉山</td><td>がびさん</td><td class='memo'>「がびざん」아님</td></tr>
+<tr><td>鉄冠子</td><td>てっかんし</td><td class='memo'>노인 신선의 이름</td></tr>
+<tr><td>玄宗皇帝</td><td>げんそうこうてい</td><td class='memo'></td></tr>
+<tr><td>西王母</td><td>せいおうぼ</td><td class='memo'>중국 신화의 여신</td></tr>
+<tr><td>森羅殿</td><td>しんらでん</td><td class='memo'>염라대왕의 전각</td></tr>
+<tr><td>閻魔大王</td><td>えんまだいおう</td><td class='memo'></td></tr>
+<tr><td>闇穴道</td><td>あんけつどう</td><td class='memo'>이승과 지옥 사이의 길</td></tr>
+<tr><td>畜生道</td><td>ちくしょうどう</td><td class='memo'></td></tr>
+<tr><td>土耳古</td><td>トルコ</td><td class='memo'>당시 표기. 가나로 「トルコ」</td></tr>
+<tr><td>四斗樽</td><td>しとだる</td><td class='memo'>「よんとだる」아님</td></tr>
+<tr><td>白蛇</td><td>はくだ</td><td class='memo'>아오조라 문고 후리가나 기준. 「しろへび」아님</td></tr>
+<tr><td>四度</td><td>よたび</td><td class='memo'>「日に四度色の変る牡丹」</td></tr>
+<tr><td>半時</td><td>はんとき</td><td class='memo'>약 1시간. 「はんじ」아님</td></tr>
+<tr><td>三丈</td><td>さんじょう</td><td class='memo'>신장의 키</td></tr>
+<tr><td>突慳貪</td><td>つっけんどん</td><td class='memo'></td></tr>
+<tr><td>未練未釈</td><td>みれんみしゃく</td><td class='memo'>「みれんみしゃく」. 「みしゃく」를 살린다</td></tr>
+<tr><td>御時宜</td><td>おじぎ</td><td class='memo'>절. 「ごじぎ」아님</td></tr>
+<tr><td>咒文</td><td>じゅもん</td><td class='memo'>呪文의 옛 표기</td></tr>
+<tr><td>お母さん</td><td>おっかさん</td><td class='memo'>아오조라 후리가나 그대로. 이 장면의 핵심 감정</td></tr>
+<tr><td>御出で</td><td>おいで</td><td class='memo'>「黙って御出で」</td></tr>
+<tr><td>仰っても</td><td>おっしゃっても</td><td class='memo'></td></tr>
+<tr><td>好い</td><td>いい</td><td class='memo'>「よい」아님. 작품 전체에 반복</td></tr>
+<tr><td>一そ</td><td>いっそ</td><td class='memo'></td></tr>
+<tr><td>忽ち</td><td>たちまち</td><td class='memo'></td></tr>
+<tr><td>漸く</td><td>ようやく</td><td class='memo'></td></tr>
+<tr><td>審しそう</td><td>いぶかしそう</td><td class='memo'>「審」단독으로 「いぶかし」</td></tr>
+<tr><td>柔しい</td><td>やさしい</td><td class='memo'>「やわらかい」아님</td></tr>
+<tr><td>夥しい</td><td>おびただしい</td><td class='memo'></td></tr>
+<tr><td>凄じい</td><td>すさまじい</td><td class='memo'></td></tr>
+<tr><td>爛々</td><td>らんらん</td><td class='memo'></td></tr>
+<tr><td>忽然</td><td>こつぜん</td><td class='memo'></td></tr>
+<tr><td>哮りました</td><td>たけりました</td><td class='memo'>「ほえました」아님</td></tr>
+<tr><td>緊く</td><td>かたく</td><td class='memo'>「眼を緊くつぶる」</td></tr>
+<tr><td>殆</td><td>ほとんど</td><td class='memo'>「たい」아님</td></tr>
+<tr><td>心配をおしでない</td><td>しんぱいをおしでない</td><td class='memo'>「おしでない」＝「なさるな」. 한 덩어리로</td></tr>
+<tr><td>仕合せ</td><td>しあわせ</td><td class='memo'>「しあわせ」</td></tr>
+<tr><td>罩って</td><td>こもって</td><td class='memo'>「声に罩う」</td></tr>
+<tr><td>遇わない</td><td>あわない</td><td class='memo'>「会う」의 옛 표기</td></tr>
+<tr><td>泰山</td><td>たいざん</td><td class='memo'></td></tr>
+<tr><td>麓</td><td>ふもと</td><td class='memo'></td></tr>
+<tr><td>凭せて</td><td>もたせて</td><td class='memo'></td></tr>
+<tr><td>容子</td><td>ようす</td><td class='memo'></td></tr>
+<tr><td>耳環</td><td>みみわ</td><td class='memo'></td></tr>
+<tr><td>御客</td><td>おきゃく</td><td class='memo'></td></tr>
+<tr><td>杯</td><td>さかずき</td><td class='memo'>「はい」아님</td></tr>
+<tr><td>極かいつまんだ</td><td>ごくかいつまんだ</td><td class='memo'></td></tr>
+</tbody></table>
+</section>
+<section id="board">
+<h2 class="sec">1부 · 장면 콘티</h2>
+<p class="note">전체 15장면 · 예상 낭독 27분. 시간은 채널 실측 속도 340자/분, 씬 사이 2초 정적 포함입니다.</p>
+<div class="scene-meta" style="border-left-color:var(--accent2)"><dl>
+<dt>그림 방식</dt><dd>AI 이미지·3D·SVG·관절 회전 없이 <b>Canvas 붓 터치 코드</b>로만. 장면당 3,000~20,000획 이상, 50fps 이상</dd>
+<dt>색</dt><dd>저채도·저대비. 야경은 남색+달빛 청백, 노을은 보랏빛+연주홍+모래빛. 형광색·순색 원색 금지</dd>
+<dt>레이어</dt><dd>①하늘·먼 산 ②건물·바위 ③인물 ④전경 입자(꽃잎·먼지·비) ⑤자막. 배경은 인물보다 항상 어둡고 흐리게</dd>
+<dt>카메라</dt><dd>한 장면에 한 가지 움직임만. 이동량은 화면 폭 5% 이내, 급격한 줌·회전 금지(Scene 10 찌르는 순간 1회 예외)</dd>
+<dt>자막</dt><dd>화면 하단 1/4 여백 · 일본어 50px · 한국어 48px · 줄 간격 16px · 「」 없이 · 뒤에는 짙은 그라데이션만</dd>
+<dt>검수</dt><dd>장면마다 무작위 5프레임을 캡처해 인체 비례·자막 가림·색 이탈·레이어 어긋남·프레임 간 튐을 눈으로 확인하고 통과할 때까지 다시 그리기</dd>
+</dl></div>
+<h3 class="scene" id="b1">Scene 01. 洛陽の西の門 <small>낙양의 서문 · #1~#12 · 0:00–1:23 (1.4분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #1~#12 (제1장) · 일본어 473자</dd>
+<dt>색감·조명</dt><dd>노을의 보랏빛 → 연주홍 → 모래빛 3단 그라데이션(채도 30% 이하). 상단 #6E5478, 중단 #C08A6A, 하단 #E2C49C. 서쪽에서 오는 낮은 역광, 인물은 반역광 실루엣에 가깝게.</dd>
+<dt>구도·동세</dt><dd>원경 와이드. 성문이 화면 왼쪽 2/3를 차지하고, 두자춘은 오른쪽 1/3 벽에 기대어 작게. 화면 하단 1/4은 자막 여백으로 비우고 짙은 그라데이션을 깔아 자막을 얹는다.</dd>
+<dt>카메라</dt><dd>20초에 걸쳐 아주 느린 우→좌 팬(화면 폭의 3% 이내). 호흡 같은 ±1px 흔들림만. 줌 없음.</dd>
+<dt>사운드·BGM</dt><dd>낮은 현악 드론. 멀리서 수레바퀴·발소리 아주 작게. BGM -26dB, 낭독 -8dB(차이 18dB).</dd>
+<dt>손그림</dt><dd>회벽 질감은 마른 붓 짧은 획 3,000~4,000회, 하늘은 넓은 붓 5~8회로 크게 번지게. 행인은 3~4명만, 얼굴 묘사 없이 붓끝 실루엣.</dd>
+</dl></div>
+<h3 class="scene" id="b2">Scene 02. 片目眇の老人 <small>애꾸눈 노인 · #13~#26 · 1:25–2:47 (1.4분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #13~#26 (제1장) · 일본어 461자</dd>
+<dt>색감·조명</dt><dd>해가 거의 진 상태. 하늘 #6A5470 → #B57C63, 성문 그늘 #2E2530. 노인 얼굴 한쪽에 마지막 주황빛 한 줄만 남긴다.</dd>
+<dt>구도·동세</dt><dd>미디엄 2인 구도. 노인은 왼쪽에서 등을 보이며 오른쪽 아래의 두자춘을 내려다보고(뒤통수·옆얼굴 3/4), 두자춘은 화면 오른쪽 아래에 작게 앉은 자세.</dd>
+<dt>카메라</dt><dd>고정. 대사가 바뀔 때마다 1~2% 푸시인. 노인이 사라진 뒤 빈 화면 1.5초 유지.</dd>
+<dt>사운드·BGM</dt><dd>바람 소리로 전환, 박쥐 날갯짓 2회. BGM은 낮은 피아노 단음 3개.</dd>
+<dt>손그림</dt><dd>노인의 수염·옷자락은 1~2px 선. 프레임마다 1px씩 흔들려 바람을 표현.</dd>
+</dl></div>
+<h3 class="scene" id="b3">Scene 03. 黄金と洛陽の噂 <small>황금과 낙양의 소문 · #27~#39 · 2:49–4:37 (1.8분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #27~#39 (제2장) · 일본어 614자</dd>
+<dt>색감·조명</dt><dd>사치의 장면이지만 채도는 낮게. 등롱·촛불의 따뜻한 주황 #D89A5E, 벽은 어두운 적갈 #4A2F2A, 여인들의 옷은 탁한 비취·자주.</dd>
+<dt>구도·동세</dt><dd>실내 파노라마. 화면 왼쪽에 두자춘과 금잔, 오른쪽에 마술사, 그 뒤로 여인 20명이 반원으로. 시선은 왼쪽에서 오른쪽으로 흐르게 배치.</dd>
+<dt>카메라</dt><dd>느린 좌→우 트래킹(한 화면에 6~8초). 중간에 금잔 클로즈업 1회.</dd>
+<dt>사운드·BGM</dt><dd>피리·거문고 계열의 잔잔한 선율, 웃음소리는 아주 멀고 작게. BGM -22dB.</dd>
+<dt>손그림</dt><dd>촛불 빛은 겹겹의 반투명 붓 터치로. 사람 수가 많으므로 얼굴은 생략하고 옷자락·손동작으로만 표현.</dd>
+</dl></div>
+<h3 class="scene" id="b4">Scene 04. 三年目の春 <small>삼 년째 봄 · #40~#59 · 4:39–6:56 (2.3분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #40~#59 (제2장) · 일본어 776자</dd>
+<dt>색감·조명</dt><dd>탈색되는 계절. 봄의 연두 → 여름의 짙은 초록 → 가을 낙엽(탁한 주황) → 겨울의 회청 #7C8794. 마지막 빈 방은 거의 무채색.</dd>
+<dt>구도·동세</dt><dd>Scene 1과 같은 성문 앵글을 그대로 재사용해 시간의 순환을 보여준다. 중반에 파티장이 비는 3단 몽타주(사람→빈 의자→거미줄).</dd>
+<dt>카메라</dt><dd>고정. 시간 경과는 빛과 색 변화로만. 마지막 8초는 아주 느린 줌아웃.</dd>
+<dt>사운드·BGM</dt><dd>계절마다 바람 소리 질감을 바꾼다(꽃잎→매미→낙엽→눈). BGM은 현악 한 줄기.</dd>
+<dt>손그림</dt><dd>낙엽·눈은 입자 레이어로 200~400개. 낙엽은 붓 한 획씩.</dd>
+</dl></div>
+<h3 class="scene" id="b5">Scene 05. 三度目の問い <small>세 번째 물음 · #60~#85 · 6:58–9:24 (2.4분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #60~#85 (제3장) · 일본어 824자</dd>
+<dt>색감·조명</dt><dd>Scene 2와 같은 구도, 빛만 더 차갑게. 하늘 #4E4A66, 초승달은 가는 청백 #D8DCE6, 성문 그늘 #241E2A.</dd>
+<dt>구도·동세</dt><dd>Scene 2의 구도를 그대로. 두자춘이 이번에는 노인을 똑바로 본다(시선 변화로 성장을 표현). 대사 3분의 1 지점에서 두자춘 눈 클로즈업.</dd>
+<dt>카메라</dt><dd>고정 + 눈 클로즈업 1회(1.5초).</dd>
+<dt>사운드·BGM</dt><dd>거의 무음. 멀리 개 짖는 소리 한 번, BGM 없음.</dd>
+<dt>손그림</dt><dd>초승달은 붓을 거의 마른 상태로 한 획. 달 주변 번짐 3~4겹.</dd>
+</dl></div>
+<h3 class="scene" id="b6">Scene 06. 鉄冠子の弟子 <small>철관자의 제자 · #86~#98 · 9:26–10:53 (1.5분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #86~#98 (제3장) · 일본어 494자</dd>
+<dt>색감·조명</dt><dd>보랏빛 어둠 #33294A + 노인 등 뒤로 옅은 금빛 후광(채도 낮게, 번짐 넓게). 두자춘의 옷은 무채색.</dd>
+<dt>구도·동세</dt><dd>낮게 깔린 로우앵글. 노인은 화면 위쪽 2/3를 차지하고, 두자춘은 하단 1/4에 엎드린 자세. 대나무에 오르는 순간 와이드로 전환.</dd>
+<dt>카메라</dt><dd>천천히 상승하는 틸트업(6초). 대나무 이륙 순간 1회 빠른 트래킹 후 정지.</dd>
+<dt>사운드·BGM</dt><dd>낮은 북소리 1회(노인이 이름을 밝힐 때), 바람. BGM -24dB.</dd>
+<dt>손그림</dt><dd>후광은 큰 붓으로 3~4회 크게. 갑옷·옷깃의 금색 선은 1px.</dd>
+</dl></div>
+<h3 class="scene" id="b7">Scene 07. 春の夕空を飛ぶ <small>봄 저녁 하늘을 날다 · #99~#105 · 10:55–11:27 (0.5분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #99~#105 (제3장) · 일본어 182자</dd>
+<dt>색감·조명</dt><dd>구름 바다 위. 연보라 #8E86B8 → 살구빛 #E7B98F. 아래 세상은 안개에 잠겨 거의 흰색.</dd>
+<dt>구도·동세</dt><dd>화면 가운데를 가로지르는 대나무와 두 사람의 뒷모습. 아래쪽에 점처럼 작아지는 낙양성. 시를 읊는 부분은 노인 옆얼굴 클로즈업으로 전환.</dd>
+<dt>카메라</dt><dd>하강 추적 + 살짝 기울기(5도 이내). 구름은 좌우로 흐르게.</dd>
+<dt>사운드·BGM</dt><dd>바람 소리만, 옷자락 펄럭임. 시 읊는 대목에서 BGM을 아주 낮게 깔아 목소리를 살린다.</dd>
+<dt>손그림</dt><dd>구름은 넓은 붓 10~15회로 크게 번지게, 경계는 지우지 않는다.</dd>
+</dl></div>
+<h3 class="scene" id="b8">Scene 08. 峨眉山の絶壁 <small>아미산의 절벽 · #106~#118 · 11:29–13:00 (1.5분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #106~#118 (제4장) · 일본어 518자</dd>
+<dt>색감·조명</dt><dd>짙은 남색 #1B2340 + 달빛 청백 #C9D6E8. 바위는 거의 검정, 별은 흰 점.</dd>
+<dt>구도·동세</dt><dd>아래에서 올려다보는 로우앵글. 화면 상단 1/3에 북두칠성이 크게(사발 크기 비유를 시각화), 바위 위 작은 인물.</dd>
+<dt>카메라</dt><dd>아주 느린 상승(12초에 화면 높이 5%). 정지 후 별만 미세하게 명멸.</dd>
+<dt>사운드·BGM</dt><dd>소나무 바람 소리(잉잉) 하나. BGM 없음. 정적을 최대한 살린다.</dd>
+<dt>손그림</dt><dd>별은 작은 흰 점 + 4방향 십자 빛. 소나무는 마른 붓으로 거친 선.</dd>
+</dl></div>
+<h3 class="scene" id="b9">Scene 09. 魔性の試し <small>마성의 시험 · #119~#143 · 13:02–16:05 (3.0분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #119~#143 (제4장) · 일본어 1035자</dd>
+<dt>색감·조명</dt><dd>3단 변화: 남색(고요) → 먹색(호랑이·뱀) → 번개 백색 섬광(1~2프레임). 호랑이 눈의 노란 점 두 개만 유일하게 채도 높은 요소.</dd>
+<dt>구도·동세</dt><dd>바위 위 두자춘을 중심으로 호랑이는 왼쪽 아래, 뱀은 오른쪽 위에서 내려오는 대각 구도. 폭풍 파트는 화면 전체가 구름과 비.</dd>
+<dt>카메라</dt><dd>미세한 핸드헬드 흔들림 ±2px. 번개 순간 1프레임 화이트 플래시(과하지 않게 60% 투명도).</dd>
+<dt>사운드·BGM</dt><dd>저음 심장박동(50~60bpm), 천둥은 낭독보다 6dB 낮게. 비명·괴성 없음.</dd>
+<dt>손그림</dt><dd>호랑이 털은 짧은 획 4,000~6,000회. 뱀 비늘은 점묘. 비는 대각선 짧은 획 레이어 2장.</dd>
+</dl></div>
+<h3 class="scene" id="b10">Scene 10. 神将と一突き <small>신장과 한 번의 찌르기 · #144~#161 · 16:07–18:23 (2.3분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #144~#161 (제4장) · 일본어 772자</dd>
+<dt>색감·조명</dt><dd>먹색 하늘 + 금색 테두리 빛 #C9A24A. 신병들은 어두운 실루엣의 무리, 개별 묘사 없이 실루엣만.</dd>
+<dt>구도·동세</dt><dd>로우앵글, 신장이 하늘을 덮는 구도. 삼지창 끝이 화면 오른쪽 위에서 두자춘 가슴으로. 신병은 하늘 절반을 채우는 점묘.</dd>
+<dt>카메라</dt><dd>찌르는 순간 급격한 푸시인 1회 → 컷 → 정적 와이드(별과 소나무).</dd>
+<dt>사운드·BGM</dt><dd>푸시인 직전 0.5초 무음 → 낮은 울림 1회 → 다시 바람 소리만.</dd>
+<dt>손그림</dt><dd>갑옷 금선은 1px, 하늘 신병은 점 3,000개 내외로 밀도 조절.</dd>
+</dl></div>
+<h3 class="scene" id="b11">Scene 11. 闇穴道と森羅殿 <small>암혈도와 염라전 · #162~#174 · 18:25–20:04 (1.7분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #162~#174 (제5장) · 일본어 562자</dd>
+<dt>색감·조명</dt><dd>영혼이 빠져나오는 장면은 청백 #BFD3DE의 가는 빛줄기. 암혈도는 검은 절벽 + 회청 안개 #5A6B78. 염라전은 어두운 자주 #3A2430 + 등롱의 흐린 주황.</dd>
+<dt>구도·동세</dt><dd>수직 구도. 위에서 아래로 내려가는 시선, 절벽 사이로 떠다니는 영혼. 염라전은 정면 대칭 구도(권위).</dd>
+<dt>카메라</dt><dd>수직 하강 트래킹 → 염라전 앞에서 멈춤. 좌우 대칭 유지.</dd>
+<dt>사운드·BGM</dt><dd>높은 곳의 바람(휘파람 같은), 낮은 웅웅거림. BGM 최소.</dd>
+<dt>손그림</dt><dd>안개는 반투명 붓 5~8겹. 전각 기둥은 곧은 선, 등롱 빛만 번지게.</dd>
+</dl></div>
+<h3 class="scene" id="b12">Scene 12. 地獄の責苦 <small>지옥의 고문 · #175~#186 · 20:06–21:51 (1.7분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #175~#186 (제5장) · 일본어 592자</dd>
+<dt>색감·조명</dt><dd>불꽃의 주홍 #B5502F vs 얼음의 청록 #4E7C86. 자극적이지 않게 실루엣 위주, 피는 붉은 안개로만 암시.</dd>
+<dt>구도·동세</dt><dd>짧은 컷 4~5개: 검산 실루엣 → 불꽃 속 형체 → 얼음 바다 → 채찍 → 다시 염라전. 인물은 항상 작게, 고통은 그림자로.</dd>
+<dt>카메라</dt><dd>컷마다 고정. 마지막 컷만 아주 느린 줌아웃.</dd>
+<dt>사운드·BGM</dt><dd>낮은 웅웅거림과 멀리서 끓는 소리. 비명 대신 바람 소리로 대체.</dd>
+<dt>손그림</dt><dd>불꽃은 큰 붓 3~4겹, 얼음은 각진 선. 두 색이 화면에서 만나지 않게 컷으로 분리.</dd>
+</dl></div>
+<h3 class="scene" id="b13">Scene 13. 母の声 <small>어머니의 목소리 · #187~#213 · 21:53–24:54 (3.0분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #187~#213 (제5장) · 일본어 1028자</dd>
+<dt>색감·조명</dt><dd>지옥의 붉은 기운이 서서히 빠지며 회백색 #B9B4AE로. 부모 말의 눈에만 아주 옅은 물빛. 마지막에 눈물 한 방울만 밝게.</dd>
+<dt>구도·동세</dt><dd>누운 두 말의 머리 클로즈업과 두자춘의 뒷모습을 번갈아. 마지막에 두자춘 얼굴 정면, 눈물이 떨어지는 순간.</dd>
+<dt>카메라</dt><dd>천천히 다가가는 달리 인(8초). 마지막 대사에서 컷 → 1.5초 암전.</dd>
+<dt>사운드·BGM</dt><dd>BGM 거의 없음. 어머니 목소리는 가까이(낭독과 같은 크기). 마지막에 숨소리만.</dd>
+<dt>손그림</dt><dd>말의 갈기·눈물은 가는 붓 1px. 이 장면은 전체 획 수를 줄여 여백을 살린다.</dd>
+</dl></div>
+<h3 class="scene" id="b14">Scene 14. 洛陽の西の門 <small>낙양의 서문, 다시 · #214~#224 · 24:56–26:12 (1.3분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #214~#224 (제6장) · 일본어 432자</dd>
+<dt>색감·조명</dt><dd>Scene 1과 완전히 같은 팔레트(상단 #6E5478, 중단 #C08A6A, 하단 #E2C49C). 다만 빛이 아주 조금 더 따뜻하고 부드럽게.</dd>
+<dt>구도·동세</dt><dd>Scene 1과 동일한 구도·인물 위치. 노인만 화면 왼쪽에 새로 서 있다. 관객이 '돌아왔다'를 즉시 느끼게 하는 것이 목적.</dd>
+<dt>카메라</dt><dd>완전 고정. 흔들림도 없음.</dd>
+<dt>사운드·BGM</dt><dd>Scene 1과 같은 드론이지만 한 음 위로. 수레바퀴 소리는 더 가깝게.</dd>
+<dt>손그림</dt><dd>Scene 1의 배경 레이어를 그대로 쓰되 빛만 다시 칠한다(재사용 원칙).</dd>
+</dl></div>
+<h3 class="scene" id="b15">Scene 15. 桃の花の家 <small>복숭아꽃 핀 집 · #225~#231 · 26:14–26:57 (0.7분)</small></h3>
+<div class="scene-meta"><dl>
+<dt>범위</dt><dd>유닛 #225~#231 (제6장) · 일본어 242자</dd>
+<dt>색감·조명</dt><dd>엔딩에서 화면이 밝아진다. 연분홍 #E9C6C4 + 연두 #A9BE8E, 채도 낮게. 마지막 3초는 꽃잎만 날리는 빈 화면.</dd>
+<dt>구도·동세</dt><dd>노인의 뒷모습이 화면 오른쪽으로 멀어지고, 두자춘이 왼쪽에 남는다. 이후 복숭아꽃 언덕과 집 한 채(원경).</dd>
+<dt>카메라</dt><dd>뒤에서 천천히 멀어지는 달리 아웃(10초). 마지막 3초 정지.</dd>
+<dt>사운드·BGM</dt><dd>BGM이 처음으로 조금 밝아진다(그래도 잔잔하게). 마지막에 꽃잎 바람 소리.</dd>
+<dt>손그림</dt><dd>꽃잎은 300~500개 입자, 각각 붓 한 획. 집은 작게, 지붕 두 획이면 충분.</dd>
+</dl></div>
+</section>
+<section id="script">
+<h2 class="sec">2부 · 문장별 대본</h2>
+<p class="note">한 유닛이 자막 한 화면입니다. ①은 「」를 뺀 자막용 원문, ②는 자막용 한국어, ③은 AivisSpeech에 그대로 붙여넣는 낭독 텍스트입니다.</p>
+<h3 class="scene" id="sc1">Scene 01. 洛陽の西の門 <small>낙양의 서문 · #1~#12</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 01)</summary><pre>
+ある、はるの ひぐれです。
+とうの みやこ らくようの にしの もんの したに、ぼんやり そらを あおいでいる、ひとりの わかものが ありました。
+わかものは なを とししゅんと いって、もとは かねもちの むすこでしたが、
+いまは ざいさんを つかいづくして、そのひの くらしにも こまる くらい、あわれな みぶんに なっているのです。
+なんしろ そのころ らくようと いえば、てんかに ならぶ ものの ない、はんじょうを きわめた みやこですから、おうらいには まだ しっきりなく、ひとや くるまが とおっていました。
+もんいっぱいに あたっている、あぶらの ような ゆうひの ひかりの なかに、ろうじんの かぶった しゃの ぼうしや、トルコの おんなの きんの みみわや、しろうまに かざった いろいとの たづなが、
+たえず ながれて いく ようすは、まるで えの ような うつくしさです。
+しかし とししゅんは あいかわらず、もんの かべに みを もたせて、ぼんやり そらばかり ながめて いました。
+そらには、もう ほそい つきが、うらうらと なびいた かすみの なかに、まるで つめの あとかと おもう ほど、かすかに しろく うかんで いるのです。
+ひは くれるし、はらは へるし、そのうえ もう どこへ いっても、とめて くれる ところは なさそうだし、
+こんな おもいを して いきて いる くらいなら、いっそ かわへでも みを なげて、しんで しまった ほうが まし かも しれない。
+とししゅんは ひとり さっきから、こんな とりとめも ない ことを おもいめぐらして いたのです。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">1</td><td class="jp" data-label="日本語">或春の日暮です。</td><td class="kr" data-label="한국어">어느 봄날 해질녘이었습니다.</td><td class="kana" data-label="読み">ある、はるの ひぐれです。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">2</td><td class="jp" data-label="日本語">唐の都洛陽の西の門の下に、ぼんやり空を仰いでいる、一人の若者がありました。</td><td class="kr" data-label="한국어">당나라 도읍 낙양의 서쪽 성문 아래, 멍하니 하늘을 올려다보고 있는 한 젊은이가 있었습니다.</td><td class="kana" data-label="読み">とうの みやこ らくようの にしの もんの したに、ぼんやり そらを あおいでいる、ひとりの わかものが ありました。</td><td class="memo" data-label="메모">洛陽＝らくよう（地名）</td></tr>
+<tr><td class="num" data-label="번호">3</td><td class="jp" data-label="日本語">若者は名を杜子春といって、元は金持の息子でしたが、</td><td class="kr" data-label="한국어">젊은이의 이름은 두자춘이었습니다. 본래는 부잣집 아들이었지만</td><td class="kana" data-label="読み">わかものは なを とししゅんと いって、もとは かねもちの むすこでしたが、</td><td class="memo" data-label="메모">杜子春＝とししゅん</td></tr>
+<tr><td class="num" data-label="번호">4</td><td class="jp" data-label="日本語">今は財産を費い尽して、その日の暮しにも困る位、憐な身分になっているのです。</td><td class="kr" data-label="한국어">지금은 재산을 다 탕진해, 그날그날 먹고살기도 어려울 만큼 가련한 신세가 되어 있었습니다.</td><td class="kana" data-label="読み">いまは ざいさんを つかいづくして、そのひの くらしにも こまる くらい、あわれな みぶんに なっているのです。</td><td class="memo" data-label="메모">費い尽して＝つかいづくして／憐な＝あわれな</td></tr>
+<tr><td class="num" data-label="번호">5</td><td class="jp" data-label="日本語">何しろその頃洛陽といえば、天下に並ぶもののない、繁昌を極めた都ですから、往来にはまだしっきりなく、人や車が通っていました。</td><td class="kr" data-label="한국어">어쨌든 그 시절 낙양이라면 천하에 견줄 데 없는 번성한 도읍이었으므로, 거리에는 아직 끊임없이 사람과 수레가 다니고 있었습니다.</td><td class="kana" data-label="読み">なんしろ そのころ らくようと いえば、てんかに ならぶ ものの ない、はんじょうを きわめた みやこですから、おうらいには まだ しっきりなく、ひとや くるまが とおっていました。</td><td class="memo" data-label="메모">繁昌＝はんじょう／往来＝おうらい</td></tr>
+<tr><td class="num" data-label="번호">6</td><td class="jp" data-label="日本語">門一ぱいに当っている、油のような夕日の光の中に、老人のかぶった紗の帽子や、土耳古の女の金の耳環や、白馬に飾った色糸の手綱が、</td><td class="kr" data-label="한국어">성문 가득 내리쬐는 기름 같은 석양 빛 속으로, 노인이 쓴 사(紗) 모자와 터키 여인의 금 귀걸이와 흰 말에 채운 오색 실 고삐가</td><td class="kana" data-label="読み">もんいっぱいに あたっている、あぶらの ような ゆうひの ひかりの なかに、ろうじんの かぶった しゃの ぼうしや、トルコの おんなの きんの みみわや、しろうまに かざった いろいとの たづなが、</td><td class="memo" data-label="메모">土耳古＝トルコ（当て字）／耳環＝みみわ／手綱＝たづな</td></tr>
+<tr><td class="num" data-label="번호">7</td><td class="jp" data-label="日本語">絶えず流れて行く容子は、まるで画のような美しさです。</td><td class="kr" data-label="한국어">끊임없이 흘러가는 모습은 마치 그림처럼 아름다웠습니다.</td><td class="kana" data-label="読み">たえず ながれて いく ようすは、まるで えの ような うつくしさです。</td><td class="memo" data-label="메모">容子＝ようす</td></tr>
+<tr><td class="num" data-label="번호">8</td><td class="jp" data-label="日本語">しかし杜子春は相変らず、門の壁に身を凭せて、ぼんやり空ばかり眺めていました。</td><td class="kr" data-label="한국어">그러나 두자춘은 여전히 성문 벽에 몸을 기댄 채 멍하니 하늘만 바라보고 있었습니다.</td><td class="kana" data-label="読み">しかし とししゅんは あいかわらず、もんの かべに みを もたせて、ぼんやり そらばかり ながめて いました。</td><td class="memo" data-label="메모">凭せて＝もたせて</td></tr>
+<tr><td class="num" data-label="번호">9</td><td class="jp" data-label="日本語">空には、もう細い月が、うらうらと靡いた霞の中に、まるで爪の痕かと思う程、かすかに白く浮んでいるのです。</td><td class="kr" data-label="한국어">하늘에는 가느다란 달이 물결처럼 나부낀 아지랑이 속에, 마치 손톱자국인가 싶을 만큼 희미하게 떠 있었습니다.</td><td class="kana" data-label="読み">そらには、もう ほそい つきが、うらうらと なびいた かすみの なかに、まるで つめの あとかと おもう ほど、かすかに しろく うかんで いるのです。</td><td class="memo" data-label="메모">靡いた＝なびいた／霞＝かすみ／痕＝あと</td></tr>
+<tr><td class="num" data-label="번호">10</td><td class="jp" data-label="日本語">日は暮れるし、腹は減るし、その上もうどこへ行っても、泊めてくれる所はなさそうだし――</td><td class="kr" data-label="한국어">해는 지고 배는 고프고, 게다가 이제 어디를 가도 재워 줄 곳은 없을 것 같고――</td><td class="kana" data-label="読み">ひは くれるし、はらは へるし、そのうえ もう どこへ いっても、とめて くれる ところは なさそうだし、</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">11</td><td class="jp" data-label="日本語">こんな思いをして生きている位なら、一そ川へでも身を投げて、死んでしまった方がましかも知れない。</td><td class="kr" data-label="한국어">이런 꼴로 살 바에야, 차라리 강에라도 몸을 던져 죽는 편이 나을지 모르겠다.</td><td class="kana" data-label="読み">こんな おもいを して いきて いる くらいなら、いっそ かわへでも みを なげて、しんで しまった ほうが まし かも しれない。</td><td class="memo" data-label="메모">一そ＝いっそ</td></tr>
+<tr><td class="num" data-label="번호">12</td><td class="jp" data-label="日本語">杜子春はひとりさっきから、こんな取りとめもないことを思いめぐらしていたのです。</td><td class="kr" data-label="한국어">두자춘은 아까부터 혼자 이런 두서없는 생각을 골똘히 하고 있었습니다.</td><td class="kana" data-label="読み">とししゅんは ひとり さっきから、こんな とりとめも ない ことを おもいめぐらして いたのです。</td><td class="memo" data-label="메모"></td></tr>
+</tbody></table>
+<h3 class="scene" id="sc2">Scene 02. 片目眇の老人 <small>애꾸눈 노인 · #13~#26</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 02)</summary><pre>
+すると どこから やって きたか、とつぜん かれの まえへ あしを とめた、かため すがめの ろうじんが あります。
+それが ゆうひの ひかりを あびて、おおきな かげを もんへ おとすと、じっと とししゅんの かおを みながら、
+おまえは なにを かんがえて いるのだ、と おうへいに こえを かけました。
+わたし ですか。わたしは こんや ねる ところも ないので、どう した ものかと かんがえて いるのです。
+ろうじんの たずねかたが きゅう でしたから、とししゅんは さすがに めを ふせて、おもわず しょうじきな こたえを しました。
+そうか。それは かわいそうだな。
+ろうじんは しばらく なにごとか かんがえて いる ようでしたが、やがて、おうらいに さしている ゆうひの ひかりを ゆびさしながら、
+では おれが いい ことを ひとつ おしえて やろう。
+いま この ゆうひの なかに たって、おまえの かげが ちに うつったら、その あたまに あたる ところを よなかに ほって みるが いい。
+きっと くるま いっぱいの おうごんが うまっている はずだから。
+ほんとう ですか。
+とししゅんは おどろいて、ふせて いた めを あげました。
+ところが さらに ふしぎな ことには、あの ろうじんは どこへ いったか、もう あたりには それらしい、かげも かたちも みあたりません。
+そのかわり そらの つきの いろは まえよりも なお しろく なって、やすみない おうらいの ひとどおりの うえには、もう きの はやい こうもりが にさんびき ひらひら まって いました。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">13</td><td class="jp" data-label="日本語">するとどこからやって来たか、突然彼の前へ足を止めた、片目眇の老人があります。</td><td class="kr" data-label="한국어">그러자 어디서 왔는지, 갑자기 그의 앞에 발을 멈춘 애꾸눈 노인이 있었습니다.</td><td class="kana" data-label="読み">すると どこから やって きたか、とつぜん かれの まえへ あしを とめた、かため すがめの ろうじんが あります。</td><td class="memo" data-label="메모">片目眇＝かためすがめ（一目が不自由なこと）</td></tr>
+<tr><td class="num" data-label="번호">14</td><td class="jp" data-label="日本語">それが夕日の光を浴びて、大きな影を門へ落すと、じっと杜子春の顔を見ながら、</td><td class="kr" data-label="한국어">그 노인이 석양 빛을 받아 성문에 커다란 그림자를 드리우고, 가만히 두자춘의 얼굴을 보며</td><td class="kana" data-label="読み">それが ゆうひの ひかりを あびて、おおきな かげを もんへ おとすと、じっと とししゅんの かおを みながら、</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">15</td><td class="jp" data-label="日本語">お前は何を考えているのだ、と横柄に声をかけました。</td><td class="kr" data-label="한국어">너는 무슨 생각을 하고 있느냐, 하고 거만하게 말을 걸었습니다.</td><td class="kana" data-label="読み">おまえは なにを かんがえて いるのだ、と おうへいに こえを かけました。</td><td class="memo" data-label="메모">横柄＝おうへい</td></tr>
+<tr><td class="num" data-label="번호">16</td><td class="jp" data-label="日本語">私ですか。私は今夜寝る所もないので、どうしたものかと考えているのです。</td><td class="kr" data-label="한국어">저 말입니까? 저는 오늘 밤 잘 곳도 없어서 어찌할까 생각하고 있습니다.</td><td class="kana" data-label="読み">わたし ですか。わたしは こんや ねる ところも ないので、どう した ものかと かんがえて いるのです。</td><td class="memo" data-label="메모">원문 후리가나. 낭독 텍스트는 わたし로 풀어 둠</td></tr>
+<tr><td class="num" data-label="번호">17</td><td class="jp" data-label="日本語">老人の尋ね方が急でしたから、杜子春はさすがに眼を伏せて、思わず正直な答をしました。</td><td class="kr" data-label="한국어">노인이 묻는 말이 갑작스러워서, 두자춘은 저도 모르게 눈을 내리깔고 얼결에 솔직하게 대답했습니다.</td><td class="kana" data-label="読み">ろうじんの たずねかたが きゅう でしたから、とししゅんは さすがに めを ふせて、おもわず しょうじきな こたえを しました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">18</td><td class="jp" data-label="日本語">そうか。それは可哀そうだな。</td><td class="kr" data-label="한국어">그런가. 그것 참 가엾구나.</td><td class="kana" data-label="読み">そうか。それは かわいそうだな。</td><td class="memo" data-label="메모">可哀そう＝かわいそう</td></tr>
+<tr><td class="num" data-label="번호">19</td><td class="jp" data-label="日本語">老人は暫く何事か考えているようでしたが、やがて、往来にさしている夕日の光を指さしながら、</td><td class="kr" data-label="한국어">노인은 잠시 무언가 생각하는 듯하더니, 이윽고 거리에 비치는 석양을 가리키며</td><td class="kana" data-label="読み">ろうじんは しばらく なにごとか かんがえて いる ようでしたが、やがて、おうらいに さしている ゆうひの ひかりを ゆびさしながら、</td><td class="memo" data-label="메모">暫く＝しばらく</td></tr>
+<tr><td class="num" data-label="번호">20</td><td class="jp" data-label="日本語">ではおれが好いことを一つ教えてやろう。</td><td class="kr" data-label="한국어">그럼 내가 좋은 일 하나를 가르쳐 주지.</td><td class="kana" data-label="読み">では おれが いい ことを ひとつ おしえて やろう。</td><td class="memo" data-label="메모">好い＝いい（「よい」ではない）</td></tr>
+<tr><td class="num" data-label="번호">21</td><td class="jp" data-label="日本語">今この夕日の中に立って、お前の影が地に映ったら、その頭に当る所を夜中に掘って見るが好い。</td><td class="kr" data-label="한국어">지금 이 석양 속에 서서 네 그림자가 땅에 비치면, 그 머리에 해당하는 곳을 밤중에 파 보아라.</td><td class="kana" data-label="読み">いま この ゆうひの なかに たって、おまえの かげが ちに うつったら、その あたまに あたる ところを よなかに ほって みるが いい。</td><td class="memo" data-label="메모">夜中＝よなか</td></tr>
+<tr><td class="num" data-label="번호">22</td><td class="jp" data-label="日本語">きっと車に一ぱいの黄金が埋まっている筈だから。</td><td class="kr" data-label="한국어">틀림없이 수레 하나 가득한 황금이 묻혀 있을 테니까.</td><td class="kana" data-label="読み">きっと くるま いっぱいの おうごんが うまっている はずだから。</td><td class="memo" data-label="메모">黄金＝おうごん／筈＝はず</td></tr>
+<tr><td class="num" data-label="번호">23</td><td class="jp" data-label="日本語">ほんとうですか。</td><td class="kr" data-label="한국어">정말입니까?</td><td class="kana" data-label="読み">ほんとう ですか。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">24</td><td class="jp" data-label="日本語">杜子春は驚いて、伏せていた眼を挙げました。</td><td class="kr" data-label="한국어">두자춘은 놀라서 내리깔았던 눈을 들었습니다.</td><td class="kana" data-label="読み">とししゅんは おどろいて、ふせて いた めを あげました。</td><td class="memo" data-label="메모">挙げました＝あげました</td></tr>
+<tr><td class="num" data-label="번호">25</td><td class="jp" data-label="日本語">ところが更に不思議なことには、あの老人はどこへ行ったか、もうあたりにはそれらしい、影も形も見当りません。</td><td class="kr" data-label="한국어">그런데 더욱 이상하게도, 그 노인은 어디로 갔는지 주위에는 그럴 만한 그림자도 모습도 보이지 않았습니다.</td><td class="kana" data-label="読み">ところが さらに ふしぎな ことには、あの ろうじんは どこへ いったか、もう あたりには それらしい、かげも かたちも みあたりません。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">26</td><td class="jp" data-label="日本語">その代り空の月の色は前よりも猶白くなって、休みない往来の人通りの上には、もう気の早い蝙蝠が二三匹ひらひら舞っていました。</td><td class="kr" data-label="한국어">그 대신 하늘의 달빛은 전보다 더욱 하얗게 되었고, 쉴 새 없는 거리 사람들 위로는 벌써 성급한 박쥐 두어 마리가 팔랑팔랑 날고 있었습니다.</td><td class="kana" data-label="読み">そのかわり そらの つきの いろは まえよりも なお しろく なって、やすみない おうらいの ひとどおりの うえには、もう きの はやい こうもりが にさんびき ひらひら まって いました。</td><td class="memo" data-label="메모">猶＝なお／蝙蝠＝こうもり／二三匹＝にさんびき</td></tr>
+</tbody></table>
+<h3 class="scene" id="sc3">Scene 03. 黄金と洛陽の噂 <small>황금과 낙양의 소문 · #27~#39</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 03)</summary><pre>
+とししゅんは いちにちの うちに、らくようの みやこでも ただ ひとり という おおがねもちに なりました。
+あの ろうじんの ことばどおり、ゆうひに かげを うつして みて、その あたまに あたる ところを、よなかに そっと ほって みたら、おおきな くるまにも あまる くらい、おうごんが ひとやま でて きたのです。
+おおがねもちに なった とししゅんは、すぐに りっぱな うちを かって、げんそう こうていにも まけない くらい、ぜいたくな くらしを しはじめました。
+らんりょうの さけを かわせる やら、けいしゅうの りゅうがんにくを とりよせる やら、ひに よたび いろの かわる ぼたんを にわに うえさせる やら、しろくじゃくを なんば も はなしがいに する やら、
+たまを あつめる やら、にしきを ぬわせる やら、こうぼくの くるまを つくらせる やら、ぞうげの いすを あつらえる やら、
+その ぜいたくを いちいち かいて いては、いつに なっても この はなしが おしまいに ならない くらいです。
+すると こういう うわさを きいて、いままで は みちで ゆきあっても、あいさつ さえ しなかった ともだち などが、あさゆう あそびに やって きました。
+それも いちにち ごとに かずが ふして、はんとし ばかり たつ うちには、らくようの みやこに なを しられた さいしや びじんが おおい なかで、とししゅんの うちへ こない ものは、ひとりも ない くらいに なって しまったのです。
+とししゅんは この おきゃくたちを あいてに、まいにち さかもりを ひらきました。
+その さかもりの また さかんな ことは、なかなか くちには つくされません。
+ごく かいつまんだ だけを おはなし しても、
+とししゅんが きんの さかずきに せいようから きた ぶどうしゅを くんで、てんじくうまれの まほうつかいが かたなを のんで みせる げいに みとれて いると、
+その まわりには にじゅうにんの おんなたちが、じゅうにんは ひすいの はすの はなを、じゅうにんは めのうの ぼたんの はなを、いずれも かみに かざりながら、ふえや ことを ふし おもしろく かなでて いる という けしき なのです。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">27</td><td class="jp" data-label="日本語">杜子春は一日の内に、洛陽の都でも唯一人という大金持になりました。</td><td class="kr" data-label="한국어">두자춘은 하루 만에 낙양에서도 둘도 없는 큰 부자가 되었습니다.</td><td class="kana" data-label="読み">とししゅんは いちにちの うちに、らくようの みやこでも ただ ひとり という おおがねもちに なりました。</td><td class="memo" data-label="메모">唯一人＝ただひとり</td></tr>
+<tr><td class="num" data-label="번호">28</td><td class="jp" data-label="日本語">あの老人の言葉通り、夕日に影を映して見て、その頭に当る所を、夜中にそっと掘って見たら、大きな車にも余る位、黄金が一山出て来たのです。</td><td class="kr" data-label="한국어">그 노인의 말대로, 석양에 그림자를 비춰 보고 그 머리에 해당하는 곳을 밤중에 살며시 파 보았더니, 큰 수레에도 넘칠 만큼 황금이 산더미같이 나왔습니다.</td><td class="kana" data-label="読み">あの ろうじんの ことばどおり、ゆうひに かげを うつして みて、その あたまに あたる ところを、よなかに そっと ほって みたら、おおきな くるまにも あまる くらい、おうごんが ひとやま でて きたのです。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">29</td><td class="jp" data-label="日本語">大金持になった杜子春は、すぐに立派な家を買って、玄宗皇帝にも負けない位、贅沢な暮しをし始めました。</td><td class="kr" data-label="한국어">큰 부자가 된 두자춘은 곧 훌륭한 저택을 사서, 현종 황제에도 뒤지지 않을 만큼 사치스러운 생활을 시작했습니다.</td><td class="kana" data-label="読み">おおがねもちに なった とししゅんは、すぐに りっぱな うちを かって、げんそう こうていにも まけない くらい、ぜいたくな くらしを しはじめました。</td><td class="memo" data-label="메모">玄宗皇帝＝げんそうこうてい／家＝うち</td></tr>
+<tr><td class="num" data-label="번호">30</td><td class="jp" data-label="日本語">蘭陵の酒を買わせるやら、桂州の竜眼肉をとりよせるやら、日に四度色の変る牡丹を庭に植えさせるやら、白孔雀を何羽も放し飼いにするやら、</td><td class="kr" data-label="한국어">난릉의 술을 사들이고, 계주의 용안육을 가져오게 하고, 하루에 네 번 색이 변하는 모란을 뜰에 심게 하고, 흰 공작을 여러 마리 놓아 기르고,</td><td class="kana" data-label="読み">らんりょうの さけを かわせる やら、けいしゅうの りゅうがんにくを とりよせる やら、ひに よたび いろの かわる ぼたんを にわに うえさせる やら、しろくじゃくを なんば も はなしがいに する やら、</td><td class="memo" data-label="메모">蘭陵＝らんりょう／桂州＝けいしゅう／竜眼肉＝りゅうがんにく／四度＝よたび</td></tr>
+<tr><td class="num" data-label="번호">31</td><td class="jp" data-label="日本語">玉を集めるやら、錦を縫わせるやら、香木の車を造らせるやら、象牙の椅子を誂えるやら、</td><td class="kr" data-label="한국어">구슬을 모으고, 비단을 짓게 하고, 향나무 수레를 만들게 하고, 상아 의자를 주문하고,</td><td class="kana" data-label="読み">たまを あつめる やら、にしきを ぬわせる やら、こうぼくの くるまを つくらせる やら、ぞうげの いすを あつらえる やら、</td><td class="memo" data-label="메모">錦＝にしき／香木＝こうぼく／誂える＝あつらえる</td></tr>
+<tr><td class="num" data-label="번호">32</td><td class="jp" data-label="日本語">その贅沢を一々書いていては、いつになってもこの話がおしまいにならない位です。</td><td class="kr" data-label="한국어">그 사치를 하나하나 적고 있으면 아무리 지나도 이 이야기가 끝나지 않을 정도입니다.</td><td class="kana" data-label="読み">その ぜいたくを いちいち かいて いては、いつに なっても この はなしが おしまいに ならない くらいです。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">33</td><td class="jp" data-label="日本語">するとこういう噂を聞いて、今までは路で行き合っても、挨拶さえしなかった友だちなどが、朝夕遊びにやって来ました。</td><td class="kr" data-label="한국어">그러자 이런 소문을 듣고, 지금까지는 길에서 마주쳐도 인사조차 하지 않던 친구들이 아침저녁으로 놀러 왔습니다.</td><td class="kana" data-label="読み">すると こういう うわさを きいて、いままで は みちで ゆきあっても、あいさつ さえ しなかった ともだち などが、あさゆう あそびに やって きました。</td><td class="memo" data-label="메모">噂＝うわさ／路＝みち</td></tr>
+<tr><td class="num" data-label="번호">34</td><td class="jp" data-label="日本語">それも一日毎に数が増して、半年ばかり経つ内には、洛陽の都に名を知られた才子や美人が多い中で、杜子春の家へ来ないものは、一人もない位になってしまったのです。</td><td class="kr" data-label="한국어">그 수도 날마다 늘어나, 반년쯤 지나는 사이에 낙양에서 이름난 재자와 미인 중 두자춘의 집에 오지 않는 사람이 하나도 없을 정도가 되었습니다.</td><td class="kana" data-label="読み">それも いちにち ごとに かずが ふして、はんとし ばかり たつ うちには、らくようの みやこに なを しられた さいしや びじんが おおい なかで、とししゅんの うちへ こない ものは、ひとりも ない くらいに なって しまったのです。</td><td class="memo" data-label="메모">一日毎＝いちにちごと／才子＝さいし</td></tr>
+<tr><td class="num" data-label="번호">35</td><td class="jp" data-label="日本語">杜子春はこの御客たちを相手に、毎日酒盛りを開きました。</td><td class="kr" data-label="한국어">두자춘은 이 손님들을 상대로 날마다 술잔치를 열었습니다.</td><td class="kana" data-label="読み">とししゅんは この おきゃくたちを あいてに、まいにち さかもりを ひらきました。</td><td class="memo" data-label="메모">御客＝おきゃく／酒盛り＝さかもり</td></tr>
+<tr><td class="num" data-label="번호">36</td><td class="jp" data-label="日本語">その酒盛りの又盛なことは、中々口には尽されません。</td><td class="kr" data-label="한국어">그 술잔치의 성대함은 좀처럼 말로 다 할 수 없습니다.</td><td class="kana" data-label="読み">その さかもりの また さかんな ことは、なかなか くちには つくされません。</td><td class="memo" data-label="메모">又盛＝またさかん／中々＝なかなか</td></tr>
+<tr><td class="num" data-label="번호">37</td><td class="jp" data-label="日本語">極かいつまんだだけをお話しても、</td><td class="kr" data-label="한국어">아주 간추려서 말씀드리더라도,</td><td class="kana" data-label="読み">ごく かいつまんだ だけを おはなし しても、</td><td class="memo" data-label="메모">極＝ごく</td></tr>
+<tr><td class="num" data-label="번호">38</td><td class="jp" data-label="日本語">杜子春が金の杯に西洋から来た葡萄酒を汲んで、天竺生れの魔法使が刀を呑んで見せる芸に見とれていると、</td><td class="kr" data-label="한국어">두자춘이 금잔에 서역에서 온 포도주를 따라, 천축 태생의 마술사가 칼을 삼키는 재주에 넋을 잃고 있는데,</td><td class="kana" data-label="読み">とししゅんが きんの さかずきに せいようから きた ぶどうしゅを くんで、てんじくうまれの まほうつかいが かたなを のんで みせる げいに みとれて いると、</td><td class="memo" data-label="메모">杯＝さかずき／天竺＝てんじく／呑んで＝のんで</td></tr>
+<tr><td class="num" data-label="번호">39</td><td class="jp" data-label="日本語">そのまわりには二十人の女たちが、十人は翡翠の蓮の花を、十人は瑪瑙の牡丹の花を、いずれも髪に飾りながら、笛や琴を節面白く奏しているという景色なのです。</td><td class="kr" data-label="한국어">그 주위에는 스무 명의 여인들이, 열 명은 비취 연꽃을, 열 명은 마노 모란꽃을 모두 머리에 꽂은 채 피리와 거문고를 가락 있게 연주하고 있는 광경이었습니다.</td><td class="kana" data-label="読み">その まわりには にじゅうにんの おんなたちが、じゅうにんは ひすいの はすの はなを、じゅうにんは めのうの ぼたんの はなを、いずれも かみに かざりながら、ふえや ことを ふし おもしろく かなでて いる という けしき なのです。</td><td class="memo" data-label="메모">翡翠＝ひすい／瑪瑙＝めのう／節面白く＝ふしおもしろく</td></tr>
+</tbody></table>
+<h3 class="scene" id="sc4">Scene 04. 三年目の春 <small>삼 년째 봄 · #40~#59</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 04)</summary><pre>
+しかし いくら おおがねもちでも、おかねには さいげんが ありますから、
+さすがに ぜいたくかの とししゅんも、いちねん にねんと たつ うちには、だんだん びんぼうに なりだしました。
+そうすると にんげんは はくじょうな もので、きのうまでは まいにち きた ともだちも、きょうは もんの まえを とおって さえ、あいさつ ひとつ して いきません。
+まして とうとう さんねんめの はる、また とししゅんが いぜんの とおり、いちもんなしに なって みると、
+ひろい らくようの みやこの なかにも、かれに やどを かそう という いえは、いっけんも なく なって しまいました。
+いや、やどを かす どころか、いまでは わんに いっぱいの みずも、めぐんで くれる ものは ないのです。
+そこで かれは あるひの ゆうがた、もういちど あの らくようの にしの もんの したへ いって、ぼんやり そらを ながめながら、とほうに くれて たって いました。
+すると やはり むかしの ように、かため すがめの ろうじんが、どこからか すがたを あらわして、
+おまえは なにを かんがえて いるのだ、と こえを かける では ありませんか。
+とししゅんは ろうじんの かおを みると、はずかしそうに したを むいた まま、しばらくは へんじも しませんでした。
+が、ろうじんは そのひも しんせつそうに、おなじ ことばを くりかえしますから、こちらも まえと おなじ ように、
+わたしは こんや ねる ところも ないので、どう した ものかと かんがえて いるのです、と おそるおそる へんじを しました。
+そうか。それは かわいそうだな。では おれが いい ことを ひとつ おしえて やろう。
+いま この ゆうひの なかへ たって、おまえの かげが ちに うつったら、その むねに あたる ところを よなかに ほって みるが いい。
+きっと くるま いっぱいの おうごんが うまっている はずだから。
+ろうじんは こう いったと おもうと、こんども また ひとごみの なかへ、かきけす ように かくれて しまいました。
+とししゅんは その よくじつから、たちまち てんか だいいちの おおがねもちに かえりました。
+と どうじに あいかわらず、しほうだいな ぜいたくを はじめました。
+にわに さいている ぼたんの はな、その なかに ねむっている しろくじゃく、それから かたなを のんで みせる、てんじくから きた まほうつかい、すべてが むかしの とおりなのです。
+ですから くるま いっぱいに あった、あの おびただしい おうごんも、また さんねん ばかり たつ うちには、すっかり なく なって しまいました。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">40</td><td class="jp" data-label="日本語">しかしいくら大金持でも、御金には際限がありますから、</td><td class="kr" data-label="한국어">그러나 아무리 큰 부자라도 돈에는 한계가 있으므로,</td><td class="kana" data-label="読み">しかし いくら おおがねもちでも、おかねには さいげんが ありますから、</td><td class="memo" data-label="메모">際限＝さいげん</td></tr>
+<tr><td class="num" data-label="번호">41</td><td class="jp" data-label="日本語">さすがに贅沢家の杜子春も、一年二年と経つ内には、だんだん貧乏になり出しました。</td><td class="kr" data-label="한국어">그 사치꾼 두자춘도 한 해 두 해 지나는 사이에 차츰 가난해지기 시작했습니다.</td><td class="kana" data-label="読み">さすがに ぜいたくかの とししゅんも、いちねん にねんと たつ うちには、だんだん びんぼうに なりだしました。</td><td class="memo" data-label="메모">一年二年＝いちねんにねん</td></tr>
+<tr><td class="num" data-label="번호">42</td><td class="jp" data-label="日本語">そうすると人間は薄情なもので、昨日までは毎日来た友だちも、今日は門の前を通ってさえ、挨拶一つして行きません。</td><td class="kr" data-label="한국어">그러자 사람이란 야박한 법이라, 어제까지 날마다 오던 친구도 오늘은 문 앞을 지나가기만 하고 인사 한 번 하지 않습니다.</td><td class="kana" data-label="読み">そうすると にんげんは はくじょうな もので、きのうまでは まいにち きた ともだちも、きょうは もんの まえを とおって さえ、あいさつ ひとつ して いきません。</td><td class="memo" data-label="메모">薄情＝はくじょう／昨日＝きのう</td></tr>
+<tr><td class="num" data-label="번호">43</td><td class="jp" data-label="日本語">ましてとうとう三年目の春、又杜子春が以前の通り、一文無しになって見ると、</td><td class="kr" data-label="한국어">더구나 마침내 삼 년째 봄, 다시 두자춘이 전과 같이 무일푼이 되고 보니,</td><td class="kana" data-label="読み">まして とうとう さんねんめの はる、また とししゅんが いぜんの とおり、いちもんなしに なって みると、</td><td class="memo" data-label="메모">一文無し＝いちもんなし</td></tr>
+<tr><td class="num" data-label="번호">44</td><td class="jp" data-label="日本語">広い洛陽の都の中にも、彼に宿を貸そうという家は、一軒もなくなってしまいました。</td><td class="kr" data-label="한국어">넓은 낙양 도성 안에도 그에게 잠자리를 빌려주려는 집이 한 채도 없어졌습니다.</td><td class="kana" data-label="読み">ひろい らくようの みやこの なかにも、かれに やどを かそう という いえは、いっけんも なく なって しまいました。</td><td class="memo" data-label="메모">宿＝やど／一軒＝いっけん</td></tr>
+<tr><td class="num" data-label="번호">45</td><td class="jp" data-label="日本語">いや、宿を貸すどころか、今では椀に一杯の水も、恵んでくれるものはないのです。</td><td class="kr" data-label="한국어">아니, 잠자리를 빌려주기는커녕, 이제는 사발 하나의 물도 베풀어 주는 이가 없습니다.</td><td class="kana" data-label="読み">いや、やどを かす どころか、いまでは わんに いっぱいの みずも、めぐんで くれる ものは ないのです。</td><td class="memo" data-label="메모">椀＝わん／恵んで＝めぐんで</td></tr>
+<tr><td class="num" data-label="번호">46</td><td class="jp" data-label="日本語">そこで彼は或日の夕方、もう一度あの洛陽の西の門の下へ行って、ぼんやり空を眺めながら、途方に暮れて立っていました。</td><td class="kr" data-label="한국어">그래서 그는 어느 날 저녁, 다시 한번 그 낙양의 서쪽 성문 아래로 가서 멍하니 하늘을 바라보며 어찌할 바를 몰라 서 있었습니다.</td><td class="kana" data-label="読み">そこで かれは あるひの ゆうがた、もういちど あの らくようの にしの もんの したへ いって、ぼんやり そらを ながめながら、とほうに くれて たって いました。</td><td class="memo" data-label="메모">或日＝あるひ／途方に暮れて＝とほうにくれて</td></tr>
+<tr><td class="num" data-label="번호">47</td><td class="jp" data-label="日本語">するとやはり昔のように、片目眇の老人が、どこからか姿を現して、</td><td class="kr" data-label="한국어">그러자 역시 옛날처럼 애꾸눈 노인이 어디선가 모습을 나타내어</td><td class="kana" data-label="読み">すると やはり むかしの ように、かため すがめの ろうじんが、どこからか すがたを あらわして、</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">48</td><td class="jp" data-label="日本語">お前は何を考えているのだ、と声をかけるではありませんか。</td><td class="kr" data-label="한국어">너는 무슨 생각을 하고 있느냐, 하고 말을 거는 것이었습니다.</td><td class="kana" data-label="読み">おまえは なにを かんがえて いるのだ、と こえを かける では ありませんか。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">49</td><td class="jp" data-label="日本語">杜子春は老人の顔を見ると、恥しそうに下を向いたまま、暫くは返事もしませんでした。</td><td class="kr" data-label="한국어">두자춘은 노인의 얼굴을 보자 부끄러운 듯 고개를 숙인 채 한동안 대답도 하지 않았습니다.</td><td class="kana" data-label="読み">とししゅんは ろうじんの かおを みると、はずかしそうに したを むいた まま、しばらくは へんじも しませんでした。</td><td class="memo" data-label="메모">恥しそう＝はずかしそう</td></tr>
+<tr><td class="num" data-label="번호">50</td><td class="jp" data-label="日本語">が、老人はその日も親切そうに、同じ言葉を繰返しますから、こちらも前と同じように、</td><td class="kr" data-label="한국어">그러나 노인은 그날도 친절한 듯 같은 말을 되풀이했으므로, 이쪽도 전과 같이</td><td class="kana" data-label="読み">が、ろうじんは そのひも しんせつそうに、おなじ ことばを くりかえしますから、こちらも まえと おなじ ように、</td><td class="memo" data-label="메모">繰返します＝くりかえします</td></tr>
+<tr><td class="num" data-label="번호">51</td><td class="jp" data-label="日本語">私は今夜寝る所もないので、どうしたものかと考えているのです、と恐る恐る返事をしました。</td><td class="kr" data-label="한국어">저는 오늘 밤 잘 곳도 없어서 어찌할까 생각하고 있습니다, 하고 겁먹은 듯 대답했습니다.</td><td class="kana" data-label="読み">わたしは こんや ねる ところも ないので、どう した ものかと かんがえて いるのです、と おそるおそる へんじを しました。</td><td class="memo" data-label="메모">恐る恐る＝おそるおそる</td></tr>
+<tr><td class="num" data-label="번호">52</td><td class="jp" data-label="日本語">そうか。それは可哀そうだな。ではおれが好いことを一つ教えてやろう。</td><td class="kr" data-label="한국어">그런가. 그것 참 가엾구나. 그럼 내가 좋은 일 하나를 가르쳐 주지.</td><td class="kana" data-label="読み">そうか。それは かわいそうだな。では おれが いい ことを ひとつ おしえて やろう。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">53</td><td class="jp" data-label="日本語">今この夕日の中へ立って、お前の影が地に映ったら、その胸に当る所を夜中に掘って見るが好い。</td><td class="kr" data-label="한국어">지금 이 석양 속에 서서 네 그림자가 땅에 비치면, 그 가슴에 해당하는 곳을 밤중에 파 보아라.</td><td class="kana" data-label="読み">いま この ゆうひの なかへ たって、おまえの かげが ちに うつったら、その むねに あたる ところを よなかに ほって みるが いい。</td><td class="memo" data-label="메모">胸＝むね（一度目は「頭」、二度目は「胸」、三度目は「腹」と変わる）</td></tr>
+<tr><td class="num" data-label="번호">54</td><td class="jp" data-label="日本語">きっと車に一ぱいの黄金が埋まっている筈だから。</td><td class="kr" data-label="한국어">틀림없이 수레 하나 가득한 황금이 묻혀 있을 테니까.</td><td class="kana" data-label="読み">きっと くるま いっぱいの おうごんが うまっている はずだから。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">55</td><td class="jp" data-label="日本語">老人はこう言ったと思うと、今度もまた人ごみの中へ、掻き消すように隠れてしまいました。</td><td class="kr" data-label="한국어">노인은 이렇게 말하자 이번에도 사람들 속으로 흔적도 없이 사라져 버렸습니다.</td><td class="kana" data-label="読み">ろうじんは こう いったと おもうと、こんども また ひとごみの なかへ、かきけす ように かくれて しまいました。</td><td class="memo" data-label="메모">掻き消す＝かきけす</td></tr>
+<tr><td class="num" data-label="번호">56</td><td class="jp" data-label="日本語">杜子春はその翌日から、忽ち天下第一の大金持に返りました。</td><td class="kr" data-label="한국어">두자춘은 그 이튿날부터 홀연히 천하제일의 큰 부자로 돌아갔습니다.</td><td class="kana" data-label="読み">とししゅんは その よくじつから、たちまち てんか だいいちの おおがねもちに かえりました。</td><td class="memo" data-label="메모">忽ち＝たちまち</td></tr>
+<tr><td class="num" data-label="번호">57</td><td class="jp" data-label="日本語">と同時に相変らず、仕放題な贅沢をし始めました。</td><td class="kr" data-label="한국어">동시에 여전히 마음대로 사치를 부리기 시작했습니다.</td><td class="kana" data-label="読み">と どうじに あいかわらず、しほうだいな ぜいたくを はじめました。</td><td class="memo" data-label="메모">仕放題＝しほうだい</td></tr>
+<tr><td class="num" data-label="번호">58</td><td class="jp" data-label="日本語">庭に咲いている牡丹の花、その中に眠っている白孔雀、それから刀を呑んで見せる、天竺から来た魔法使――すべてが昔の通りなのです。</td><td class="kr" data-label="한국어">뜰에 핀 모란꽃, 그 속에서 잠든 흰 공작, 그리고 칼 삼키기를 보여주는 천축에서 온 마술사――모든 것이 옛날과 같았습니다.</td><td class="kana" data-label="読み">にわに さいている ぼたんの はな、その なかに ねむっている しろくじゃく、それから かたなを のんで みせる、てんじくから きた まほうつかい、すべてが むかしの とおりなのです。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">59</td><td class="jp" data-label="日本語">ですから車に一ぱいにあった、あの夥しい黄金も、又三年ばかり経つ内には、すっかりなくなってしまいました。</td><td class="kr" data-label="한국어">그래서 수레 하나 가득이던 그 엄청난 황금도 다시 삼 년쯤 지나는 사이에 흔적도 없이 사라졌습니다.</td><td class="kana" data-label="読み">ですから くるま いっぱいに あった、あの おびただしい おうごんも、また さんねん ばかり たつ うちには、すっかり なく なって しまいました。</td><td class="memo" data-label="메모">夥しい＝おびただしい</td></tr>
+</tbody></table>
+<h3 class="scene" id="sc5">Scene 05. 三度目の問い <small>세 번째 물음 · #60~#85</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 05)</summary><pre>
+おまえは なにを かんがえて いるのだ。
+かため すがめの ろうじんは、さんど とししゅんの まえへ きて、おなじ ことを といかけました。
+もちろん かれは そのときも、らくようの にしの もんの したに、ほそぼそと かすみを やぶっている みかづきの ひかりを ながめながら、ぼんやり たたずんで いたのです。
+わたし ですか。わたしは こんや ねる ところも ないので、どう しようかと おもって いるのです。
+そうか。それは かわいそうだな。では おれが いい ことを おしえて やろう。
+いま この ゆうひの なかへ たって、おまえの かげが ちに うつったら、その はらに あたる ところを よなかに ほって みるが いい。
+きっと くるま いっぱいの、
+ろうじんが ここまで いいかける と、とししゅんは きゅうに てを あげて、その ことばを さえぎりました。
+いや、おかねは もう いらないのです。
+かねは もう いらない。ははあ、では ぜいたくを するには とうとう あきて しまったと みえるな。
+ろうじんは いぶかしそうな めつきを しながら、じっと とししゅんの かおを みつめました。
+なに、ぜいたくに あきたのでは ありません。にんげんと いう ものに あいそが つきたのです。
+とししゅんは ふへいそうな かおを しながら、つっけんどんに こう いいました。
+それは おもしろいな。どうして また にんげんに あいそが つきたのだ。
+にんげんは みな はくじょうです。わたしが おおがねもちに なった ときには、せじも ついしょうも しますけれど、いったん びんぼうに なって ごらんなさい。
+やさしい かお さえも して みせは しません。
+そんな ことを かんがえると、たとい もう いちど おおがねもちに なった ところが、なにも ならない ような きが するのです。
+ろうじんは とししゅんの ことばを きくと、きゅうに にやにや わらいだしました。
+そうか。いや、おまえは わかいものに にあわず、かんしんに ものの わかる おとこだ。
+では これからは びんぼうを しても、やすらかに くらして いく つもりか。
+とししゅんは ちょいと ためらいました。が、すぐに おもいきった めを あげると、うったえる ように ろうじんの かおを みながら、
+それも いまの わたしには できません。
+ですから わたしは あなたの でしに なって、せんじゅつの しゅぎょうを したいと おもうのです。
+いいえ、かくしては いけません。あなたは どうとくの たかい せんにんでしょう。
+せんにんで なければ、ひとよの うちに わたしを てんか だいいちの おおがねもちに する ことは できない はずです。
+どうか わたしの せんせいに なって、ふしぎな せんじゅつを おしえて ください。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">60</td><td class="jp" data-label="日本語">お前は何を考えているのだ。</td><td class="kr" data-label="한국어">너는 무슨 생각을 하고 있느냐.</td><td class="kana" data-label="読み">おまえは なにを かんがえて いるのだ。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">61</td><td class="jp" data-label="日本語">片目眇の老人は、三度杜子春の前へ来て、同じことを問いかけました。</td><td class="kr" data-label="한국어">애꾸눈 노인은 세 번째 두자춘 앞에 와서 같은 것을 물었습니다.</td><td class="kana" data-label="読み">かため すがめの ろうじんは、さんど とししゅんの まえへ きて、おなじ ことを といかけました。</td><td class="memo" data-label="메모">三度＝さんど（「みたび」ではない）</td></tr>
+<tr><td class="num" data-label="번호">62</td><td class="jp" data-label="日本語">勿論彼はその時も、洛陽の西の門の下に、ほそぼそと霞を破っている三日月の光を眺めながら、ぼんやり佇んでいたのです。</td><td class="kr" data-label="한국어">물론 그는 그때도 낙양 서쪽 성문 아래에서, 가냘프게 아지랑이를 뚫고 나온 초승달 빛을 바라보며 멍하니 서 있었습니다.</td><td class="kana" data-label="読み">もちろん かれは そのときも、らくようの にしの もんの したに、ほそぼそと かすみを やぶっている みかづきの ひかりを ながめながら、ぼんやり たたずんで いたのです。</td><td class="memo" data-label="메모">勿論＝もちろん／三日月＝みかづき／佇んで＝たたずんで</td></tr>
+<tr><td class="num" data-label="번호">63</td><td class="jp" data-label="日本語">私ですか。私は今夜寝る所もないので、どうしようかと思っているのです。</td><td class="kr" data-label="한국어">저 말입니까? 저는 오늘 밤 잘 곳도 없어서 어쩌면 좋을까 생각하고 있습니다.</td><td class="kana" data-label="読み">わたし ですか。わたしは こんや ねる ところも ないので、どう しようかと おもって いるのです。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">64</td><td class="jp" data-label="日本語">そうか。それは可哀そうだな。ではおれが好いことを教えてやろう。</td><td class="kr" data-label="한국어">그런가. 그것 참 가엾구나. 그럼 내가 좋은 일 하나를 가르쳐 주지.</td><td class="kana" data-label="読み">そうか。それは かわいそうだな。では おれが いい ことを おしえて やろう。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">65</td><td class="jp" data-label="日本語">今この夕日の中へ立って、お前の影が地に映ったら、その腹に当る所を夜中に掘って見るが好い。</td><td class="kr" data-label="한국어">지금 이 석양 속에 서서 네 그림자가 땅에 비치면, 그 배에 해당하는 곳을 밤중에 파 보아라.</td><td class="kana" data-label="読み">いま この ゆうひの なかへ たって、おまえの かげが ちに うつったら、その はらに あたる ところを よなかに ほって みるが いい。</td><td class="memo" data-label="메모">腹＝はら（三度目で「腹」に変わる）</td></tr>
+<tr><td class="num" data-label="번호">66</td><td class="jp" data-label="日本語">きっと車に一ぱいの――</td><td class="kr" data-label="한국어">틀림없이 수레 하나 가득한――</td><td class="kana" data-label="読み">きっと くるま いっぱいの、</td><td class="memo" data-label="메모">言いかけで遮られる箇所。句点を付けず「、」で切る</td></tr>
+<tr><td class="num" data-label="번호">67</td><td class="jp" data-label="日本語">老人がここまで言いかけると、杜子春は急に手を挙げて、その言葉を遮りました。</td><td class="kr" data-label="한국어">노인이 여기까지 말하려 하자, 두자춘은 갑자기 손을 들어 그 말을 막았습니다.</td><td class="kana" data-label="読み">ろうじんが ここまで いいかける と、とししゅんは きゅうに てを あげて、その ことばを さえぎりました。</td><td class="memo" data-label="메모">遮りました＝さえぎりました</td></tr>
+<tr><td class="num" data-label="번호">68</td><td class="jp" data-label="日本語">いや、お金はもういらないのです。</td><td class="kr" data-label="한국어">아니, 돈은 이제 필요 없습니다.</td><td class="kana" data-label="読み">いや、おかねは もう いらないのです。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">69</td><td class="jp" data-label="日本語">金はもういらない？　ははあ、では贅沢をするにはとうとう飽きてしまったと見えるな。</td><td class="kr" data-label="한국어">돈이 이제 필요 없다? 하하, 그럼 사치하는 데엔 마침내 싫증이 난 모양이군.</td><td class="kana" data-label="読み">かねは もう いらない。ははあ、では ぜいたくを するには とうとう あきて しまったと みえるな。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">70</td><td class="jp" data-label="日本語">老人は審しそうな眼つきをしながら、じっと杜子春の顔を見つめました。</td><td class="kr" data-label="한국어">노인은 의아한 눈으로 두자춘의 얼굴을 뚫어지게 바라보았습니다.</td><td class="kana" data-label="読み">ろうじんは いぶかしそうな めつきを しながら、じっと とししゅんの かおを みつめました。</td><td class="memo" data-label="메모">審しそう＝いぶかしそう</td></tr>
+<tr><td class="num" data-label="번호">71</td><td class="jp" data-label="日本語">何、贅沢に飽きたのじゃありません。人間というものに愛想がつきたのです。</td><td class="kr" data-label="한국어">아니요, 사치에 싫증이 난 게 아닙니다. 인간이라는 것에 정이 떨어진 것입니다.</td><td class="kana" data-label="読み">なに、ぜいたくに あきたのでは ありません。にんげんと いう ものに あいそが つきたのです。</td><td class="memo" data-label="메모">愛想＝あいそ</td></tr>
+<tr><td class="num" data-label="번호">72</td><td class="jp" data-label="日本語">杜子春は不平そうな顔をしながら、突慳貪にこう言いました。</td><td class="kr" data-label="한국어">두자춘은 불만스러운 얼굴로 퉁명스럽게 이렇게 말했습니다.</td><td class="kana" data-label="読み">とししゅんは ふへいそうな かおを しながら、つっけんどんに こう いいました。</td><td class="memo" data-label="메모">突慳貪＝つっけんどん</td></tr>
+<tr><td class="num" data-label="번호">73</td><td class="jp" data-label="日本語">それは面白いな。どうして又人間に愛想が尽きたのだ？</td><td class="kr" data-label="한국어">그거 재미있군. 어째서 또 인간에게 정이 떨어진 거지?</td><td class="kana" data-label="読み">それは おもしろいな。どうして また にんげんに あいそが つきたのだ。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">74</td><td class="jp" data-label="日本語">人間は皆薄情です。私が大金持になった時には、世辞も追従もしますけれど、一旦貧乏になって御覧なさい。</td><td class="kr" data-label="한국어">인간은 모두 야박합니다. 제가 큰 부자가 되었을 때는 아첨도 하고 따르는 척도 하지만, 한번 가난해져 보십시오.</td><td class="kana" data-label="読み">にんげんは みな はくじょうです。わたしが おおがねもちに なった ときには、せじも ついしょうも しますけれど、いったん びんぼうに なって ごらんなさい。</td><td class="memo" data-label="메모">追従＝ついしょう／一旦＝いったん</td></tr>
+<tr><td class="num" data-label="번호">75</td><td class="jp" data-label="日本語">柔しい顔さえもして見せはしません。</td><td class="kr" data-label="한국어">부드러운 낯빛조차 보여주지 않습니다.</td><td class="kana" data-label="読み">やさしい かお さえも して みせは しません。</td><td class="memo" data-label="메모">柔しい＝やさしい</td></tr>
+<tr><td class="num" data-label="번호">76</td><td class="jp" data-label="日本語">そんなことを考えると、たといもう一度大金持になったところが、何にもならないような気がするのです。</td><td class="kr" data-label="한국어">그런 생각을 하면, 설령 다시 큰 부자가 된다 한들 아무 소용도 없을 것 같은 기분이 듭니다.</td><td class="kana" data-label="読み">そんな ことを かんがえると、たとい もう いちど おおがねもちに なった ところが、なにも ならない ような きが するのです。</td><td class="memo" data-label="메모">たとい＝설령</td></tr>
+<tr><td class="num" data-label="번호">77</td><td class="jp" data-label="日本語">老人は杜子春の言葉を聞くと、急ににやにや笑い出しました。</td><td class="kr" data-label="한국어">노인은 두자춘의 말을 듣자 갑자기 히죽히죽 웃기 시작했습니다.</td><td class="kana" data-label="読み">ろうじんは とししゅんの ことばを きくと、きゅうに にやにや わらいだしました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">78</td><td class="jp" data-label="日本語">そうか。いや、お前は若い者に似合わず、感心に物のわかる男だ。</td><td class="kr" data-label="한국어">그런가. 아니, 너는 젊은이답지 않게 참으로 사리를 아는 사내로구나.</td><td class="kana" data-label="読み">そうか。いや、おまえは わかいものに にあわず、かんしんに ものの わかる おとこだ。</td><td class="memo" data-label="메모">似合わず＝にあわず</td></tr>
+<tr><td class="num" data-label="번호">79</td><td class="jp" data-label="日本語">ではこれからは貧乏をしても、安らかに暮して行くつもりか。</td><td class="kr" data-label="한국어">그럼 이제부터는 가난해도 평안하게 살아갈 생각이냐.</td><td class="kana" data-label="読み">では これからは びんぼうを しても、やすらかに くらして いく つもりか。</td><td class="memo" data-label="메모">安らかに＝やすらかに</td></tr>
+<tr><td class="num" data-label="번호">80</td><td class="jp" data-label="日本語">杜子春はちょいとためらいました。が、すぐに思い切った眼を挙げると、訴えるように老人の顔を見ながら、</td><td class="kr" data-label="한국어">두자춘은 잠깐 망설였습니다. 그러나 곧 결심한 눈을 들어, 하소연하듯 노인의 얼굴을 보며</td><td class="kana" data-label="読み">とししゅんは ちょいと ためらいました。が、すぐに おもいきった めを あげると、うったえる ように ろうじんの かおを みながら、</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">81</td><td class="jp" data-label="日本語">それも今の私には出来ません。</td><td class="kr" data-label="한국어">그것도 지금의 저에게는 할 수 없습니다.</td><td class="kana" data-label="読み">それも いまの わたしには できません。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">82</td><td class="jp" data-label="日本語">ですから私はあなたの弟子になって、仙術の修業をしたいと思うのです。</td><td class="kr" data-label="한국어">그러니 저는 당신의 제자가 되어 선술을 수련하고 싶습니다.</td><td class="kana" data-label="読み">ですから わたしは あなたの でしに なって、せんじゅつの しゅぎょうを したいと おもうのです。</td><td class="memo" data-label="메모">弟子＝でし／仙術＝せんじゅつ</td></tr>
+<tr><td class="num" data-label="번호">83</td><td class="jp" data-label="日本語">いいえ、隠してはいけません。あなたは道徳の高い仙人でしょう。</td><td class="kr" data-label="한국어">아니요, 숨기지 마십시오. 당신은 덕이 높은 신선이시지요.</td><td class="kana" data-label="読み">いいえ、かくしては いけません。あなたは どうとくの たかい せんにんでしょう。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">84</td><td class="jp" data-label="日本語">仙人でなければ、一夜の内に私を天下第一の大金持にすることは出来ない筈です。</td><td class="kr" data-label="한국어">신선이 아니라면 하룻밤 사이에 저를 천하제일의 큰 부자로 만들 수는 없을 테니까요.</td><td class="kana" data-label="読み">せんにんで なければ、ひとよの うちに わたしを てんか だいいちの おおがねもちに する ことは できない はずです。</td><td class="memo" data-label="메모">一夜＝ひとよ</td></tr>
+<tr><td class="num" data-label="번호">85</td><td class="jp" data-label="日本語">どうか私の先生になって、不思議な仙術を教えて下さい。</td><td class="kr" data-label="한국어">부디 제 스승이 되어 주십시오. 신비한 선술을 가르쳐 주십시오.</td><td class="kana" data-label="読み">どうか わたしの せんせいに なって、ふしぎな せんじゅつを おしえて ください。</td><td class="memo" data-label="메모"></td></tr>
+</tbody></table>
+<h3 class="scene" id="sc6">Scene 06. 鉄冠子の弟子 <small>철관자의 제자 · #86~#98</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 06)</summary><pre>
+ろうじんは まゆを ひそめた まま、しばらくは だまって、なにごとか かんがえて いる ようでしたが、やがて また にっこり わらいながら、
+いかにも おれは がびさんに すんで いる、てっかんし という せんにんだ。
+はじめ おまえの かおを みた とき、どこか ものわかりが よさそう だったから、にどまで おおがねもちに して やったのだが、
+それほど せんにんに なりたければ、おれの でしに とりたてて やろう、と こころよく ねがいを いれて くれました。
+とししゅんは よろこんだの、よろこばないのでは ありません。
+ろうじんの ことばが まだ おわらない うちに、かれは だいちに ひたいを つけて、なんども てっかんしに おじぎを しました。
+いや、そう おれい などは いって もらうまい。
+いくら おれの でしに した ところが、りっぱな せんにんに なれるか なれないかは、おまえ しだいで きまる ことだからな。
+が、ともかくも まず おれと いっしょに、がびさんの おくへ きて みるが いい。
+おお、さいわい、ここに たけづえが いっぽん おちて いる。では さっそく これへ のって、ひととびに そらを わたると しよう。
+てっかんしは そこに あった あおだけを いっぽん ひろいあげると、くちの うちに じゅもんを となえながら、とししゅんと いっしょに その たけへ、うまにでも のる ように またがりました。
+すると ふしぎでは ありませんか。
+たけづえは たちまち りゅうの ように、いきおい よく おおぞらへ まいあがって、はれわたった はるの ゆうぞらを がびさんの ほうがくへ とんで いきました。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">86</td><td class="jp" data-label="日本語">老人は眉をひそめたまま、暫くは黙って、何事か考えているようでしたが、やがて又にっこり笑いながら、</td><td class="kr" data-label="한국어">노인은 눈썹을 찌푸린 채 한동안 말없이 무언가 생각하는 듯하더니, 이윽고 다시 싱긋 웃으며</td><td class="kana" data-label="読み">ろうじんは まゆを ひそめた まま、しばらくは だまって、なにごとか かんがえて いる ようでしたが、やがて また にっこり わらいながら、</td><td class="memo" data-label="메모">眉＝まゆ</td></tr>
+<tr><td class="num" data-label="번호">87</td><td class="jp" data-label="日本語">いかにもおれは峨眉山に棲んでいる、鉄冠子という仙人だ。</td><td class="kr" data-label="한국어">그렇다, 나는 아미산에 사는 철관자라는 신선이다.</td><td class="kana" data-label="読み">いかにも おれは がびさんに すんで いる、てっかんし という せんにんだ。</td><td class="memo" data-label="메모">峨眉山＝がびさん／鉄冠子＝てっかんし</td></tr>
+<tr><td class="num" data-label="번호">88</td><td class="jp" data-label="日本語">始めお前の顔を見た時、どこか物わかりが好さそうだったから、二度まで大金持にしてやったのだが、</td><td class="kr" data-label="한국어">처음 네 얼굴을 보았을 때 어딘가 사리를 알 것 같아서 두 번이나 큰 부자로 만들어 주었는데,</td><td class="kana" data-label="読み">はじめ おまえの かおを みた とき、どこか ものわかりが よさそう だったから、にどまで おおがねもちに して やったのだが、</td><td class="memo" data-label="메모">二度＝にど</td></tr>
+<tr><td class="num" data-label="번호">89</td><td class="jp" data-label="日本語">それ程仙人になりたければ、おれの弟子にとり立ててやろう、と快く願を容れてくれました。</td><td class="kr" data-label="한국어">그렇게 신선이 되고 싶다면 내 제자로 삼아 주마, 하고 흔쾌히 청을 들어주었습니다.</td><td class="kana" data-label="読み">それほど せんにんに なりたければ、おれの でしに とりたてて やろう、と こころよく ねがいを いれて くれました。</td><td class="memo" data-label="메모">容れて＝いれて</td></tr>
+<tr><td class="num" data-label="번호">90</td><td class="jp" data-label="日本語">杜子春は喜んだの、喜ばないのではありません。</td><td class="kr" data-label="한국어">두자춘은 기쁜 정도가 아니었습니다.</td><td class="kana" data-label="読み">とししゅんは よろこんだの、よろこばないのでは ありません。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">91</td><td class="jp" data-label="日本語">老人の言葉がまだ終らない内に、彼は大地に額をつけて、何度も鉄冠子に御時宜をしました。</td><td class="kr" data-label="한국어">노인의 말이 아직 끝나기도 전에, 그는 땅에 이마를 대고 몇 번이나 철관자에게 절을 했습니다.</td><td class="kana" data-label="読み">ろうじんの ことばが まだ おわらない うちに、かれは だいちに ひたいを つけて、なんども てっかんしに おじぎを しました。</td><td class="memo" data-label="메모">御時宜＝おじぎ（当て字）</td></tr>
+<tr><td class="num" data-label="번호">92</td><td class="jp" data-label="日本語">いや、そう御礼などは言って貰うまい。</td><td class="kr" data-label="한국어">아니, 그렇게 고맙다는 말은 하지 말게.</td><td class="kana" data-label="読み">いや、そう おれい などは いって もらうまい。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">93</td><td class="jp" data-label="日本語">いくらおれの弟子にしたところが、立派な仙人になれるかなれないかは、お前次第で決まることだからな。</td><td class="kr" data-label="한국어">아무리 내 제자로 삼는다 해도, 훌륭한 신선이 될 수 있을지 없을지는 네게 달려 있다.</td><td class="kana" data-label="読み">いくら おれの でしに した ところが、りっぱな せんにんに なれるか なれないかは、おまえ しだいで きまる ことだからな。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">94</td><td class="jp" data-label="日本語">が、ともかくもまずおれと一しょに、峨眉山の奥へ来て見るが好い。</td><td class="kr" data-label="한국어">그러나 어쨌든 먼저 나와 함께 아미산 속으로 들어가 보아라.</td><td class="kana" data-label="読み">が、ともかくも まず おれと いっしょに、がびさんの おくへ きて みるが いい。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">95</td><td class="jp" data-label="日本語">おお、幸、ここに竹杖が一本落ちている。では早速これへ乗って、一飛びに空を渡るとしよう。</td><td class="kr" data-label="한국어">오, 마침 잘됐다. 여기 죽장 하나가 떨어져 있구나. 그럼 어서 이것에 올라 한 번에 하늘을 건너자꾸나.</td><td class="kana" data-label="読み">おお、さいわい、ここに たけづえが いっぽん おちて いる。では さっそく これへ のって、ひととびに そらを わたると しよう。</td><td class="memo" data-label="메모">幸＝さいわい（人名ではなく感嘆）／竹杖＝たけづえ</td></tr>
+<tr><td class="num" data-label="번호">96</td><td class="jp" data-label="日本語">鉄冠子はそこにあった青竹を一本拾い上げると、口の中に咒文を唱えながら、杜子春と一しょにその竹へ、馬にでも乗るように跨りました。</td><td class="kr" data-label="한국어">철관자는 거기 있던 푸른 대나무 하나를 집어 들어 입속으로 주문을 외면서, 두자춘과 함께 그 대나무에 말이라도 타듯 걸터앉았습니다.</td><td class="kana" data-label="読み">てっかんしは そこに あった あおだけを いっぽん ひろいあげると、くちの うちに じゅもんを となえながら、とししゅんと いっしょに その たけへ、うまにでも のる ように またがりました。</td><td class="memo" data-label="메모">咒文＝じゅもん（呪文の旧字）／跨りました＝またがりました</td></tr>
+<tr><td class="num" data-label="번호">97</td><td class="jp" data-label="日本語">すると不思議ではありませんか。</td><td class="kr" data-label="한국어">그러자 이상하지 않습니까.</td><td class="kana" data-label="読み">すると ふしぎでは ありませんか。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">98</td><td class="jp" data-label="日本語">竹杖は忽ち竜のように、勢よく大空へ舞い上って、晴れ渡った春の夕空を峨眉山の方角へ飛んで行きました。</td><td class="kr" data-label="한국어">죽장은 홀연히 용처럼 힘차게 큰 하늘로 솟아올라, 맑게 갠 봄 저녁 하늘을 아미산 방향으로 날아갔습니다.</td><td class="kana" data-label="読み">たけづえは たちまち りゅうの ように、いきおい よく おおぞらへ まいあがって、はれわたった はるの ゆうぞらを がびさんの ほうがくへ とんで いきました。</td><td class="memo" data-label="메모">竜＝りゅう（「たつ」ではない）／勢よく＝いきおいよく</td></tr>
+</tbody></table>
+<h3 class="scene" id="sc7">Scene 07. 春の夕空を飛ぶ <small>봄 저녁 하늘을 날다 · #99~#105</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 07)</summary><pre>
+とししゅんは きもを つぶしながら、おそるおそる したを みおろしました。
+が、したには ただ あおい やまやまが ゆうあかりの そこに みえる ばかりで、あの らくようの みやこの にしの もんは、とうに かすみに まぎれたので しょう、どこを さがしても みあたりません。
+その うちに てっかんしは、しろい びんの けを かぜに ふかせて、たかだかに うたを うたいだしました。
+あしたに ほっかい に あそび、くれには そうご。
+しゅうりの せいだ、たんき そ なり。
+みたび がくよう に いれども、ひと しらず。
+ろうぎん して、ひかす どうていこ。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">99</td><td class="jp" data-label="日本語">杜子春は胆をつぶしながら、恐る恐る下を見下しました。</td><td class="kr" data-label="한국어">두자춘은 혼이 빠질 듯 놀라며 겁먹은 듯 아래를 내려다보았습니다.</td><td class="kana" data-label="読み">とししゅんは きもを つぶしながら、おそるおそる したを みおろしました。</td><td class="memo" data-label="메모">胆をつぶしながら＝きもをつぶしながら</td></tr>
+<tr><td class="num" data-label="번호">100</td><td class="jp" data-label="日本語">が、下には唯青い山々が夕明りの底に見えるばかりで、あの洛陽の都の西の門は、（とうに霞に紛れたのでしょう）どこを探しても見当りません。</td><td class="kr" data-label="한국어">그러나 아래에는 다만 푸른 산들이 저녁놀 아래 보일 뿐, 그 낙양 도성의 서문은, 진작 아지랑이에 섞여 버린 모양인지, 어디를 찾아도 보이지 않았습니다.</td><td class="kana" data-label="読み">が、したには ただ あおい やまやまが ゆうあかりの そこに みえる ばかりで、あの らくようの みやこの にしの もんは、とうに かすみに まぎれたので しょう、どこを さがしても みあたりません。</td><td class="memo" data-label="메모">夕明り＝ゆうあかり／紛れた＝まぎれた</td></tr>
+<tr><td class="num" data-label="번호">101</td><td class="jp" data-label="日本語">その内に鉄冠子は、白い鬢の毛を風に吹かせて、高らかに歌を唱い出しました。</td><td class="kr" data-label="한국어">그 사이 철관자는 흰 귀밑머리를 바람에 날리며, 높은 목소리로 노래를 부르기 시작했습니다.</td><td class="kana" data-label="読み">その うちに てっかんしは、しろい びんの けを かぜに ふかせて、たかだかに うたを うたいだしました。</td><td class="memo" data-label="메모">鬢＝びん／唱い出しました＝うたいだしました</td></tr>
+<tr><td class="num" data-label="번호">102</td><td class="jp" data-label="日本語">朝に北海に遊び、暮には蒼梧。</td><td class="kr" data-label="한국어">아침에는 북해에서 놀고, 저녁에는 창오에 이르네.</td><td class="kana" data-label="読み">あしたに ほっかい に あそび、くれには そうご。</td><td class="memo" data-label="메모">朝＝あした（詩の読み）／蒼梧＝そうご（中国の地名）</td></tr>
+<tr><td class="num" data-label="번호">103</td><td class="jp" data-label="日本語">袖裏の青蛇、胆気粗なり。</td><td class="kr" data-label="한국어">소매 속의 푸른 뱀, 담대한 기상이로다.</td><td class="kana" data-label="読み">しゅうりの せいだ、たんき そ なり。</td><td class="memo" data-label="메모">袖裏＝しゅうり／青蛇＝せいだ／胆気粗＝たんきそ</td></tr>
+<tr><td class="num" data-label="번호">104</td><td class="jp" data-label="日本語">三たび岳陽に入れども、人識らず。</td><td class="kr" data-label="한국어">세 번 악양에 들어가도 사람들은 알아보지 못하네.</td><td class="kana" data-label="読み">みたび がくよう に いれども、ひと しらず。</td><td class="memo" data-label="메모">岳陽＝がくよう／識らず＝しらず</td></tr>
+<tr><td class="num" data-label="번호">105</td><td class="jp" data-label="日本語">朗吟して、飛過す洞庭湖。</td><td class="kr" data-label="한국어">낭랑히 읊조리며 동정호를 날아 건너노라.</td><td class="kana" data-label="読み">ろうぎん して、ひかす どうていこ。</td><td class="memo" data-label="메모">朗吟＝ろうぎん／飛過す＝ひかす／洞庭湖＝どうていこ</td></tr>
+</tbody></table>
+<h3 class="scene" id="sc8">Scene 08. 峨眉山の絶壁 <small>아미산의 절벽 · #106~#118</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 08)</summary><pre>
+ふたりを のせた あおだけは、まもなく がびさんへ まいおりました。
+そこは ふかい たにに のぞんだ、はばの ひろい いちまいいわの うえでしたが、よくよく たかい ところだと みえて、なかぞらに たれた ほくとの ほしが、ちゃわん ほどの おおきさに ひかって いました。
+もとより じんせきの たえた やま ですから、あたりは しんと しずまりかえって、
+やっと みみに はいる ものは、うしろの ぜっぺきに はえて いる、まがりくねった ひとかぶの まつが、こうこうと よかぜに なる おと だけです。
+ふたりが この いわの うえに くる と、てっかんしは とししゅんを ぜっぺきの したに すわらせて、
+おれは これから てんじょうへ いって、せいおうぼに おめに かかって くるから、おまえは その あいだ ここに すわって、おれの かえるのを まって いるが いい。
+たぶん おれが いなく なると、いろいろな ましょうが あらわれて、おまえを たぶらかそうと するだろうが、
+たとい どんな ことが おころうとも、けっして こえを だすのでは ないぞ。
+もし ひとことでも くちを きいたら、おまえは とうてい せんにんには なれない ものだと かくごを しろ。
+いいか。てんちが さけても、だまって いるのだぞ、と いいました。
+だいじょうぶ です。けっして こえ なぞは だしません。いのちが なく なっても、だまって います。
+そうか。それを きいて、おれも あんしん した。では おれは いって くるから。
+ろうじんは とししゅんに わかれを つげると、また あの たけづえに またがって、よめにも けずった ような やまやまの そらへ、いちもんじに きえて しまいました。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">106</td><td class="jp" data-label="日本語">二人を乗せた青竹は、間もなく峨眉山へ舞い下りました。</td><td class="kr" data-label="한국어">두 사람을 태운 푸른 대나무는 이윽고 아미산으로 내려앉았습니다.</td><td class="kana" data-label="読み">ふたりを のせた あおだけは、まもなく がびさんへ まいおりました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">107</td><td class="jp" data-label="日本語">そこは深い谷に臨んだ、幅の広い一枚岩の上でしたが、よくよく高い所だと見えて、中空に垂れた北斗の星が、茶碗程の大きさに光っていました。</td><td class="kr" data-label="한국어">그곳은 깊은 골짜기에 임한 널찍한 한 장 바위 위였는데, 아무래도 꽤 높은 곳인 듯, 하늘 한가운데 드리운 북두칠성이 사발만 한 크기로 빛나고 있었습니다.</td><td class="kana" data-label="読み">そこは ふかい たにに のぞんだ、はばの ひろい いちまいいわの うえでしたが、よくよく たかい ところだと みえて、なかぞらに たれた ほくとの ほしが、ちゃわん ほどの おおきさに ひかって いました。</td><td class="memo" data-label="메모">一枚岩＝いちまいいわ／中空＝なかぞら／北斗＝ほくと</td></tr>
+<tr><td class="num" data-label="번호">108</td><td class="jp" data-label="日本語">元より人跡の絶えた山ですから、あたりはしんと静まり返って、</td><td class="kr" data-label="한국어">본디 인적이 끊긴 산이므로 주위는 고요히 적막해져,</td><td class="kana" data-label="読み">もとより じんせきの たえた やま ですから、あたりは しんと しずまりかえって、</td><td class="memo" data-label="메모">人跡＝じんせき</td></tr>
+<tr><td class="num" data-label="번호">109</td><td class="jp" data-label="日本語">やっと耳にはいるものは、後の絶壁に生えている、曲りくねった一株の松が、こうこうと夜風に鳴る音だけです。</td><td class="kr" data-label="한국어">겨우 귀에 들리는 것이라곤, 뒤쪽 절벽에 자란 구불구불한 소나무 한 그루가 밤바람에 잉잉 우는 소리뿐입니다.</td><td class="kana" data-label="読み">やっと みみに はいる ものは、うしろの ぜっぺきに はえて いる、まがりくねった ひとかぶの まつが、こうこうと よかぜに なる おと だけです。</td><td class="memo" data-label="메모">一株＝ひとかぶ</td></tr>
+<tr><td class="num" data-label="번호">110</td><td class="jp" data-label="日本語">二人がこの岩の上に来ると、鉄冠子は杜子春を絶壁の下に坐らせて、</td><td class="kr" data-label="한국어">두 사람이 이 바위 위에 오자, 철관자는 두자춘을 절벽 아래에 앉히고</td><td class="kana" data-label="読み">ふたりが この いわの うえに くる と、てっかんしは とししゅんを ぜっぺきの したに すわらせて、</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">111</td><td class="jp" data-label="日本語">おれはこれから天上へ行って、西王母に御眼にかかって来るから、お前はその間ここに坐って、おれの帰るのを待っているが好い。</td><td class="kr" data-label="한국어">나는 이제 하늘로 올라가 서왕모를 뵙고 오겠으니, 너는 그동안 여기 앉아 내가 돌아오기를 기다리고 있거라.</td><td class="kana" data-label="読み">おれは これから てんじょうへ いって、せいおうぼに おめに かかって くるから、おまえは その あいだ ここに すわって、おれの かえるのを まって いるが いい。</td><td class="memo" data-label="메모">西王母＝せいおうぼ（中国神話の女神）／御眼にかかって＝おめにかかって</td></tr>
+<tr><td class="num" data-label="번호">112</td><td class="jp" data-label="日本語">多分おれがいなくなると、いろいろな魔性が現れて、お前をたぶらかそうとするだろうが、</td><td class="kr" data-label="한국어">아마 내가 없어지면 여러 마성이 나타나 너를 홀리려 할 테지만,</td><td class="kana" data-label="読み">たぶん おれが いなく なると、いろいろな ましょうが あらわれて、おまえを たぶらかそうと するだろうが、</td><td class="memo" data-label="메모">魔性＝ましょう</td></tr>
+<tr><td class="num" data-label="번호">113</td><td class="jp" data-label="日本語">たといどんなことが起ろうとも、決して声を出すのではないぞ。</td><td class="kr" data-label="한국어">설령 어떤 일이 일어나더라도 결코 소리를 내지 말아라.</td><td class="kana" data-label="読み">たとい どんな ことが おころうとも、けっして こえを だすのでは ないぞ。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">114</td><td class="jp" data-label="日本語">もし一言でも口を利いたら、お前は到底仙人にはなれないものだと覚悟をしろ。</td><td class="kr" data-label="한국어">만약 한마디라도 입을 열면, 너는 끝끝내 신선이 될 수 없다고 각오하여라.</td><td class="kana" data-label="読み">もし ひとことでも くちを きいたら、おまえは とうてい せんにんには なれない ものだと かくごを しろ。</td><td class="memo" data-label="메모">一言＝ひとこと／口を利いたら＝くちをきいたら</td></tr>
+<tr><td class="num" data-label="번호">115</td><td class="jp" data-label="日本語">好いか。天地が裂けても、黙っているのだぞ、と言いました。</td><td class="kr" data-label="한국어">알겠느냐. 천지가 갈라져도 잠자코 있는 것이다, 하고 말했습니다.</td><td class="kana" data-label="読み">いいか。てんちが さけても、だまって いるのだぞ、と いいました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">116</td><td class="jp" data-label="日本語">大丈夫です。決して声なぞは出しません。命がなくなっても、黙っています。</td><td class="kr" data-label="한국어">걱정 마십시오. 결코 소리 따위는 내지 않습니다. 목숨이 끊어져도 잠자코 있겠습니다.</td><td class="kana" data-label="読み">だいじょうぶ です。けっして こえ なぞは だしません。いのちが なく なっても、だまって います。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">117</td><td class="jp" data-label="日本語">そうか。それを聞いて、おれも安心した。ではおれは行って来るから。</td><td class="kr" data-label="한국어">그런가. 그 말을 들으니 나도 안심했다. 그럼 다녀오마.</td><td class="kana" data-label="読み">そうか。それを きいて、おれも あんしん した。では おれは いって くるから。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">118</td><td class="jp" data-label="日本語">老人は杜子春に別れを告げると、又あの竹杖に跨って、夜目にも削ったような山々の空へ、一文字に消えてしまいました。</td><td class="kr" data-label="한국어">노인은 두자춘에게 작별을 고한 뒤, 다시 그 죽장에 걸터타고, 어둠 속에서도 깎아 세운 듯한 산들의 하늘로 일직선으로 사라져 버렸습니다.</td><td class="kana" data-label="読み">ろうじんは とししゅんに わかれを つげると、また あの たけづえに またがって、よめにも けずった ような やまやまの そらへ、いちもんじに きえて しまいました。</td><td class="memo" data-label="메모">一文字に＝いちもんじに</td></tr>
+</tbody></table>
+<h3 class="scene" id="sc9">Scene 09. 魔性の試し <small>마성의 시험 · #119~#143</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 09)</summary><pre>
+とししゅんは たった ひとり、いわの うえに すわった まま、しずかに ほしを ながめて いました。
+すると かれこれ はんとき ばかり たって、しんざんの やきが はだざむく うすい きものに とおりだした ころ、とつぜん くうちゅうに こえが あって、
+そこに いるのは なにものだ、と しかりつける では ありませんか。
+しかし とししゅんは せんにんの おしえどおり、なんとも へんじを しずに いました。
+ところが また しばらく すると、やはり おなじ こえが ひびいて、
+へんじを しないと たちどころに、いのちは ない ものと かくごしろ、と いかめしく おどしつける のです。
+とししゅんは もちろん だまって いました。
+と、どこから のぼって きたか、らんらんと めを ひからせた とらが いっぴき、こつぜんと いわの うえに おどりあがって、とししゅんの すがたを にらみながら、ひとこえ たかく たけりました。
+のみならず それと どうじに、あたまの うえの まつの えだが、はげしく ざわざわ ゆれたと おもうと、
+うしろの ぜっぺきの いただきからは、しとだる ほどの はくだが いっぴき、ほのおの ような したを はいて、みるみる ちかくへ おりて くるのです。
+とししゅんは しかし へいぜんと、まゆげも うごかさずに すわって いました。
+とらと へびとは、ひとつ えじきを ねらって、たがいに すきでも うかがうのか、しばらくは にらみあいの てい でしたが、やがて どちらが さきとも なく、いっときに とししゅんに とびかかりました。
+が とらの きばに かまれるか、へびの したに のまれるか、とししゅんの いのちは またたく うちに、なく なって しまうと おもった とき、
+とらと へびとは きりの ごとく、よかぜと ともに きえうせて、あとには ただ、ぜっぺきの まつが、さっきの とおり こうこうと えだを ならして いる ばかりなのです。
+とししゅんは ほっと ひといき しながら、こんどは どんな ことが おこるかと、こころまちに まって いました。
+すると いちじんの かぜが ふきおこって、すみの ような くろくもが いちめんに あたりを とざす やいなや、うすむらさきの いなずまが やにわに やみを ふたつに さいて、すさまじく かみなりが なりだしました。
+いや、かみなり ばかりでは ありません。それと いっしょに たきの ような あめも、いきなり どうどうと ふりだしたのです。
+とししゅんは この てんぺんの なかに、おそれげも なく すわって いました。
+かぜの おと、あめの しぶき、それから たえま ない いなずまの ひかり、
+しばらくは さすがの がびさんも、くつがえるかと おもう くらい でしたが、
+その うちに みみを もつんざく ほど、おおきな らいめいが とどろいたと おもうと、そらに うずまいた くろくもの なかから、まっかな いっぽんの ひばしらが、とししゅんの あたまへ おちかかりました。
+とししゅんは おもわず みみを おさえて、いちまいいわの うえへ ひれふしました。
+が、すぐに めを あいて みると、そらは いぜんの とおり はれわたって、むこうに そびえた やまやまの うえにも、ちゃわん ほどの ほくとの ほしが、やはり きらきら かがやいて います。
+して みれば いまの おおあらしも、あの とらや はくだと おなじ ように、てっかんしの るすを つけこんだ、ましょうの いたずらに ちがい ありません。
+とししゅんは ようやく あんしんして、ひたいの ひやあせを ぬぐいながら、また いわの うえに すわりなおしました。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">119</td><td class="jp" data-label="日本語">杜子春はたった一人、岩の上に坐ったまま、静に星を眺めていました。</td><td class="kr" data-label="한국어">두자춘은 홀로 바위 위에 앉은 채 조용히 별을 바라보고 있었습니다.</td><td class="kana" data-label="読み">とししゅんは たった ひとり、いわの うえに すわった まま、しずかに ほしを ながめて いました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">120</td><td class="jp" data-label="日本語">するとかれこれ半時ばかり経って、深山の夜気が肌寒く薄い着物に透り出した頃、突然空中に声があって、</td><td class="kr" data-label="한국어">그러자 한 반 시진쯤 지나, 깊은 산의 밤기운이 살갗에 차갑게 얇은 옷을 파고들 무렵, 갑자기 공중에서 소리가 나서</td><td class="kana" data-label="読み">すると かれこれ はんとき ばかり たって、しんざんの やきが はだざむく うすい きものに とおりだした ころ、とつぜん くうちゅうに こえが あって、</td><td class="memo" data-label="메모">半時＝はんとき（約1時間）／夜気＝やき／透り出した＝とおりだした</td></tr>
+<tr><td class="num" data-label="번호">121</td><td class="jp" data-label="日本語">そこにいるのは何者だ、と叱りつけるではありませんか。</td><td class="kr" data-label="한국어">거기 있는 것은 누구냐, 하고 꾸짖는 것이었습니다.</td><td class="kana" data-label="読み">そこに いるのは なにものだ、と しかりつける では ありませんか。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">122</td><td class="jp" data-label="日本語">しかし杜子春は仙人の教通り、何とも返事をしずにいました。</td><td class="kr" data-label="한국어">그러나 두자춘은 신선의 가르침대로 아무 대꾸도 하지 않았습니다.</td><td class="kana" data-label="読み">しかし とししゅんは せんにんの おしえどおり、なんとも へんじを しずに いました。</td><td class="memo" data-label="메모">教通り＝おしえどおり</td></tr>
+<tr><td class="num" data-label="번호">123</td><td class="jp" data-label="日本語">ところが又暫くすると、やはり同じ声が響いて、</td><td class="kr" data-label="한국어">그런데 또 잠시 지나자 역시 같은 소리가 울려</td><td class="kana" data-label="読み">ところが また しばらく すると、やはり おなじ こえが ひびいて、</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">124</td><td class="jp" data-label="日本語">返事をしないと立ちどころに、命はないものと覚悟しろ、といかめしく嚇しつけるのです。</td><td class="kr" data-label="한국어">대답하지 않으면 당장 목숨은 없다고 각오하라, 하고 위엄 있게 으르는 것이었습니다.</td><td class="kana" data-label="読み">へんじを しないと たちどころに、いのちは ない ものと かくごしろ、と いかめしく おどしつける のです。</td><td class="memo" data-label="메모">嚇しつける＝おどしつける</td></tr>
+<tr><td class="num" data-label="번호">125</td><td class="jp" data-label="日本語">杜子春は勿論黙っていました。</td><td class="kr" data-label="한국어">두자춘은 물론 잠자코 있었습니다.</td><td class="kana" data-label="読み">とししゅんは もちろん だまって いました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">126</td><td class="jp" data-label="日本語">と、どこから登って来たか、爛々と眼を光らせた虎が一匹、忽然と岩の上に躍り上って、杜子春の姿を睨みながら、一声高く哮りました。</td><td class="kr" data-label="한국어">그러자 어디서 올라왔는지, 눈을 번뜩이며 빛내는 호랑이 한 마리가 홀연히 바위 위로 뛰어올라, 두자춘의 모습을 노려보며 높이 한 번 포효했습니다.</td><td class="kana" data-label="読み">と、どこから のぼって きたか、らんらんと めを ひからせた とらが いっぴき、こつぜんと いわの うえに おどりあがって、とししゅんの すがたを にらみながら、ひとこえ たかく たけりました。</td><td class="memo" data-label="메모">爛々＝らんらん／忽然＝こつぜん／哮りました＝たけりました</td></tr>
+<tr><td class="num" data-label="번호">127</td><td class="jp" data-label="日本語">のみならずそれと同時に、頭の上の松の枝が、烈しくざわざわ揺れたと思うと、</td><td class="kr" data-label="한국어">뿐만 아니라 그와 동시에 머리 위 소나무 가지가 사납게 사각사각 흔들리는가 싶더니,</td><td class="kana" data-label="読み">のみならず それと どうじに、あたまの うえの まつの えだが、はげしく ざわざわ ゆれたと おもうと、</td><td class="memo" data-label="메모">烈しく＝はげしく</td></tr>
+<tr><td class="num" data-label="번호">128</td><td class="jp" data-label="日本語">後の絶壁の頂からは、四斗樽程の白蛇が一匹、炎のような舌を吐いて、見る見る近くへ下りて来るのです。</td><td class="kr" data-label="한국어">뒤쪽 절벽 꼭대기에서 사두들이만 한 흰 뱀 한 마리가 불꽃 같은 혀를 날름거리며 눈 깜짝할 사이 가까이 내려오는 것이었습니다.</td><td class="kana" data-label="読み">うしろの ぜっぺきの いただきからは、しとだる ほどの はくだが いっぴき、ほのおの ような したを はいて、みるみる ちかくへ おりて くるのです。</td><td class="memo" data-label="메모">四斗樽＝しとだる／白蛇＝はくだ（Aozora振り仮名どおり）</td></tr>
+<tr><td class="num" data-label="번호">129</td><td class="jp" data-label="日本語">杜子春はしかし平然と、眉毛も動かさずに坐っていました。</td><td class="kr" data-label="한국어">그러나 두자춘은 태연히 눈썹 하나 까딱하지 않고 앉아 있었습니다.</td><td class="kana" data-label="読み">とししゅんは しかし へいぜんと、まゆげも うごかさずに すわって いました。</td><td class="memo" data-label="메모">平然＝へいぜん</td></tr>
+<tr><td class="num" data-label="번호">130</td><td class="jp" data-label="日本語">虎と蛇とは、一つ餌食を狙って、互に隙でも窺うのか、暫くは睨合いの体でしたが、やがてどちらが先ともなく、一時に杜子春に飛びかかりました。</td><td class="kr" data-label="한국어">호랑이와 뱀은 한 먹이를 노려 서로 틈을 엿보는 듯 한동안 마주 노려보고 있었으나, 이윽고 어느 쪽이 먼저랄 것도 없이 한꺼번에 두자춘에게 덤벼들었습니다.</td><td class="kana" data-label="読み">とらと へびとは、ひとつ えじきを ねらって、たがいに すきでも うかがうのか、しばらくは にらみあいの てい でしたが、やがて どちらが さきとも なく、いっときに とししゅんに とびかかりました。</td><td class="memo" data-label="메모">餌食＝えじき／窺う＝うかがう／睨合い＝にらみあい／一時に＝いっときに</td></tr>
+<tr><td class="num" data-label="번호">131</td><td class="jp" data-label="日本語">が虎の牙に噛まれるか、蛇の舌に呑まれるか、杜子春の命は瞬く内に、なくなってしまうと思った時、</td><td class="kr" data-label="한국어">그러나 호랑이의 이빨에 물리든 뱀의 혀에 삼켜지든, 두자춘의 목숨은 눈 깜짝할 사이에 끊어질 것이라 생각한 순간,</td><td class="kana" data-label="読み">が とらの きばに かまれるか、へびの したに のまれるか、とししゅんの いのちは またたく うちに、なく なって しまうと おもった とき、</td><td class="memo" data-label="메모">牙＝きば／瞬く内＝またたくうち</td></tr>
+<tr><td class="num" data-label="번호">132</td><td class="jp" data-label="日本語">虎と蛇とは霧の如く、夜風と共に消え失せて、後には唯、絶壁の松が、さっきの通りこうこうと枝を鳴らしているばかりなのです。</td><td class="kr" data-label="한국어">호랑이와 뱀은 안개처럼 밤바람과 함께 사라지고, 그 뒤에는 다만 절벽의 소나무가 아까처럼 잉잉 가지를 울리고 있을 뿐이었습니다.</td><td class="kana" data-label="読み">とらと へびとは きりの ごとく、よかぜと ともに きえうせて、あとには ただ、ぜっぺきの まつが、さっきの とおり こうこうと えだを ならして いる ばかりなのです。</td><td class="memo" data-label="메모">消え失せて＝きえうせて</td></tr>
+<tr><td class="num" data-label="번호">133</td><td class="jp" data-label="日本語">杜子春はほっと一息しながら、今度はどんなことが起るかと、心待ちに待っていました。</td><td class="kr" data-label="한국어">두자춘은 안도의 한숨을 내쉬며, 이번엔 무슨 일이 일어날까 하고 마음 졸이며 기다렸습니다.</td><td class="kana" data-label="読み">とししゅんは ほっと ひといき しながら、こんどは どんな ことが おこるかと、こころまちに まって いました。</td><td class="memo" data-label="메모">心待ちに＝こころまちに</td></tr>
+<tr><td class="num" data-label="번호">134</td><td class="jp" data-label="日本語">すると一陣の風が吹き起って、墨のような黒雲が一面にあたりをとざすや否や、うす紫の稲妻がやにわに闇を二つに裂いて、凄じく雷が鳴り出しました。</td><td class="kr" data-label="한국어">그러자 한 줄기 바람이 일어나, 먹물 같은 검은 구름이 온통 주위를 덮는가 싶더니, 연보랏빛 번개가 갑자기 어둠을 둘로 갈라 놓고 무서운 소리로 천둥이 치기 시작했습니다.</td><td class="kana" data-label="読み">すると いちじんの かぜが ふきおこって、すみの ような くろくもが いちめんに あたりを とざす やいなや、うすむらさきの いなずまが やにわに やみを ふたつに さいて、すさまじく かみなりが なりだしました。</td><td class="memo" data-label="메모">一陣＝いちじん／稲妻＝いなずま／凄じく＝すさまじく／雷＝かみなり</td></tr>
+<tr><td class="num" data-label="번호">135</td><td class="jp" data-label="日本語">いや、雷ばかりではありません。それと一しょに瀑のような雨も、いきなりどうどうと降り出したのです。</td><td class="kr" data-label="한국어">아니, 천둥만이 아니었습니다. 그것과 함께 폭포 같은 비도 갑자기 우르르 쏟아지기 시작했습니다.</td><td class="kana" data-label="読み">いや、かみなり ばかりでは ありません。それと いっしょに たきの ような あめも、いきなり どうどうと ふりだしたのです。</td><td class="memo" data-label="메모">瀑＝たき</td></tr>
+<tr><td class="num" data-label="번호">136</td><td class="jp" data-label="日本語">杜子春はこの天変の中に、恐れ気もなく坐っていました。</td><td class="kr" data-label="한국어">두자춘은 이 천변 속에서도 두려운 기색 없이 앉아 있었습니다.</td><td class="kana" data-label="読み">とししゅんは この てんぺんの なかに、おそれげも なく すわって いました。</td><td class="memo" data-label="메모">天変＝てんぺん／恐れ気＝おそれげ</td></tr>
+<tr><td class="num" data-label="번호">137</td><td class="jp" data-label="日本語">風の音、雨のしぶき、それから絶え間ない稲妻の光、――</td><td class="kr" data-label="한국어">바람 소리, 빗물 튀는 소리, 그리고 끊임없는 번갯빛――</td><td class="kana" data-label="読み">かぜの おと、あめの しぶき、それから たえま ない いなずまの ひかり、</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">138</td><td class="jp" data-label="日本語">暫くはさすがの峨眉山も、覆るかと思う位でしたが、</td><td class="kr" data-label="한국어">한동안은 그 아미산도 뒤집힐 듯하였으나,</td><td class="kana" data-label="読み">しばらくは さすがの がびさんも、くつがえるかと おもう くらい でしたが、</td><td class="memo" data-label="메모">覆る＝くつがえる</td></tr>
+<tr><td class="num" data-label="번호">139</td><td class="jp" data-label="日本語">その内に耳をもつんざく程、大きな雷鳴が轟いたと思うと、空に渦巻いた黒雲の中から、まっ赤な一本の火柱が、杜子春の頭へ落ちかかりました。</td><td class="kr" data-label="한국어">그 사이 귀를 찢을 듯한 큰 천둥소리가 우르릉 치는가 싶더니, 하늘에 소용돌이친 검은 구름 속에서 새빨간 불기둥 하나가 두자춘의 머리로 떨어져 내렸습니다.</td><td class="kana" data-label="読み">その うちに みみを もつんざく ほど、おおきな らいめいが とどろいたと おもうと、そらに うずまいた くろくもの なかから、まっかな いっぽんの ひばしらが、とししゅんの あたまへ おちかかりました。</td><td class="memo" data-label="메모">雷鳴＝らいめい／轟いた＝とどろいた／火柱＝ひばしら</td></tr>
+<tr><td class="num" data-label="번호">140</td><td class="jp" data-label="日本語">杜子春は思わず耳を抑えて、一枚岩の上へひれ伏しました。</td><td class="kr" data-label="한국어">두자춘은 저도 모르게 귀를 막고 한 장 바위 위에 엎드렸습니다.</td><td class="kana" data-label="読み">とししゅんは おもわず みみを おさえて、いちまいいわの うえへ ひれふしました。</td><td class="memo" data-label="메모">抑えて＝おさえて</td></tr>
+<tr><td class="num" data-label="번호">141</td><td class="jp" data-label="日本語">が、すぐに眼を開いて見ると、空は以前の通り晴れ渡って、向うに聳えた山々の上にも、茶碗ほどの北斗の星が、やはりきらきら輝いています。</td><td class="kr" data-label="한국어">그러나 곧 눈을 떠 보니, 하늘은 전처럼 맑게 갠 채, 맞은편에 솟은 산들 위로도 사발만 한 북두칠성이 여전히 반짝반짝 빛나고 있었습니다.</td><td class="kana" data-label="読み">が、すぐに めを あいて みると、そらは いぜんの とおり はれわたって、むこうに そびえた やまやまの うえにも、ちゃわん ほどの ほくとの ほしが、やはり きらきら かがやいて います。</td><td class="memo" data-label="메모">聳えた＝そびえた</td></tr>
+<tr><td class="num" data-label="번호">142</td><td class="jp" data-label="日本語">して見れば今の大あらしも、あの虎や白蛇と同じように、鉄冠子の留守をつけこんだ、魔性の悪戯に違いありません。</td><td class="kr" data-label="한국어">그러고 보니 방금의 큰 폭풍도 그 호랑이와 흰 뱀처럼, 철관자가 없는 틈을 탄 마성의 장난임이 틀림없었습니다.</td><td class="kana" data-label="読み">して みれば いまの おおあらしも、あの とらや はくだと おなじ ように、てっかんしの るすを つけこんだ、ましょうの いたずらに ちがい ありません。</td><td class="memo" data-label="메모">留守をつけこんだ＝るすをつけこんだ／悪戯＝いたずら</td></tr>
+<tr><td class="num" data-label="번호">143</td><td class="jp" data-label="日本語">杜子春は漸く安心して、額の冷汗を拭いながら、又岩の上に坐り直しました。</td><td class="kr" data-label="한국어">두자춘은 겨우 안심하고 이마의 식은땀을 닦으며 다시 바위 위에 앉았습니다.</td><td class="kana" data-label="読み">とししゅんは ようやく あんしんして、ひたいの ひやあせを ぬぐいながら、また いわの うえに すわりなおしました。</td><td class="memo" data-label="메모">漸く＝ようやく／冷汗＝ひやあせ／拭いながら＝ぬぐいながら</td></tr>
+</tbody></table>
+<h3 class="scene" id="sc10">Scene 10. 神将と一突き <small>신장과 한 번의 찌르기 · #144~#161</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 10)</summary><pre>
+が、その ためいきが まだ きえない うちに、こんどは かれの すわって いる まえへ、きんの よろいを きくだした、みの たけ さんじょうも あろう という、おごそかな しんしょうが あらわれました。
+しんしょうは てに みつまたの ほこを もって いましたが、いきなり その ほこの きっさきを とししゅんの むなもとへ むけながら、めを いからせて しかりつけるのを きけば、
+こら、その ほうは いったい なにものだ。この がびさん という やまは、てんち かいびゃくの むかしから、おれが すまいを して いる ところだぞ。
+それも はばからず たった ひとり、ここへ あしを ふみいれる とは、よもや ただの にんげんでは あるまい。
+さあ いのちが おしかったら、いっこくも はやく へんじを しろ、と いう のです。
+しかし とししゅんは ろうじんの ことばどおり、もくねんと くちを つぐんで いました。
+へんじを しないか。しないな。よし。しなければ、しないで かってに しろ。
+その かわり おれの けんぞくたちが、その ほうを ずたずたに きって しまうぞ。
+しんしょうは ほこを たかく あげて、むこうの やまの そらを まねきました。
+その とたんに やみが さっと さける と、おどろいた ことには むすうの しんぺいが、くもの ごとく そらに みちみちて、それが みな やりや かたなを きらめかせながら、いまにも ここへ いちなだれに せめよせようと して いるのです。
+この けしきを みた とししゅんは、おもわず あっと さけびそうに しましたが、すぐに また てっかんしの ことばを おもいだして、いっしょうけんめいに だまって いました。
+しんしょうは かれが おそれないのを みると、おこったの おこらないのでは ありません。
+この ごうじょうものめ。どうしても へんじを しなければ、やくそく どおり いのちは とって やるぞ。
+しんしょうは こう わめく が はやいか、みつまたの ほこを ひらめかせて、ひとつきに とししゅんを つきころしました。
+そうして がびさんも どよむ ほど、からからと たかく わらいながら、どことも なく きえて しまいました。
+もちろん この ときは もう むすうの しんぺいも、ふきわたる よかぜの おとと いっしょに、ゆめの ように きえうせた あとだったのです。
+ほくとの ほしは また さむそうに、いちまいいわの うえを てらしはじめました。
+ぜっぺきの まつも まえに かわらず、こうこうと えだを ならせて います。が、とししゅんは とうに いきが たえて、あおむけに そこへ たおれて いました。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">144</td><td class="jp" data-label="日本語">が、そのため息がまだ消えない内に、今度は彼の坐っている前へ、金の鎧を着下した、身の丈三丈もあろうという、厳かな神将が現れました。</td><td class="kr" data-label="한국어">그러나 그 한숨이 아직 가시기도 전에, 이번에는 그가 앉은 앞에 금 갑옷을 갖춰 입은, 키가 석 장은 될 듯한 위엄 있는 신장이 나타났습니다.</td><td class="kana" data-label="読み">が、その ためいきが まだ きえない うちに、こんどは かれの すわって いる まえへ、きんの よろいを きくだした、みの たけ さんじょうも あろう という、おごそかな しんしょうが あらわれました。</td><td class="memo" data-label="메모">鎧＝よろい／着下した＝きくだした／三丈＝さんじょう／神将＝しんしょう</td></tr>
+<tr><td class="num" data-label="번호">145</td><td class="jp" data-label="日本語">神将は手に三叉の戟を持っていましたが、いきなりその戟の切先を杜子春の胸もとへ向けながら、眼を嗔らせて叱りつけるのを聞けば、</td><td class="kr" data-label="한국어">신장은 손에 삼지창을 들고 있었는데, 갑자기 그 창끝을 두자춘의 가슴께로 겨누며 눈을 부릅뜨고 꾸짖는 것이</td><td class="kana" data-label="読み">しんしょうは てに みつまたの ほこを もって いましたが、いきなり その ほこの きっさきを とししゅんの むなもとへ むけながら、めを いからせて しかりつけるのを きけば、</td><td class="memo" data-label="메모">三叉の戟＝みつまたのほこ／切先＝きっさき／嗔らせて＝いからせて</td></tr>
+<tr><td class="num" data-label="번호">146</td><td class="jp" data-label="日本語">こら、その方は一体何物だ。この峨眉山という山は、天地開闢の昔から、おれが住居をしている所だぞ。</td><td class="kr" data-label="한국어">이놈, 네놈은 대체 무엇이냐. 이 아미산이라는 산은 천지가 열리던 옛적부터 내가 살고 있는 곳이다.</td><td class="kana" data-label="読み">こら、その ほうは いったい なにものだ。この がびさん という やまは、てんち かいびゃくの むかしから、おれが すまいを して いる ところだぞ。</td><td class="memo" data-label="메모">開闢＝かいびゃく／住居＝すまい</td></tr>
+<tr><td class="num" data-label="번호">147</td><td class="jp" data-label="日本語">それも憚らずたった一人、ここへ足を踏み入れるとは、よもや唯の人間ではあるまい。</td><td class="kr" data-label="한국어">그런 것도 꺼리지 않고 홀로 여기 발을 들여놓다니, 설마 그냥 인간은 아닐 것이다.</td><td class="kana" data-label="読み">それも はばからず たった ひとり、ここへ あしを ふみいれる とは、よもや ただの にんげんでは あるまい。</td><td class="memo" data-label="메모">憚らず＝はばからず</td></tr>
+<tr><td class="num" data-label="번호">148</td><td class="jp" data-label="日本語">さあ命が惜しかったら、一刻も早く返答しろ、と言うのです。</td><td class="kr" data-label="한국어">자, 목숨이 아깝다면 한시라도 빨리 대답하라, 하고 말하는 것이었습니다.</td><td class="kana" data-label="読み">さあ いのちが おしかったら、いっこくも はやく へんじを しろ、と いう のです。</td><td class="memo" data-label="메모">一刻＝いっこく</td></tr>
+<tr><td class="num" data-label="번호">149</td><td class="jp" data-label="日本語">しかし杜子春は老人の言葉通り、黙然と口を噤んでいました。</td><td class="kr" data-label="한국어">그러나 두자춘은 노인의 말대로 묵묵히 입을 다물고 있었습니다.</td><td class="kana" data-label="読み">しかし とししゅんは ろうじんの ことばどおり、もくねんと くちを つぐんで いました。</td><td class="memo" data-label="메모">黙然＝もくねん／噤んで＝つぐんで</td></tr>
+<tr><td class="num" data-label="번호">150</td><td class="jp" data-label="日本語">返事をしないか。――しないな。好し。しなければ、しないで勝手にしろ。</td><td class="kr" data-label="한국어">대답하지 않겠느냐.―― 않는구나. 좋다. 하지 않으면 하지 않는 대로 마음대로 하라.</td><td class="kana" data-label="読み">へんじを しないか。しないな。よし。しなければ、しないで かってに しろ。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">151</td><td class="jp" data-label="日本語">その代りおれの眷属たちが、その方をずたずたに斬ってしまうぞ。</td><td class="kr" data-label="한국어">그 대신 내 권속들이 네놈을 토막토막 베어 버릴 것이다.</td><td class="kana" data-label="読み">その かわり おれの けんぞくたちが、その ほうを ずたずたに きって しまうぞ。</td><td class="memo" data-label="메모">眷属＝けんぞく</td></tr>
+<tr><td class="num" data-label="번호">152</td><td class="jp" data-label="日本語">神将は戟を高く挙げて、向うの山の空を招きました。</td><td class="kr" data-label="한국어">신장은 창을 높이 들고 맞은편 산의 하늘을 불러들였습니다.</td><td class="kana" data-label="読み">しんしょうは ほこを たかく あげて、むこうの やまの そらを まねきました。</td><td class="memo" data-label="메모">招きました＝まねきました</td></tr>
+<tr><td class="num" data-label="번호">153</td><td class="jp" data-label="日本語">その途端に闇がさっと裂けると、驚いたことには無数の神兵が、雲の如く空に充満ちて、それが皆槍や刀をきらめかせながら、今にもここへ一なだれに攻め寄せようとしているのです。</td><td class="kr" data-label="한국어">그 순간 어둠이 확 갈라지더니, 놀랍게도 무수한 신병이 구름처럼 하늘에 가득 차, 모두 창과 칼을 번뜩이며 지금이라도 이리로 한꺼번에 몰려올 듯했습니다.</td><td class="kana" data-label="読み">その とたんに やみが さっと さける と、おどろいた ことには むすうの しんぺいが、くもの ごとく そらに みちみちて、それが みな やりや かたなを きらめかせながら、いまにも ここへ いちなだれに せめよせようと して いるのです。</td><td class="memo" data-label="메모">途端に＝とたんに／充満ちて＝みちみちて</td></tr>
+<tr><td class="num" data-label="번호">154</td><td class="jp" data-label="日本語">この景色を見た杜子春は、思わずあっと叫びそうにしましたが、すぐに又鉄冠子の言葉を思い出して、一生懸命に黙っていました。</td><td class="kr" data-label="한국어">이 광경을 본 두자춘은 저도 모르게 앗 하고 외칠 뻔했으나, 곧 다시 철관자의 말을 떠올리고 필사적으로 잠자코 있었습니다.</td><td class="kana" data-label="読み">この けしきを みた とししゅんは、おもわず あっと さけびそうに しましたが、すぐに また てっかんしの ことばを おもいだして、いっしょうけんめいに だまって いました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">155</td><td class="jp" data-label="日本語">神将は彼が恐れないのを見ると、怒ったの怒らないのではありません。</td><td class="kr" data-label="한국어">신장은 그가 두려워하지 않는 것을 보고 몹시 화를 냈습니다.</td><td class="kana" data-label="読み">しんしょうは かれが おそれないのを みると、おこったの おこらないのでは ありません。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">156</td><td class="jp" data-label="日本語">この剛情者め。どうしても返事をしなければ、約束通り命はとってやるぞ。</td><td class="kr" data-label="한국어">이 고집쟁이 같으니. 끝내 대답하지 않는다면 약속대로 목숨을 빼앗겠다.</td><td class="kana" data-label="読み">この ごうじょうものめ。どうしても へんじを しなければ、やくそく どおり いのちは とって やるぞ。</td><td class="memo" data-label="메모">剛情者＝ごうじょうもの</td></tr>
+<tr><td class="num" data-label="번호">157</td><td class="jp" data-label="日本語">神将はこう喚くが早いか、三叉の戟を閃かせて、一突きに杜子春を突き殺しました。</td><td class="kr" data-label="한국어">신장은 이렇게 고함치자마자 삼지창을 번뜩이며 단번에 두자춘을 찔러 죽였습니다.</td><td class="kana" data-label="読み">しんしょうは こう わめく が はやいか、みつまたの ほこを ひらめかせて、ひとつきに とししゅんを つきころしました。</td><td class="memo" data-label="메모">喚く＝わめく／閃かせて＝ひらめかせて／一突き＝ひとつき</td></tr>
+<tr><td class="num" data-label="번호">158</td><td class="jp" data-label="日本語">そうして峨眉山もどよむ程、からからと高く笑いながら、どこともなく消えてしまいました。</td><td class="kr" data-label="한국어">그러고는 아미산이 울릴 만큼 까르르 높이 웃으며 어디론가 사라져 버렸습니다.</td><td class="kana" data-label="読み">そうして がびさんも どよむ ほど、からからと たかく わらいながら、どことも なく きえて しまいました。</td><td class="memo" data-label="메모">どよむ＝울리다</td></tr>
+<tr><td class="num" data-label="번호">159</td><td class="jp" data-label="日本語">勿論この時はもう無数の神兵も、吹き渡る夜風の音と一しょに、夢のように消え失せた後だったのです。</td><td class="kr" data-label="한국어">물론 이때에는 무수한 신병도 불어오는 밤바람 소리와 함께 꿈처럼 사라진 뒤였습니다.</td><td class="kana" data-label="読み">もちろん この ときは もう むすうの しんぺいも、ふきわたる よかぜの おとと いっしょに、ゆめの ように きえうせた あとだったのです。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">160</td><td class="jp" data-label="日本語">北斗の星は又寒そうに、一枚岩の上を照らし始めました。</td><td class="kr" data-label="한국어">북두칠성은 다시 쓸쓸하게 한 장 바위 위를 비추기 시작했습니다.</td><td class="kana" data-label="読み">ほくとの ほしは また さむそうに、いちまいいわの うえを てらしはじめました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">161</td><td class="jp" data-label="日本語">絶壁の松も前に変らず、こうこうと枝を鳴らせています。が、杜子春はとうに息が絶えて、仰向けにそこへ倒れていました。</td><td class="kr" data-label="한국어">절벽의 소나무도 전과 다름없이 잉잉 가지를 울리고 있습니다. 그러나 두자춘은 이미 숨이 끊어져, 바로 누운 채 거기 쓰러져 있었습니다.</td><td class="kana" data-label="読み">ぜっぺきの まつも まえに かわらず、こうこうと えだを ならせて います。が、とししゅんは とうに いきが たえて、あおむけに そこへ たおれて いました。</td><td class="memo" data-label="메모">仰向け＝あおむけ</td></tr>
+</tbody></table>
+<h3 class="scene" id="sc11">Scene 11. 闇穴道と森羅殿 <small>암혈도와 염라전 · #162~#174</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 11)</summary><pre>
+とししゅんの からだは いわの うえへ、あおむけに たおれて いましたが、とししゅんの たましいは、しずかに からだから ぬけだして、じごくの そこへ おりて いきました。
+この よと じごくとの あいだには、あんけつどう という みちが あって、そこは ねんじゅう くらい そらに、こおりの ような つめたい かぜが ぴゅうぴゅう ふきすさんで いるのです。
+とししゅんは その かぜに ふかれながら、しばらくは ただ このはの ように、そらを ただよって いきましたが、やがて しんらでん という がくの かかった りっぱな ごてんの まえへ でました。
+ごてんの まえに いた おおぜいの おには、とししゅんの すがたを みる やいなや、すぐに その まわりを とりまいて、きざはしの まえへ ひきすえました。
+きざはしの うえには ひとりの おうさまが、まっくろな きものに きんの かんむりを かぶって、いかめしく あたりを にらんで います。
+これは かねて うわさに きいた、えんまだいおうに ちがい ありません。
+とししゅんは どう なる ことかと おもいながら、おそるおそる そこへ ひざまずいて いました。
+こら、その ほうは なんの ために、がびさんの うえへ すわって いた。
+えんまだいおうの こえは かみなりの ように、きざはしの うえから ひびきました。
+とししゅんは さっそく その といに こたえようと しましたが、ふと また おもいだしたのは、けっして くちを きくな という てっかんしの いましめの ことばです。
+そこで ただ かしらを たれた まま、おしの ように だまって いました。
+すると えんまだいおうは、もって いた てつの しゃくを あげて、かおじゅうの ひげを さかだてながら、
+その ほうは ここを どこだと おもう。すみやかに へんじを すれば いい、さもなければ ときを うつさず、じごくの かしゃくに あわせて くれるぞ、と いたけだかに ののしりました。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">162</td><td class="jp" data-label="日本語">杜子春の体は岩の上へ、仰向けに倒れていましたが、杜子春の魂は、静に体から抜け出して、地獄の底へ下りて行きました。</td><td class="kr" data-label="한국어">두자춘의 몸은 바위 위에 바로 누워 쓰러져 있었지만, 그의 영혼은 조용히 몸에서 빠져나와 지옥 밑바닥으로 내려갔습니다.</td><td class="kana" data-label="読み">とししゅんの からだは いわの うえへ、あおむけに たおれて いましたが、とししゅんの たましいは、しずかに からだから ぬけだして、じごくの そこへ おりて いきました。</td><td class="memo" data-label="메모">魂＝たましい</td></tr>
+<tr><td class="num" data-label="번호">163</td><td class="jp" data-label="日本語">この世と地獄との間には、闇穴道という道があって、そこは年中暗い空に、氷のような冷たい風がぴゅうぴゅう吹き荒んでいるのです。</td><td class="kr" data-label="한국어">이승과 지옥 사이에는 암혈도라는 길이 있어, 그곳은 연중 어두운 하늘에 얼음처럼 찬 바람이 휘이휘이 몰아치고 있습니다.</td><td class="kana" data-label="読み">この よと じごくとの あいだには、あんけつどう という みちが あって、そこは ねんじゅう くらい そらに、こおりの ような つめたい かぜが ぴゅうぴゅう ふきすさんで いるのです。</td><td class="memo" data-label="메모">闇穴道＝あんけつどう／年中＝ねんじゅう／吹き荒んで＝ふきすさんで</td></tr>
+<tr><td class="num" data-label="번호">164</td><td class="jp" data-label="日本語">杜子春はその風に吹かれながら、暫くは唯木の葉のように、空を漂って行きましたが、やがて森羅殿という額の懸った立派な御殿の前へ出ました。</td><td class="kr" data-label="한국어">두자춘은 그 바람에 몸을 맡긴 채 한동안 나뭇잎처럼 하늘을 떠다니다가, 이윽고 염라전이라는 현판이 걸린 훌륭한 전각 앞에 이르렀습니다.</td><td class="kana" data-label="読み">とししゅんは その かぜに ふかれながら、しばらくは ただ このはの ように、そらを ただよって いきましたが、やがて しんらでん という がくの かかった りっぱな ごてんの まえへ でました。</td><td class="memo" data-label="메모">森羅殿＝しんらでん／額＝がく（현판）／懸った＝かかった／御殿＝ごてん</td></tr>
+<tr><td class="num" data-label="번호">165</td><td class="jp" data-label="日本語">御殿の前にいた大勢の鬼は、杜子春の姿を見るや否や、すぐにそのまわりを取り捲いて、階の前へ引き据えました。</td><td class="kr" data-label="한국어">전각 앞에 있던 많은 귀신들은 두자춘의 모습을 보자마자 곧 그의 주위를 에워싸고 섬돌 앞으로 끌어다 앉혔습니다.</td><td class="kana" data-label="読み">ごてんの まえに いた おおぜいの おには、とししゅんの すがたを みる やいなや、すぐに その まわりを とりまいて、きざはしの まえへ ひきすえました。</td><td class="memo" data-label="메모">取り捲いて＝とりまいて／階＝きざはし／引き据えました＝ひきすえました</td></tr>
+<tr><td class="num" data-label="번호">166</td><td class="jp" data-label="日本語">階の上には一人の王様が、まっ黒な袍に金の冠をかぶって、いかめしくあたりを睨んでいます。</td><td class="kr" data-label="한국어">섬돌 위에는 한 임금이 새까만 도포에 금관을 쓰고 위엄 있게 주위를 노려보고 있었습니다.</td><td class="kana" data-label="読み">きざはしの うえには ひとりの おうさまが、まっくろな きものに きんの かんむりを かぶって、いかめしく あたりを にらんで います。</td><td class="memo" data-label="메모">袍＝きもの／冠＝かんむり</td></tr>
+<tr><td class="num" data-label="번호">167</td><td class="jp" data-label="日本語">これは兼ねて噂に聞いた、閻魔大王に違いありません。</td><td class="kr" data-label="한국어">이는 전부터 소문으로 듣던 염라대왕임이 틀림없었습니다.</td><td class="kana" data-label="読み">これは かねて うわさに きいた、えんまだいおうに ちがい ありません。</td><td class="memo" data-label="메모">閻魔大王＝えんまだいおう／兼ねて＝かねて</td></tr>
+<tr><td class="num" data-label="번호">168</td><td class="jp" data-label="日本語">杜子春はどうなることかと思いながら、恐る恐るそこへ跪いていました。</td><td class="kr" data-label="한국어">두자춘은 어떻게 될까 하며 겁먹은 듯 거기에 꿇어앉아 있었습니다.</td><td class="kana" data-label="読み">とししゅんは どう なる ことかと おもいながら、おそるおそる そこへ ひざまずいて いました。</td><td class="memo" data-label="메모">跪いて＝ひざまずいて</td></tr>
+<tr><td class="num" data-label="번호">169</td><td class="jp" data-label="日本語">こら、その方は何の為に、峨眉山の上へ坐っていた？</td><td class="kr" data-label="한국어">이놈, 네놈은 무슨 일로 아미산 위에 앉아 있었느냐?</td><td class="kana" data-label="読み">こら、その ほうは なんの ために、がびさんの うえへ すわって いた。</td><td class="memo" data-label="메모">為＝ため</td></tr>
+<tr><td class="num" data-label="번호">170</td><td class="jp" data-label="日本語">閻魔大王の声は雷のように、階の上から響きました。</td><td class="kr" data-label="한국어">염라대왕의 목소리는 우레처럼 섬돌 위에서 울려 퍼졌습니다.</td><td class="kana" data-label="読み">えんまだいおうの こえは かみなりの ように、きざはしの うえから ひびきました。</td><td class="memo" data-label="메모">雷＝かみなり</td></tr>
+<tr><td class="num" data-label="번호">171</td><td class="jp" data-label="日本語">杜子春は早速その問に答えようとしましたが、ふと又思い出したのは、決して口を利くなという鉄冠子の戒めの言葉です。</td><td class="kr" data-label="한국어">두자춘은 곧 그 물음에 대답하려 했으나, 문득 다시 떠오른 것은 결코 입을 열지 말라는 철관자의 당부였습니다.</td><td class="kana" data-label="読み">とししゅんは さっそく その といに こたえようと しましたが、ふと また おもいだしたのは、けっして くちを きくな という てっかんしの いましめの ことばです。</td><td class="memo" data-label="메모">戒め＝いましめ</td></tr>
+<tr><td class="num" data-label="번호">172</td><td class="jp" data-label="日本語">そこで唯頭を垂れたまま、唖のように黙っていました。</td><td class="kr" data-label="한국어">그래서 다만 고개를 숙인 채 벙어리처럼 잠자코 있었습니다.</td><td class="kana" data-label="読み">そこで ただ かしらを たれた まま、おしの ように だまって いました。</td><td class="memo" data-label="메모">唖＝おし</td></tr>
+<tr><td class="num" data-label="번호">173</td><td class="jp" data-label="日本語">すると閻魔大王は、持っていた鉄の笏を挙げて、顔中の鬚を逆立てながら、</td><td class="kr" data-label="한국어">그러자 염라대왕은 들고 있던 쇠 홀을 들어 얼굴 가득 수염을 곤두세우며</td><td class="kana" data-label="読み">すると えんまだいおうは、もって いた てつの しゃくを あげて、かおじゅうの ひげを さかだてながら、</td><td class="memo" data-label="메모">笏＝しゃく／鬚＝ひげ／逆立てながら＝さかだてながら</td></tr>
+<tr><td class="num" data-label="번호">174</td><td class="jp" data-label="日本語">その方はここをどこだと思う？　速に返答をすれば好し、さもなければ時を移さず、地獄の呵責に遇わせてくれるぞ、と威丈高に罵りました。</td><td class="kr" data-label="한국어">네놈은 여기를 어디라고 생각하느냐? 속히 대답하는 게 좋을 것이다. 그렇지 않으면 때를 넘기지 않고 지옥의 고통을 맛보게 해 주겠다, 하고 맹렬하게 꾸짖었습니다.</td><td class="kana" data-label="読み">その ほうは ここを どこだと おもう。すみやかに へんじを すれば いい、さもなければ ときを うつさず、じごくの かしゃくに あわせて くれるぞ、と いたけだかに ののしりました。</td><td class="memo" data-label="메모">速に＝すみやかに／呵責＝かしゃく／遇わせて＝あわせて／威丈高＝いたけだか</td></tr>
+</tbody></table>
+<h3 class="scene" id="sc12">Scene 12. 地獄の責苦 <small>지옥의 고문 · #175~#186</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 12)</summary><pre>
+が、とししゅんは あいかわらず くちびる ひとつ うごかしません。
+それを みた えんまだいおうは、すぐに おにどもの ほうを むいて、あらあらしく なにか いいつける と、おにどもは いちどに かしこまって、たちまち とししゅんを ひきたてながら、しんらでんの そらへ まいあがりました。
+じごくには だれでも しって いる とおり、つるぎの やまや ちの いけの ほかにも、しょうねつじごく という ほのおの たにや ごっかんじごく という こおりの うみが、まっくらな そらの したに ならんで います。
+おにどもは そういう じごくの なかへ、かわるがわる とししゅんを ほうりこみました。
+ですから とししゅんは むざんにも、つるぎに むねを つらぬかれる やら、ほのおに かおを やかれる やら、したを ぬかれる やら、かわを はがれる やら、てつの きねに つかれる やら、あぶらの なべに にられる やら、どくじゃに のうみそを すわれる やら、くまたかに めを くわれる やら、
+その くるしみを かぞえ たてて いては、とうてい さいげんが ない くらい、あらゆる せめくに あわされたのです。
+それでも とししゅんは がまんづよく、じっと はを くいしばった まま、ひとことも くちを ききませんでした。
+これには さすがの おにどもも、あきれかえって しまったのでしょう。
+もう いちど よるの ような そらを とんで、しんらでんの まえへ かえって くると、さっきの とおり とししゅんを きざはしの したに ひきすえながら、ごてんの うえの えんまだいおうに、
+この ざいにんは どうしても、ものを いう けしきが ございません、と くちを そろえて ごんじょう しました。
+えんまだいおうは まゆを ひそめて、しばらく しあんに くれて いましたが、やがて なにか おもいついたと みえて、
+この おとこの ちちははは、ちくしょうどうに おちて いる はずだから、さっそく ここへ ひきたてて こい、と いっぴきの おにに いいつけました。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">175</td><td class="jp" data-label="日本語">が、杜子春は相変らず唇一つ動かしません。</td><td class="kr" data-label="한국어">그러나 두자춘은 여전히 입술 하나 꿈쩍하지 않았습니다.</td><td class="kana" data-label="読み">が、とししゅんは あいかわらず くちびる ひとつ うごかしません。</td><td class="memo" data-label="메모">唇＝くちびる</td></tr>
+<tr><td class="num" data-label="번호">176</td><td class="jp" data-label="日本語">それを見た閻魔大王は、すぐに鬼どもの方を向いて、荒々しく何か言いつけると、鬼どもは一度に畏って、忽ち杜子春を引き立てながら、森羅殿の空へ舞い上りました。</td><td class="kr" data-label="한국어">그것을 본 염라대왕은 곧 귀신들을 향해 거칠게 무언가 명하고, 귀신들은 일제히 엎드려 절한 뒤 홀연히 두자춘을 끌어올리며 염라전 하늘로 솟아올랐습니다.</td><td class="kana" data-label="読み">それを みた えんまだいおうは、すぐに おにどもの ほうを むいて、あらあらしく なにか いいつける と、おにどもは いちどに かしこまって、たちまち とししゅんを ひきたてながら、しんらでんの そらへ まいあがりました。</td><td class="memo" data-label="메모">畏って＝かしこまって</td></tr>
+<tr><td class="num" data-label="번호">177</td><td class="jp" data-label="日本語">地獄には誰でも知っている通り、剣の山や血の池の外にも、焦熱地獄という焔の谷や極寒地獄という氷の海が、真暗な空の下に並んでいます。</td><td class="kr" data-label="한국어">지옥에는 누구나 아는 대로 검산과 혈지 외에도 초열지옥이라는 불꽃의 골짜기와 극한지옥이라는 얼음 바다가 캄캄한 하늘 아래 늘어서 있습니다.</td><td class="kana" data-label="読み">じごくには だれでも しって いる とおり、つるぎの やまや ちの いけの ほかにも、しょうねつじごく という ほのおの たにや ごっかんじごく という こおりの うみが、まっくらな そらの したに ならんで います。</td><td class="memo" data-label="메모">剣の山＝つるぎのやま／焦熱地獄＝しょうねつじごく／極寒地獄＝ごっかんじごく</td></tr>
+<tr><td class="num" data-label="번호">178</td><td class="jp" data-label="日本語">鬼どもはそういう地獄の中へ、代る代る杜子春を抛りこみました。</td><td class="kr" data-label="한국어">귀신들은 그런 지옥 속으로 번갈아 두자춘을 내던졌습니다.</td><td class="kana" data-label="読み">おにどもは そういう じごくの なかへ、かわるがわる とししゅんを ほうりこみました。</td><td class="memo" data-label="메모">代る代る＝かわるがわる／抛りこみました＝ほうりこみました</td></tr>
+<tr><td class="num" data-label="번호">179</td><td class="jp" data-label="日本語">ですから杜子春は無残にも、剣に胸を貫かれるやら、焔に顔を焼かれるやら、舌を抜かれるやら、皮を剥がれるやら、鉄の杵に撞かれるやら、油の鍋に煮られるやら、毒蛇に脳味噌を吸われるやら、熊鷹に眼を食われるやら、――</td><td class="kr" data-label="한국어">그래서 두자춘은 참혹하게도 칼에 가슴이 꿰뚫리고, 불꽃에 얼굴이 그을리고, 혀가 뽑히고, 가죽이 벗겨지고, 쇠 절구공이에 얻어맞고, 기름 가마에 삶아지고, 독사에 뇌수를 빨리고, 매에 눈을 쪼이고――</td><td class="kana" data-label="読み">ですから とししゅんは むざんにも、つるぎに むねを つらぬかれる やら、ほのおに かおを やかれる やら、したを ぬかれる やら、かわを はがれる やら、てつの きねに つかれる やら、あぶらの なべに にられる やら、どくじゃに のうみそを すわれる やら、くまたかに めを くわれる やら、</td><td class="memo" data-label="메모">無残＝むざん／杵＝きね／撞かれる＝つかれる／脳味噌＝のうみそ／熊鷹＝くまたか</td></tr>
+<tr><td class="num" data-label="번호">180</td><td class="jp" data-label="日本語">その苦しみを数え立てていては、到底際限がない位、あらゆる責苦に遇わされたのです。</td><td class="kr" data-label="한국어">그 고통을 하나하나 세고 있자면 끝이 없을 만큼 온갖 고문을 당했습니다.</td><td class="kana" data-label="読み">その くるしみを かぞえ たてて いては、とうてい さいげんが ない くらい、あらゆる せめくに あわされたのです。</td><td class="memo" data-label="메모">責苦＝せめく</td></tr>
+<tr><td class="num" data-label="번호">181</td><td class="jp" data-label="日本語">それでも杜子春は我慢強く、じっと歯を食いしばったまま、一言も口を利きませんでした。</td><td class="kr" data-label="한국어">그래도 두자춘은 굳게 참고 이를 악문 채 한마디도 입을 열지 않았습니다.</td><td class="kana" data-label="読み">それでも とししゅんは がまんづよく、じっと はを くいしばった まま、ひとことも くちを ききませんでした。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">182</td><td class="jp" data-label="日本語">これにはさすがの鬼どもも、呆れ返ってしまったのでしょう。</td><td class="kr" data-label="한국어">이에는 그 귀신들도 기가 질려 버린 모양입니다.</td><td class="kana" data-label="読み">これには さすがの おにどもも、あきれかえって しまったのでしょう。</td><td class="memo" data-label="메모">呆れ返って＝あきれかえって</td></tr>
+<tr><td class="num" data-label="번호">183</td><td class="jp" data-label="日本語">もう一度夜のような空を飛んで、森羅殿の前へ帰って来ると、さっきの通り杜子春を階の下に引き据えながら、御殿の上の閻魔大王に、</td><td class="kr" data-label="한국어">다시 한번 밤 같은 하늘을 날아 염라전 앞으로 돌아와, 아까처럼 두자춘을 섬돌 아래 끌어다 앉히고 전각 위의 염라대왕께</td><td class="kana" data-label="読み">もう いちど よるの ような そらを とんで、しんらでんの まえへ かえって くると、さっきの とおり とししゅんを きざはしの したに ひきすえながら、ごてんの うえの えんまだいおうに、</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">184</td><td class="jp" data-label="日本語">この罪人はどうしても、ものを言う気色がございません、と口を揃えて言上しました。</td><td class="kr" data-label="한국어">이 죄인은 아무리 해도 말할 기색이 없습니다, 하고 입을 모아 아뢰었습니다.</td><td class="kana" data-label="読み">この ざいにんは どうしても、ものを いう けしきが ございません、と くちを そろえて ごんじょう しました。</td><td class="memo" data-label="메모">気色＝けしき／口を揃えて＝くちをそろえて／言上＝ごんじょう</td></tr>
+<tr><td class="num" data-label="번호">185</td><td class="jp" data-label="日本語">閻魔大王は眉をひそめて、暫く思案に暮れていましたが、やがて何か思いついたと見えて、</td><td class="kr" data-label="한국어">염라대왕은 눈썹을 찌푸리고 한동안 생각에 잠겨 있다가, 이윽고 무언가 떠오른 듯</td><td class="kana" data-label="読み">えんまだいおうは まゆを ひそめて、しばらく しあんに くれて いましたが、やがて なにか おもいついたと みえて、</td><td class="memo" data-label="메모">思案に暮れて＝しあんにくれて</td></tr>
+<tr><td class="num" data-label="번호">186</td><td class="jp" data-label="日本語">この男の父母は、畜生道に落ちている筈だから、早速ここへ引き立てて来い、と一匹の鬼に言いつけました。</td><td class="kr" data-label="한국어">이 사내의 부모는 축생도에 떨어졌을 테니, 어서 이리로 끌어오라, 하고 한 귀신에게 명했습니다.</td><td class="kana" data-label="読み">この おとこの ちちははは、ちくしょうどうに おちて いる はずだから、さっそく ここへ ひきたてて こい、と いっぴきの おにに いいつけました。</td><td class="memo" data-label="메모">父母＝ちちはは／畜生道＝ちくしょうどう</td></tr>
+</tbody></table>
+<h3 class="scene" id="sc13">Scene 13. 母の声 <small>어머니의 목소리 · #187~#213</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 13)</summary><pre>
+おには たちまち かぜに のって、じごくの そらへ まいあがりました。
+と おもうと、また ほしが ながれる ように、にひきの けものを かりたてながら、さっと しんらでんの まえへ おりて きました。
+その けものを みた とししゅんは、おどろいたの おどろかないのでは ありません。
+なぜかと いえば それは にひきとも、かたちは みすぼらしい やせうま でしたが、かおは ゆめにも わすれない、しんだ ちちははの とおり でしたから。
+こら、その ほうは なんの ために、がびさんの うえに すわって いたか、まっすぐに はくじょう しなければ、こんどは その ほうの ちちははに いたい おもいを させて やるぞ。
+とししゅんは こう おどされても、やはり へんじを しずに いました。
+この ふこうものめが。その ほうは ちちははが くるしんで も、その ほう さえ つごうが よければ、いいと おもって いるのだな。
+えんまだいおうは しんらでんも くずれる ほど、すさまじい こえで わめきました。
+うて。おにども。その にひきの ちくしょうを、にくも ほねも うちくだいて しまえ。
+おにどもは いっせいに、はっ、と こたえながら、てつの むちを とって たちあがると、しほうはっぽうから にひきの うまを、みれんみしゃく なく うちのめしました。
+むちは りゅうりゅうと かぜを きって、ところきらわず あめの ように、うまの ひにくを うちやぶるのです。
+うまは、ちくしょうに なった ちちははは、くるしそうに みを もだえて、めには ちの なみだを うかべた まま、みても いられない ほど いななき たてました。
+どうだ。まだ その ほうは はくじょう しないか。
+えんまだいおうは おにどもに、しばらく むちの てを やめさせて、もう いちど とししゅんの こたえを うながしました。
+もう その ときには にひきの うまも、にくは さけ ほねは くだけて、いきも たえだえに きざはしの まえへ、たおれふして いたのです。
+とししゅんは ひっしに なって、てっかんしの ことばを おもいだしながら、かたく めを つぶって いました。
+すると そのとき かれの みみには、ほとんど こえとは いえない くらい、かすかな こえが つたわって きました。
+しんぱいを おしでない。わたしたちは どう なっても、おまえ さえ しあわせに なれるのなら、それより けっこうな ことは ないのだからね。
+だいおうが なんと おっしゃっても、いいたく ない ことは だまって おいで。
+それは たしかに なつかしい、ははおやの こえに ちがい ありません。
+とししゅんは おもわず、めを あきました。
+そうして うまの いっぴきが、ちから なく ちじょうに たおれた まま、かなしそうに かれの かおへ、じっと めを やって いるのを みました。
+ははおやは こんな くるしみの なかにも、むすこの こころを おもいやって、おにどもの むちに うたれた ことを、うらむ けしき さえも みせないのです。
+おおがねもちに なれば おせじを いい、びんぼうにんに なれば くちも きかない せけんの ひとたちに くらべると、なんと いう ありがたい こころざし でしょう。
+なんと いう けなげな けっしんで しょう。
+とししゅんは ろうじんの いましめも わすれて、まろぶ ように その そばへ はしりよると、りょうてに はんしの うまの くびを だいて、はらはらと なみだを おとしながら、
+おっかさん、と ひとこえを さけびました。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">187</td><td class="jp" data-label="日本語">鬼は忽ち風に乗って、地獄の空へ舞い上りました。</td><td class="kr" data-label="한국어">귀신은 홀연히 바람을 타고 지옥의 하늘로 솟아올랐습니다.</td><td class="kana" data-label="読み">おには たちまち かぜに のって、じごくの そらへ まいあがりました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">188</td><td class="jp" data-label="日本語">と思うと、又星が流れるように、二匹の獣を駆り立てながら、さっと森羅殿の前へ下りて来ました。</td><td class="kr" data-label="한국어">그러는가 싶더니, 다시 별이 흐르듯 두 마리 짐승을 몰아내리며 사뿐히 염라전 앞으로 내려왔습니다.</td><td class="kana" data-label="読み">と おもうと、また ほしが ながれる ように、にひきの けものを かりたてながら、さっと しんらでんの まえへ おりて きました。</td><td class="memo" data-label="메모">獣＝けもの／駆り立てながら＝かりたてながら</td></tr>
+<tr><td class="num" data-label="번호">189</td><td class="jp" data-label="日本語">その獣を見た杜子春は、驚いたの驚かないのではありません。</td><td class="kr" data-label="한국어">그 짐승을 본 두자춘은 놀란 정도가 아니었습니다.</td><td class="kana" data-label="読み">その けものを みた とししゅんは、おどろいたの おどろかないのでは ありません。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">190</td><td class="jp" data-label="日本語">なぜかといえばそれは二匹とも、形は見すぼらしい痩せ馬でしたが、顔は夢にも忘れない、死んだ父母の通りでしたから。</td><td class="kr" data-label="한국어">왜냐하면 그것은 둘 다 모습은 초라한 여윈 말이었지만, 얼굴은 꿈에도 잊지 못할 죽은 부모님의 얼굴 그대로였기 때문입니다.</td><td class="kana" data-label="読み">なぜかと いえば それは にひきとも、かたちは みすぼらしい やせうま でしたが、かおは ゆめにも わすれない、しんだ ちちははの とおり でしたから。</td><td class="memo" data-label="메모">痩せ馬＝やせうま</td></tr>
+<tr><td class="num" data-label="번호">191</td><td class="jp" data-label="日本語">こら、その方は何のために、峨眉山の上に坐っていたか、まっすぐに白状しなければ、今度はその方の父母に痛い思いをさせてやるぞ。</td><td class="kr" data-label="한국어">이놈, 네놈은 무슨 일로 아미산 위에 앉아 있었는지, 곧바로 실토하지 않으면 이번에는 네놈의 부모에게 아픈 꼴을 보여 주겠다.</td><td class="kana" data-label="読み">こら、その ほうは なんの ために、がびさんの うえに すわって いたか、まっすぐに はくじょう しなければ、こんどは その ほうの ちちははに いたい おもいを させて やるぞ。</td><td class="memo" data-label="메모">白状＝はくじょう</td></tr>
+<tr><td class="num" data-label="번호">192</td><td class="jp" data-label="日本語">杜子春はこう嚇されても、やはり返答をしずにいました。</td><td class="kr" data-label="한국어">두자춘은 이렇게 으름장을 놓아도 역시 대답하지 않았습니다.</td><td class="kana" data-label="読み">とししゅんは こう おどされても、やはり へんじを しずに いました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">193</td><td class="jp" data-label="日本語">この不孝者めが。その方は父母が苦しんでも、その方さえ都合が好ければ、好いと思っているのだな。</td><td class="kr" data-label="한국어">이 불효자 같으니. 네놈은 부모가 괴로워해도 네놈만 좋으면 그만이라고 생각하는구나.</td><td class="kana" data-label="読み">この ふこうものめが。その ほうは ちちははが くるしんで も、その ほう さえ つごうが よければ、いいと おもって いるのだな。</td><td class="memo" data-label="메모">不孝者＝ふこうもの</td></tr>
+<tr><td class="num" data-label="번호">194</td><td class="jp" data-label="日本語">閻魔大王は森羅殿も崩れる程、凄じい声で喚きました。</td><td class="kr" data-label="한국어">염라대왕은 염라전도 무너질 만큼 무서운 목소리로 고함쳤습니다.</td><td class="kana" data-label="読み">えんまだいおうは しんらでんも くずれる ほど、すさまじい こえで わめきました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">195</td><td class="jp" data-label="日本語">打て。鬼ども。その二匹の畜生を、肉も骨も打ち砕いてしまえ。</td><td class="kr" data-label="한국어">쳐라, 귀신들아. 그 두 마리 짐승을 살도 뼈도 부서뜨려 버려라.</td><td class="kana" data-label="読み">うて。おにども。その にひきの ちくしょうを、にくも ほねも うちくだいて しまえ。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">196</td><td class="jp" data-label="日本語">鬼どもは一斉に、はっ、と答えながら、鉄の鞭をとって立ち上ると、四方八方から二匹の馬を、未練未釈なく打ちのめしました。</td><td class="kr" data-label="한국어">귀신들은 일제히 예, 하고 대답하며 쇠 채찍을 집어 들고 일어나, 사방팔방에서 두 마리 말을 매섭게 때려눕혔습니다.</td><td class="kana" data-label="読み">おにどもは いっせいに、はっ、と こたえながら、てつの むちを とって たちあがると、しほうはっぽうから にひきの うまを、みれんみしゃく なく うちのめしました。</td><td class="memo" data-label="메모">一斉に＝いっせいに／未練未釈＝みれんみしゃく</td></tr>
+<tr><td class="num" data-label="번호">197</td><td class="jp" data-label="日本語">鞭はりゅうりゅうと風を切って、所嫌わず雨のように、馬の皮肉を打ち破るのです。</td><td class="kr" data-label="한국어">채찍은 휘이익 바람을 가르며 가리지 않고 비처럼 말의 살가죽을 때려 찢었습니다.</td><td class="kana" data-label="読み">むちは りゅうりゅうと かぜを きって、ところきらわず あめの ように、うまの ひにくを うちやぶるのです。</td><td class="memo" data-label="메모">所嫌わず＝ところきらわず／皮肉＝ひにく（살가죽）</td></tr>
+<tr><td class="num" data-label="번호">198</td><td class="jp" data-label="日本語">馬は、――畜生になった父母は、苦しそうに身を悶えて、眼には血の涙を浮べたまま、見てもいられない程嘶き立てました。</td><td class="kr" data-label="한국어">말은――축생이 된 부모님은 괴롭게 몸을 비틀며 눈에는 피눈물을 머금은 채 차마 볼 수 없을 만큼 울부짖었습니다.</td><td class="kana" data-label="読み">うまは、ちくしょうに なった ちちははは、くるしそうに みを もだえて、めには ちの なみだを うかべた まま、みても いられない ほど いななき たてました。</td><td class="memo" data-label="메모">悶えて＝もだえて／嘶き立てました＝いななきたてました</td></tr>
+<tr><td class="num" data-label="번호">199</td><td class="jp" data-label="日本語">どうだ。まだその方は白状しないか。</td><td class="kr" data-label="한국어">어떠냐. 아직도 네놈은 실토하지 않겠느냐.</td><td class="kana" data-label="読み">どうだ。まだ その ほうは はくじょう しないか。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">200</td><td class="jp" data-label="日本語">閻魔大王は鬼どもに、暫く鞭の手をやめさせて、もう一度杜子春の答を促しました。</td><td class="kr" data-label="한국어">염라대왕은 귀신들에게 잠시 채찍질을 멈추게 하고, 다시 한번 두자춘의 대답을 재촉했습니다.</td><td class="kana" data-label="読み">えんまだいおうは おにどもに、しばらく むちの てを やめさせて、もう いちど とししゅんの こたえを うながしました。</td><td class="memo" data-label="메모">促しました＝うながしました</td></tr>
+<tr><td class="num" data-label="번호">201</td><td class="jp" data-label="日本語">もうその時には二匹の馬も、肉は裂け骨は砕けて、息も絶え絶えに階の前へ、倒れ伏していたのです。</td><td class="kr" data-label="한국어">그때에는 이미 두 마리 말도 살은 찢어지고 뼈는 부서져, 숨이 가쁜 채 섬돌 앞에 엎드려 쓰러져 있었습니다.</td><td class="kana" data-label="読み">もう その ときには にひきの うまも、にくは さけ ほねは くだけて、いきも たえだえに きざはしの まえへ、たおれふして いたのです。</td><td class="memo" data-label="메모">息も絶え絶え＝いきもたえだえ</td></tr>
+<tr><td class="num" data-label="번호">202</td><td class="jp" data-label="日本語">杜子春は必死になって、鉄冠子の言葉を思い出しながら、緊く眼をつぶっていました。</td><td class="kr" data-label="한국어">두자춘은 필사적으로 철관자의 말을 떠올리며 굳게 눈을 감고 있었습니다.</td><td class="kana" data-label="読み">とししゅんは ひっしに なって、てっかんしの ことばを おもいだしながら、かたく めを つぶって いました。</td><td class="memo" data-label="메모">緊く＝かたく</td></tr>
+<tr><td class="num" data-label="번호">203</td><td class="jp" data-label="日本語">するとその時彼の耳には、殆声とはいえない位、かすかな声が伝わって来ました。</td><td class="kr" data-label="한국어">그러자 그때 그의 귀에 거의 소리라고 할 수도 없을 만큼 희미한 목소리가 들려왔습니다.</td><td class="kana" data-label="読み">すると そのとき かれの みみには、ほとんど こえとは いえない くらい、かすかな こえが つたわって きました。</td><td class="memo" data-label="메모">殆＝ほとんど</td></tr>
+<tr><td class="num" data-label="번호">204</td><td class="jp" data-label="日本語">心配をおしでない。私たちはどうなっても、お前さえ仕合せになれるのなら、それより結構なことはないのだからね。</td><td class="kr" data-label="한국어">걱정 마라. 우리는 어떻게 되든 네만 행복해질 수 있다면 그보다 더 좋은 일은 없으니까.</td><td class="kana" data-label="読み">しんぱいを おしでない。わたしたちは どう なっても、おまえ さえ しあわせに なれるのなら、それより けっこうな ことは ないのだからね。</td><td class="memo" data-label="메모">心配をおしでない＝しんぱいをおしでない（「心配なさるな」の意）／仕合せ＝しあわせ</td></tr>
+<tr><td class="num" data-label="번호">205</td><td class="jp" data-label="日本語">大王が何と仰っても、言いたくないことは黙って御出で。</td><td class="kr" data-label="한국어">대왕이 뭐라고 하시더라도, 말하고 싶지 않은 일은 잠자코 있거라.</td><td class="kana" data-label="読み">だいおうが なんと おっしゃっても、いいたく ない ことは だまって おいで。</td><td class="memo" data-label="메모">仰っても＝おっしゃっても／御出で＝おいで</td></tr>
+<tr><td class="num" data-label="번호">206</td><td class="jp" data-label="日本語">それは確に懐しい、母親の声に違いありません。</td><td class="kr" data-label="한국어">그것은 틀림없이 그리운 어머니의 목소리였습니다.</td><td class="kana" data-label="読み">それは たしかに なつかしい、ははおやの こえに ちがい ありません。</td><td class="memo" data-label="메모">確に＝たしかに／懐しい＝なつかしい</td></tr>
+<tr><td class="num" data-label="번호">207</td><td class="jp" data-label="日本語">杜子春は思わず、眼をあきました。</td><td class="kr" data-label="한국어">두자춘은 저도 모르게 눈을 떴습니다.</td><td class="kana" data-label="読み">とししゅんは おもわず、めを あきました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">208</td><td class="jp" data-label="日本語">そうして馬の一匹が、力なく地上に倒れたまま、悲しそうに彼の顔へ、じっと眼をやっているのを見ました。</td><td class="kr" data-label="한국어">그리고 말 한 마리가 힘없이 땅에 쓰러진 채 슬프게 그의 얼굴을 뚫어지게 바라보고 있는 것을 보았습니다.</td><td class="kana" data-label="読み">そうして うまの いっぴきが、ちから なく ちじょうに たおれた まま、かなしそうに かれの かおへ、じっと めを やって いるのを みました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">209</td><td class="jp" data-label="日本語">母親はこんな苦しみの中にも、息子の心を思いやって、鬼どもの鞭に打たれたことを、怨む気色さえも見せないのです。</td><td class="kr" data-label="한국어">어머니는 이런 고통 속에서도 아들의 마음을 헤아려, 귀신들의 채찍에 맞은 것을 원망하는 기색조차 보이지 않았습니다.</td><td class="kana" data-label="読み">ははおやは こんな くるしみの なかにも、むすこの こころを おもいやって、おにどもの むちに うたれた ことを、うらむ けしき さえも みせないのです。</td><td class="memo" data-label="메모">怨む＝うらむ</td></tr>
+<tr><td class="num" data-label="번호">210</td><td class="jp" data-label="日本語">大金持になれば御世辞を言い、貧乏人になれば口も利かない世間の人たちに比べると、何という有難い志でしょう。</td><td class="kr" data-label="한국어">큰 부자가 되면 아첨하고 가난뱅이가 되면 말도 걸지 않는 세상 사람들에 견주면, 참으로 고마운 마음씨가 아닙니까.</td><td class="kana" data-label="読み">おおがねもちに なれば おせじを いい、びんぼうにんに なれば くちも きかない せけんの ひとたちに くらべると、なんと いう ありがたい こころざし でしょう。</td><td class="memo" data-label="메모">御世辞＝おせじ／志＝こころざし</td></tr>
+<tr><td class="num" data-label="번호">211</td><td class="jp" data-label="日本語">何という健気な決心でしょう。</td><td class="kr" data-label="한국어">참으로 기특한 결심이 아닙니까.</td><td class="kana" data-label="読み">なんと いう けなげな けっしんで しょう。</td><td class="memo" data-label="메모">健気＝けなげ</td></tr>
+<tr><td class="num" data-label="번호">212</td><td class="jp" data-label="日本語">杜子春は老人の戒めも忘れて、転ぶようにその側へ走りよると、両手に半死の馬の頸を抱いて、はらはらと涙を落しながら、</td><td class="kr" data-label="한국어">두자춘은 노인의 당부도 잊고 자빠질 듯 그 곁으로 달려가, 두 손으로 반쯤 죽은 말의 목을 끌어안고 뚝뚝 눈물을 흘리며</td><td class="kana" data-label="読み">とししゅんは ろうじんの いましめも わすれて、まろぶ ように その そばへ はしりよると、りょうてに はんしの うまの くびを だいて、はらはらと なみだを おとしながら、</td><td class="memo" data-label="메모">転ぶように＝まろぶように／半死＝はんし／頸＝くび</td></tr>
+<tr><td class="num" data-label="번호">213</td><td class="jp" data-label="日本語">お母さん、と一声を叫びました。…………</td><td class="kr" data-label="한국어">어머니! 하고 한마디 외쳤습니다.………</td><td class="kana" data-label="読み">おっかさん、と ひとこえを さけびました。</td><td class="memo" data-label="메모">お母さん＝おっかさん（Aozora振り仮名どおり）</td></tr>
+</tbody></table>
+<h3 class="scene" id="sc14">Scene 14. 洛陽の西の門 <small>낙양의 서문, 다시 · #214~#224</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 14)</summary><pre>
+その こえに きが ついて みると、とししゅんは やはり ゆうひを あびて、らくようの にしの もんの したに、ぼんやり たたずんで いるのでした。
+かすんだ そら、しろい みかづき、たえま ない ひとや くるまの なみ、すべてが まだ がびさんへ、いかない まえと おなじ ことです。
+どうだな。おれの でしに なった ところが、とても せんにんには なれは すまい。
+かため すがめの ろうじんは ほほえみを ふくみながら いいました。
+なれません。なれませんが、しかし わたしは なれなかった ことも、かえって うれしい きが するのです。
+とししゅんは まだ めに なみだを うかべた まま、おもわず ろうじんの てを にぎりました。
+いくら せんにんに なれた ところが、わたしは あの じごくの しんらでんの まえに、むちを うけて いる ちちははを みては、だまって いる わけには いきません。
+もし おまえが だまって いたら、と てっかんしは きゅうに おごそかな かおに なって、じっと とししゅんを みつめました。
+もし おまえが だまって いたら、おれは そくざに おまえの いのちを たって しまおうと おもって いたのだ。
+おまえは もう せんにんに なりたい という のぞみも もって いまい。おおがねもちに なる ことは、もとより あいそが つきた はずだ。
+では おまえは これから あと、なにに なったら いいと おもうな。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">214</td><td class="jp" data-label="日本語">その声に気がついて見ると、杜子春はやはり夕日を浴びて、洛陽の西の門の下に、ぼんやり佇んでいるのでした。</td><td class="kr" data-label="한국어">그 소리에 정신을 차려 보니, 두자춘은 역시 석양을 받으며 낙양의 서쪽 성문 아래에 멍하니 서 있는 것이었습니다.</td><td class="kana" data-label="読み">その こえに きが ついて みると、とししゅんは やはり ゆうひを あびて、らくようの にしの もんの したに、ぼんやり たたずんで いるのでした。</td><td class="memo" data-label="메모">佇んでいる＝たたずんでいる</td></tr>
+<tr><td class="num" data-label="번호">215</td><td class="jp" data-label="日本語">霞んだ空、白い三日月、絶え間ない人や車の波、――すべてがまだ峨眉山へ、行かない前と同じことです。</td><td class="kr" data-label="한국어">안개 낀 하늘, 흰 초승달, 끊임없는 사람과 수레의 물결――모든 것이 아직 아미산에 가기 전과 같았습니다.</td><td class="kana" data-label="読み">かすんだ そら、しろい みかづき、たえま ない ひとや くるまの なみ、すべてが まだ がびさんへ、いかない まえと おなじ ことです。</td><td class="memo" data-label="메모">霞んだ＝かすんだ／三日月＝みかづき</td></tr>
+<tr><td class="num" data-label="번호">216</td><td class="jp" data-label="日本語">どうだな。おれの弟子になったところが、とても仙人にはなれはすまい。</td><td class="kr" data-label="한국어">어떠냐. 내 제자가 되었어도 도저히 신선은 되지 못하겠지.</td><td class="kana" data-label="読み">どうだな。おれの でしに なった ところが、とても せんにんには なれは すまい。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">217</td><td class="jp" data-label="日本語">片目眇の老人は微笑を含みながら言いました。</td><td class="kr" data-label="한국어">애꾸눈 노인이 미소를 머금고 말했습니다.</td><td class="kana" data-label="読み">かため すがめの ろうじんは ほほえみを ふくみながら いいました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">218</td><td class="jp" data-label="日本語">なれません。なれませんが、しかし私はなれなかったことも、反って嬉しい気がするのです。</td><td class="kr" data-label="한국어">못 되었습니다. 못 되었습니다만, 그러나 저는 못 되었다는 것도 오히려 기쁜 것 같습니다.</td><td class="kana" data-label="読み">なれません。なれませんが、しかし わたしは なれなかった ことも、かえって うれしい きが するのです。</td><td class="memo" data-label="메모">反って＝かえって</td></tr>
+<tr><td class="num" data-label="번호">219</td><td class="jp" data-label="日本語">杜子春はまだ眼に涙を浮べたまま、思わず老人の手を握りました。</td><td class="kr" data-label="한국어">두자춘은 아직 눈에 눈물을 머금은 채 저도 모르게 노인의 손을 잡았습니다.</td><td class="kana" data-label="読み">とししゅんは まだ めに なみだを うかべた まま、おもわず ろうじんの てを にぎりました。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">220</td><td class="jp" data-label="日本語">いくら仙人になれたところが、私はあの地獄の森羅殿の前に、鞭を受けている父母を見ては、黙っている訳には行きません。</td><td class="kr" data-label="한국어">아무리 신선이 될 수 있다 한들, 저는 저 지옥의 염라전 앞에서 채찍을 맞고 있는 부모님을 보고는 잠자코 있을 수가 없습니다.</td><td class="kana" data-label="読み">いくら せんにんに なれた ところが、わたしは あの じごくの しんらでんの まえに、むちを うけて いる ちちははを みては、だまって いる わけには いきません。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">221</td><td class="jp" data-label="日本語">もしお前が黙っていたら――と鉄冠子は急に厳な顔になって、じっと杜子春を見つめました。</td><td class="kr" data-label="한국어">만약 네가 잠자코 있었다면―― 하고 철관자는 갑자기 엄숙한 얼굴이 되어 두자춘을 뚫어지게 바라보았습니다.</td><td class="kana" data-label="読み">もし おまえが だまって いたら、と てっかんしは きゅうに おごそかな かおに なって、じっと とししゅんを みつめました。</td><td class="memo" data-label="메모">厳な＝おごそかな</td></tr>
+<tr><td class="num" data-label="번호">222</td><td class="jp" data-label="日本語">もしお前が黙っていたら、おれは即座にお前の命を絶ってしまおうと思っていたのだ。</td><td class="kr" data-label="한국어">만약 네가 잠자코 있었다면, 나는 즉시 네 목숨을 끊어 버릴 생각이었다.</td><td class="kana" data-label="読み">もし おまえが だまって いたら、おれは そくざに おまえの いのちを たって しまおうと おもって いたのだ。</td><td class="memo" data-label="메모">即座に＝そくざに</td></tr>
+<tr><td class="num" data-label="번호">223</td><td class="jp" data-label="日本語">お前はもう仙人になりたいという望も持っていまい。大金持になることは、元より愛想がつきた筈だ。</td><td class="kr" data-label="한국어">이제 너는 신선이 되고 싶다는 바람도 품지 않겠지. 큰 부자가 되는 일에는 본디 정이 떨어졌을 테고.</td><td class="kana" data-label="読み">おまえは もう せんにんに なりたい という のぞみも もって いまい。おおがねもちに なる ことは、もとより あいそが つきた はずだ。</td><td class="memo" data-label="메모">望＝のぞみ</td></tr>
+<tr><td class="num" data-label="번호">224</td><td class="jp" data-label="日本語">ではお前はこれから後、何になったら好いと思うな。</td><td class="kr" data-label="한국어">그렇다면 너는 앞으로 무엇이 되면 좋겠느냐.</td><td class="kana" data-label="読み">では おまえは これから あと、なにに なったら いいと おもうな。</td><td class="memo" data-label="메모"></td></tr>
+</tbody></table>
+<h3 class="scene" id="sc15">Scene 15. 桃の花の家 <small>복숭아꽃 핀 집 · #225~#231</small></h3>
+<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 15)</summary><pre>
+なにに なっても、にんげんらしい、しょうじきな くらしを する つもりです。
+とししゅんの こえには いままでに ない はればれした ちょうしが こもって いました。
+その ことばを わすれるなよ。では おれは きょう かぎり、にどと おまえには あわないから。
+てっかんしは こう いう うちに、もう あるきだして いましたが、きゅうに また あしを とめて、とししゅんの ほうを ふりかえると、
+おお、さいわい、いま おもいだしたが、おれは たいざんの みなみの ふもとに いっけんの いえを もって いる。
+その いえを はたけごと おまえに やるから、さっそく いって すまうが いい。
+いまごろは ちょうど いえの まわりに、ももの はなが いちめんに さいている だろう、と さも ゆかいそうに つけくわえました。
+</pre></details>
+<table><thead><tr><th>#</th><th>① 日本語</th><th>② 한국어</th><th>③ 読み</th><th>메모</th></tr></thead><tbody>
+<tr><td class="num" data-label="번호">225</td><td class="jp" data-label="日本語">何になっても、人間らしい、正直な暮しをするつもりです。</td><td class="kr" data-label="한국어">무엇이 되든, 사람다운 정직한 삶을 살 생각입니다.</td><td class="kana" data-label="読み">なにに なっても、にんげんらしい、しょうじきな くらしを する つもりです。</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">226</td><td class="jp" data-label="日本語">杜子春の声には今までにない晴れ晴れした調子が罩っていました。</td><td class="kr" data-label="한국어">두자춘의 목소리에는 이제까지 없던 산뜻한 기운이 깃들어 있었습니다.</td><td class="kana" data-label="読み">とししゅんの こえには いままでに ない はればれした ちょうしが こもって いました。</td><td class="memo" data-label="메모">罩って＝こもって</td></tr>
+<tr><td class="num" data-label="번호">227</td><td class="jp" data-label="日本語">その言葉を忘れるなよ。ではおれは今日限り、二度とお前には遇わないから。</td><td class="kr" data-label="한국어">그 말을 잊지 마라. 그럼 나는 오늘을 마지막으로 다시는 너를 만나지 않을 테니.</td><td class="kana" data-label="読み">その ことばを わすれるなよ。では おれは きょう かぎり、にどと おまえには あわないから。</td><td class="memo" data-label="메모">遇わない＝あわない</td></tr>
+<tr><td class="num" data-label="번호">228</td><td class="jp" data-label="日本語">鉄冠子はこう言う内に、もう歩き出していましたが、急に又足を止めて、杜子春の方を振り返ると、</td><td class="kr" data-label="한국어">철관자는 이렇게 말하면서 이미 걸어 나가고 있었으나, 갑자기 다시 발을 멈추고 두자춘 쪽을 돌아보며</td><td class="kana" data-label="読み">てっかんしは こう いう うちに、もう あるきだして いましたが、きゅうに また あしを とめて、とししゅんの ほうを ふりかえると、</td><td class="memo" data-label="메모"></td></tr>
+<tr><td class="num" data-label="번호">229</td><td class="jp" data-label="日本語">おお、幸、今思い出したが、おれは泰山の南の麓に一軒の家を持っている。</td><td class="kr" data-label="한국어">오, 마침 잘 생각났는데 나는 태산 남쪽 기슭에 집 한 채를 가지고 있다.</td><td class="kana" data-label="読み">おお、さいわい、いま おもいだしたが、おれは たいざんの みなみの ふもとに いっけんの いえを もって いる。</td><td class="memo" data-label="메모">泰山＝たいざん／麓＝ふもと</td></tr>
+<tr><td class="num" data-label="번호">230</td><td class="jp" data-label="日本語">その家を畑ごとお前にやるから、早速行って住まうが好い。</td><td class="kr" data-label="한국어">그 집을 밭까지 너에게 줄 테니 어서 가서 살거라.</td><td class="kana" data-label="読み">その いえを はたけごと おまえに やるから、さっそく いって すまうが いい。</td><td class="memo" data-label="메모">畑ごと＝はたけごと／住まう＝すまう</td></tr>
+<tr><td class="num" data-label="번호">231</td><td class="jp" data-label="日本語">今頃は丁度家のまわりに、桃の花が一面に咲いているだろう、とさも愉快そうにつけ加えました。</td><td class="kr" data-label="한국어">지금쯤은 마침 집 주위에 복숭아꽃이 온통 피어 있을 것이다, 하고 무척 즐거운 듯 덧붙였습니다.</td><td class="kana" data-label="読み">いまごろは ちょうど いえの まわりに、ももの はなが いちめんに さいている だろう、と さも ゆかいそうに つけくわえました。</td><td class="memo" data-label="메모">一面に＝いちめんに</td></tr>
+</tbody></table>
+</section>
+<section id="check">
+<h2 class="sec">검수 기록</h2>
+<ul>
+<li>원문은 아오조라 문고 XHTML(43015_17432.html)과 루비 텍스트(zip)를 직접 내려받아 사용했습니다.</li>
+<li><b>전수 대조</b>: ①일본어를 모두 이어 붙여 원문과 글자 단위로 비교한 결과, 공백·문장부호·괄호를 제외한 글자에서 <b>차이 0건</b>입니다. 창작·요약·누락은 없습니다.</li>
+<li>자막 규격에 맞춰 「」를 제거했고, 대시(――)는 낭독 텍스트에서 쉼표로 바꿨습니다. 원문 자체는 훼손하지 않았습니다.</li>
+<li>유닛 231개 · 장면 15개 · 일본어 9,005자(문장부호 포함) · 히라가나 환산 10,557모라.</li>
+<li>한국어 번역은 이번에 새로 쓴 것입니다. 인용 시 출처를 밝히는 편이 좋습니다.</li>
+</ul>
+</section>
+</main>
+<footer><div class="wrap">출처: 青空文庫「杜子春」작품 ID 43015 (底本: 新潮文庫「蜘蛛の糸・杜子春」) · 入力 蒋龍 · 校正 noriko saito</div></footer>
+</body></html>
