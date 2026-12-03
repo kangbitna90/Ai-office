@@ -1,4 +1,4 @@
-import { AGENT_ORDER, AGENTS, PRESETS, QUICK_REVISES, TASKS, buildFreeformTask } from './data';
+import { AGENT_ORDER, AGENTS, PRESETS, QUICK_REVISES, buildFreeformTask, buildPresetTask } from './data';
 import type { AgentId, Deliverable, LogEntry, TaskDef } from './types';
 import type { OfficeEngine, StatusState } from './engine';
 import type { BridgeClient } from './bridge';
@@ -263,8 +263,7 @@ export class UI {
       btn.addEventListener('click', () => {
         const preset = PRESETS.find((p) => p.id === btn.dataset.preset);
         if (!preset) return;
-        const task = TASKS[preset.id];
-        if (task) void this.startTask(task);
+        void this.startTask(buildPresetTask(preset));
       });
     });
   }
