@@ -56,9 +56,11 @@ import {
   parseDebateOptions,
   runDebateFlow,
 } from './lib/debate.mjs';
+import { buildReportFiles as buildTaskReportFiles } from './lib/report-export.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const VERSION = '1.5.0';
+// 1.6.0 — 토론 결과를 저장소 루트 reports/ 에 읽기 좋은 MD·HTML 로도 남긴다 (2026-12-03)
+const VERSION = '1.6.0';
 const argPort = (() => {
   const i = process.argv.indexOf('--port');
   return i >= 0 ? Number(process.argv[i + 1]) : NaN;
@@ -3332,6 +3334,46 @@ async function writeLocalMirror(files) {
   }
 }
 
+/**
+ * 4자 토론이면 `reports/{날짜}-{제목}.md` · `.html` 도 같이 만든다.
+ * 사람이 읽는 결과만 따로 모으는 폴더다 — 빛나님이 탐색기에서 찾지 않아도 되게.
+ * (어떤 작업이 대상인지는 lib/report-export.mjs 의 buildTaskReportFiles 가 정한다 — 실패·dry-run 제외)
+ */
+function reportFilesForTask(task, title, body) {
+  try {
+    return buildTaskReportFiles({
+      mode: task.mode,
+      status: task.status,
+      title,
+      body,
+      finishedAt: task.finishedAt || Date.now(),
+      dry: DRY,
+    });
+  } catch (err) {
+    log(task, 'sync', `보고서 파일을 만들지 못했습니다: ${String(err?.message || err).slice(0, 160)}`);
+    return [];
+  }
+}
+
+/**
+ * 같은 PC 폴더(탐색기)에서 바로 열 수 있게 reports/ 에도 써 둔다.
+ * git 저장소(git 모드)는 uploadFiles 가 쓰기+커밋을 같이 하므로 건드리지 않는다
+ * (이미 받아 둔 파일과 부딪히지 않게).
+ */
+async function writeLocalReports(files) {
+  if (!files.length) return;
+  if (existsSync(path.join(SYNC.repoRoot, '.git'))) return;
+  try {
+    for (const file of files) {
+      const abs = path.join(SYNC.repoRoot, file.path);
+      await fs.mkdir(path.dirname(abs), { recursive: true });
+      await fs.writeFile(abs, file.text, 'utf8');
+    }
+  } catch {
+    /* best-effort — 우체통 업로드는 계속한다 */
+  }
+}
+
 async function publishTask(task) {
   const key = task.syncId || task.id;
   const title = task.deliverable?.title || task.title;
@@ -3353,22 +3395,31 @@ async function publishTask(task) {
     body,
   };
   const md = `# ${title}\n\n${body}`;
-  const files = [
+  const outboxFiles = [
     { path: `${SYNC.outboxDir}/${key}.md`, text: redactSecrets(md) },
     { path: `${SYNC.outboxDir}/${key}.json`, text: redactSecrets(JSON.stringify(payload, null, 2)) },
   ];
-  await writeLocalMirror(files);
+  const reportFiles = reportFilesForTask(task, title, body).map((file) => ({
+    path: file.path,
+    text: redactSecrets(file.text),
+  }));
+  await writeLocalMirror(outboxFiles);
+  await writeLocalReports(reportFiles);
   if (!syncState.enabled) {
     log(task, 'sync', 'GitHub 우체통 미설정 — 결과는 이 PC(bridge/out)에만 저장했습니다');
+    if (reportFiles.length) log(task, 'sync', `보고서도 이 PC에 저장했습니다 — ${reportFiles[0].path}`);
     return;
   }
   try {
-    await uploadFiles(files, `sync: result ${key} (${task.status})`);
+    await uploadFiles([...outboxFiles, ...reportFiles], `sync: result ${key} (${task.status})`);
     syncState.lastSyncAt = nowIso();
     syncState.lastError = null;
     if (task.syncId) syncState.processed[task.syncId] = { at: nowIso(), status: task.status, taskId: task.id };
     await saveSyncState();
     log(task, 'sync', `GitHub 우체통에 결과를 올렸습니다 — ${SYNC.outboxDir}/${key}.md`);
+    if (reportFiles.length) {
+      log(task, 'sync', `읽기 좋은 보고서도 함께 저장했습니다 — ${reportFiles[0].path.replace(/\.md$/, '')}`);
+    }
   } catch (err) {
     syncState.lastError = String(err?.message || err).slice(0, 300);
     if (task.syncId) syncState.processed[task.syncId] = { at: nowIso(), status: 'error', taskId: task.id };

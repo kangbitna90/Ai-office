@@ -350,6 +350,8 @@ PC 폴더와 다르면 바뀐 파일만 받아 덮어씁니다. 2026-12-02 에 �
 - 의장까지 실패해도 **토론 기록은 버리지 않고** “합의안 없음 + 토론 전문” 보고서로 올라갑니다.
 - 모델 호출은 `1라운드 3회 + 2라운드 3회 + 의장 1회 = 7회`, 보통 **15~20분** 걸립니다. 제미나이 무료 한도(모델별 하루 20회)로도 충분합니다.
 - 결과는 `bridge/sync/outbox/<id>.md` 한 장에 **합의안 + 부록(라운드별 전문)** 으로 올라갑니다.
+- **v1.6.0 부터**: 같은 내용을 사람이 읽기 좋게 정리한 **`reports/{날짜}-{제목}.md` · `.html`** 도 함께 저장·커밋합니다. HTML 은 외부 CDN 없이 한 파일로 끝나서 탐색기에서 더블클릭하면 브라우저에서 표·제목까지 바로 열립니다. (outbox 는 .json·.ping 과 섞여 찾기 어려워서 따로 모읍니다)
+- 보고서 파일 이름은 `reports/2026-12-03-빛나는-일본어-4대-업사이클링-4자-토론-유튜브-블로그-앱-사이트.html` 처럼 **날짜 + 안전한 제목**으로 붙고, 윈도우에서 못 쓰는 문자와 이모지는 걷어냅니다. 실패한 작업·dry-run 은 만들지 않습니다.
 - 이 모드는 **v1.5.0 이상**에 들어 있습니다. 그 전 PC에서 이 지시를 집으면 기본 3단계 파이프라인으로 돌아 토론이 되지 않으니, `start-windows.bat` 을 한 번 다시 켜 주세요(자동 업데이트).
 - 새 모드가 필요한 지시는 **`bridge/sync/pending/`** 에 두면 됩니다. v1.5.0 이상 브릿지만 이 폴더를 읽어서, PC가 업데이트된 뒤에 처음 집어 갑니다. (구버전은 모르는 모드로 잘못 돌리는 일이 없습니다)
 
@@ -530,7 +532,11 @@ bridge/
 │  ├─ win-cmd.mjs      윈도우 인용 도우미 + npm `.cmd` 셔틀 → 진입 JS 파일 해석 (cmd.exe 없이 node 로 실행)
 │  ├─ win-cmd.test.mjs 단위 테스트 (node --test bridge/lib/win-cmd.test.mjs)
 │  ├─ gemini-retry.mjs 제미나이 429·503 대기 시간 해석 · 모델 후보 순환 · 호출 간격
-│  └─ gemini-retry.test.mjs 단위 테스트 (node --test bridge/lib/gemini-retry.test.mjs)
+│  ├─ gemini-retry.test.mjs 단위 테스트 (node --test bridge/lib/gemini-retry.test.mjs)
+│  ├─ debate.mjs      4자 토론 프롬프트·라운드 진행·합의안 보고서 모양
+│  ├─ debate.test.mjs 단위 테스트
+│  ├─ report-export.mjs 토론 결과 → reports/ 의 MD·단일 HTML (마크다운 변환·파일 이름 정리)
+│  └─ report-export.test.mjs 단위 테스트
 ├─ start-windows.bat   윈도우 실행 파일
 ├─ tasks/
 │  ├─ inbox.json       파일로 지시 넣는 곳 (이 PC 에서만)
@@ -540,6 +546,8 @@ bridge/
 │  ├─ outbox/          결과 MD·JSON (자동 업로드)
 │  └─ .state.json      처리 기록 (이 PC 에만, .gitignore)
 └─ out/                결과 마크다운
+
+(reports/ 는 저장소 루트 — 토론이 끝나면 자동으로 쌓이는 읽기용 MD·HTML)
 ```
 
 ### API 요약
