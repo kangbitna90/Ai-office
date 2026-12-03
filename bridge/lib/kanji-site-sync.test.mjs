@@ -238,7 +238,7 @@ test('대상 폴더: 환경변수 → C:\\클로드코드_\\kanji_site 순서', 
 });
 
 test('대상 폴더: 추측한 후보는 사이트 폴더처럼 보일 때만 쓴다 (엉뚱한 폴더 보호)', () => {
-  const guess = path.join('C:\\ai-office\\bridge', '..', '..', 'kirakira-jp');
+  const guess = path.join('C:\\ai-office\\bridge', '..', '..', 'kirakiranihongo');
   const emptyGuess = pickSiteTargetDir({
     platform: 'win32',
     env: {},

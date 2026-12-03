@@ -384,7 +384,7 @@ export function buildPicReport(ctx) {
   L.push('');
   L.push('| 항목 | 내용 |');
   L.push('| --- | --- |');
-  L.push(`| 데이터 | \`kangbitna90/kirakira-jp\` · \`data\` (index.js + pics.js) · \`img\` |`);
+  L.push(`| 데이터 | \`kangbitna90/kirakiranihongo\` · \`data\` (index.js + pics.js) · \`img\` |`);
   if (source.index || source.pics || source.img) {
     L.push(
       `| 읽은 곳 | 한자 목록 ${shortSource(source.index)} · 해설 ${shortSource(source.pics)} · 그림 ${shortSource(source.img)} |`,

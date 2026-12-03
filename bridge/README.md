@@ -180,7 +180,7 @@ Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽�
 ### 빛나는 일본어 교차검수 (N5~N1 한자·예문 전수)
 
 `🔍 빛나는 일본어 교차검수` 프리셋은 **모바일 UI를 보는 작업이 아닙니다.**
-브릿지가 `kangbitna90/kirakira-jp` 의 **`data`** 를 읽어
+브릿지가 `kangbitna90/kirakiranihongo` 의 **`data`** 를 읽어
 한자 **2,136자**(N5 103 · N4 181 · N3 369 · N2 370 · N1 1,113)의
 **표제어 · 음독/훈독 · 히라가나(후리가나) · 한국어 뜻/훈 · 예문 문장 · 예문 한국어 번역**을
 제미나이(Gemini CLI)와 챗지피티(OpenAI API)에게 **같은 배치**로 보내 교차검수합니다.
@@ -194,8 +194,8 @@ Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽�
 
 | 환경변수 | 기본값 | 설명 |
 | --- | --- | --- |
-| `KANJI_DATA_DIR` | (자동) | kirakira-jp 저장소의 `data` 경로. 없으면 아래 순서로 찾습니다 |
-| `KANJI_REPO` / `KANJI_BRANCH` | `kangbitna90/kirakira-jp` / `main` | GitHub에서 받을 때 쓸 저장소 |
+| `KANJI_DATA_DIR` | (자동) | kirakiranihongo 저장소의 `data` 경로. 없으면 아래 순서로 찾습니다 |
+| `KANJI_REPO` / `KANJI_BRANCH` | `kangbitna90/kirakiranihongo` / `main` | GitHub에서 받을 때 쓸 저장소 |
 | `KANJI_CACHE_DIR` | `bridge/cache/kanji` | 내려받은 index.js·k/*.js 캐시 폴더 |
 | `KANJI_BATCH_SIZE` | `50` | 한 번에 보낼 한자 수 (5~120) |
 | `KANJI_LEVELS` | `N5,N4,N3,N2,N1` | 검수할 레벨 (지시문에 `N1` · `N5~N3` 처럼 적어도 됨) |
@@ -225,7 +225,7 @@ Claude Code 가 한도에 걸렸을 때는 사무실 아래 지시창 오른쪽�
 | `PIC_BATCH_SIZE` | `6` | 한 번에 보낼 그림 장수 (1~12) |
 | `PIC_MAX_CHARS` | `0`(전체 653자) | 앞에서 몇 자만 먼저 볼지 — 그림을 다시 그린 뒤 일부만 확인할 때 |
 | `KANJI_SITE_DIR` | (자동) | 사이트 루트(`index.html`·`data`·`img`가 있는 폴더) 경로 (그림·데이터를 로컬에서 읽을 때) |
-| `KANJI_SITE_BASE` | `https://kangbitna90.github.io/kirakira-jp/` | 그림을 인터넷에서 받을 때 기준 주소 |
+| `KANJI_SITE_BASE` | `https://kangbitna90.github.io/kirakiranihongo/` | 그림을 인터넷에서 받을 때 기준 주소 |
 | `KANJI_IMG_CACHE_DIR` | `bridge/cache/kanji/img` | 내려받은 그림 캐시 폴더 |
 | `GEMINI_MIN_INTERVAL_MS` | `4000` | 제미나이 배치 호출 사이 간격 — 무료 티어 RPM 보호 |
 
@@ -309,7 +309,7 @@ PC 폴더와 다르면 바뀐 파일만 받아 덮어씁니다. 2026-12-02 에 �
 | 환경변수 | 기본값 | 설명 |
 | --- | --- | --- |
 | `KANJI_SITE_SYNC_DIR` | `C:\클로드코드_\kanji_site` | 맞출 PC 폴더 (없으면 이 폴더는 만들지 않고 건너뜀) |
-| `KANJI_SITE_SYNC_REPO` / `_BRANCH` | `kangbitna90/kirakira-jp` / `main` | 받아 올 저장소 (사이트가 저장소 루트에 있습니다) |
+| `KANJI_SITE_SYNC_REPO` / `_BRANCH` | `kangbitna90/kirakiranihongo` / `main` | 받아 올 저장소 (사이트가 저장소 루트에 있습니다) |
 | `KANJI_SITE_SYNC_AUTO` | `1` (켬) | `off` 면 자동 확인을 끄고 우체통 지시로만 실행 |
 | `KANJI_SITE_SYNC_INTERVAL_MS` | `600000` (10분) | 자동 확인 간격 (최소 1분) |
 

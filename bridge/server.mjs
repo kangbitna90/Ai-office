@@ -134,13 +134,13 @@ const SYNC = {
 const SYNC_STATE_FILE = path.join(__dirname, 'sync', '.state.json');
 const SYNC_MIRROR_OUTBOX = path.join(SYNC.repoRoot, 'bridge', 'sync', 'outbox');
 
-/* 「빛나는 일본어」 PC 폴더 동기화 — GitHub 최신 사이트(kirakira-jp)를 빛나님 PC 폴더에 맞춘다.
+/* 「빛나는 일본어」 PC 폴더 동기화 — GitHub 최신 사이트(kirakiranihongo)를 빛나님 PC 폴더에 맞춘다.
  *   · 우체통 지시(`mode: "kanji-site-sync"`)로 한 번 실행하고,
  *   · 브릿지가 켜질 때 + 10분마다 스스로 확인해서 바뀐 게 있으면 조용히 맞춘다 (KANJI_SITE_SYNC_AUTO=off 로 끔).
  *   · PC 폴더는 새로 만들지 않는다 — 없으면 로그로만 알린다.
  */
 const KANJI_SITE_SYNC = {
-  repo: String(process.env.KANJI_SITE_SYNC_REPO || 'kangbitna90/kirakira-jp').trim(),
+  repo: String(process.env.KANJI_SITE_SYNC_REPO || 'kangbitna90/kirakiranihongo').trim(),
   branch: String(process.env.KANJI_SITE_SYNC_BRANCH || 'main').trim(),
   stateFile: path.join(__dirname, 'sync', 'kanji-site-sync.state.json'),
   intervalMs: Math.max(60000, Number(process.env.KANJI_SITE_SYNC_INTERVAL_MS || 600000)),
@@ -171,7 +171,7 @@ function kanjiSiteSyncStatus() {
 
 const STAGES = ['gemini', 'gpt', 'claude'];
 const AGENT_LABEL = { gemini: '제미나이', gpt: '챗지피티', claude: '클로드' };
-const KANJI_SITE = 'https://kangbitna90.github.io/kirakira-jp/';
+const KANJI_SITE = 'https://kangbitna90.github.io/kirakiranihongo/';
 const KANJI_MODE = 'kanji-crosscheck';
 const tasks = new Map();
 const wsClients = new Set();
@@ -761,7 +761,7 @@ function officePrompts(prompt) {
 
 /* ───────────── 빛나는 일본어 한자·예문 교차검수 (N5~N1) ─────────────
  *
- *  kangbitna90/kirakira-jp 의 data 를 그대로 읽어
+ *  kangbitna90/kirakiranihongo 의 data 를 그대로 읽어
  *  한자 표제어·음독·훈독·한국어 뜻·훈·예문·후리가나·예문 번역을
  *  제미나이(Gemini CLI)와 챗지피티(OpenAI API)에게 '같은 배치'로 보내 교차검수한다.
  *
@@ -774,7 +774,7 @@ const KANJI_LEVEL_ORDER = [5, 4, 3, 2, 1];
 const KANJI_SELFTEST = process.argv.includes('--kanji-selftest');
 const KANJI_MOCK = KANJI_SELFTEST || /^(1|true|yes|on)$/i.test(String(process.env.KANJI_MOCK_AGENTS || ''));
 const KANJI_DATA = {
-  repo: String(process.env.KANJI_REPO || 'kangbitna90/kirakira-jp').trim(),
+  repo: String(process.env.KANJI_REPO || 'kangbitna90/kirakiranihongo').trim(),
   branch: String(process.env.KANJI_BRANCH || 'main').trim(),
   dataPath: 'data',
   cacheDir: process.env.KANJI_CACHE_DIR
@@ -784,8 +784,8 @@ const KANJI_DATA = {
     ? []
     : [
         process.env.KANJI_DATA_DIR,
-        path.join(__dirname, '..', '..', 'kirakira-jp', 'data'),
-        path.join(process.cwd(), 'kirakira-jp', 'data'),
+        path.join(__dirname, '..', '..', 'kirakiranihongo', 'data'),
+        path.join(process.cwd(), 'kirakiranihongo', 'data'),
         'C:\\클로드코드_\\kanji_site\\data',
         'C:/클로드코드_/kanji_site/data',
         path.join(__dirname, '..', '..', 'kanji-warrior-game', 'kanji_site', 'data'),
@@ -1878,8 +1878,8 @@ const PIC_DATA = {
     ? []
     : [
         process.env.KANJI_SITE_DIR,
-        path.join(__dirname, '..', '..', 'kirakira-jp'),
-        path.join(process.cwd(), 'kirakira-jp'),
+        path.join(__dirname, '..', '..', 'kirakiranihongo'),
+        path.join(process.cwd(), 'kirakiranihongo'),
         'C:\\클로드코드_\\kanji_site',
         'C:/클로드코드_/kanji_site',
         path.join(__dirname, '..', '..', 'kanji-warrior-game', 'kanji_site'),
@@ -2428,7 +2428,7 @@ function dryRunText(stage, prompt, mode) {
       stage === 'gemini'
         ? '## 오류 후보\n| # | 한자·항목 | 문제 | 근거 | 제안 |\n| --- | --- | --- | --- | --- |\n| 1 | 疎(N1) | 음독 `ソ`만 있고 `ショ`가 빠진 후보 | KANJIDIC2 음독 ソ·ショ | 음독 2개 표기 |\n| 2 | 一日(N5) 예문 | 후리가나 `いちにち`가 문맥(하루)과 어긋난 후보 | 예문 뜻과 읽기 대조 | 예문 단위로 읽기 확인 |\n\n## 개선점\n1. 음독·훈독이 비어 있는 한자를 자동 점검 목록으로 뽑기\n2. 예문 후리가나를 문장 단위로 대조하는 점검 추가\n\n## 확인 필요\n- (샘플) N1 1,113자 전체를 실제 모델로 재검수 필요'
         : '## 오류 후보\n| # | 한자·항목 | 문제 | 근거 | 제안 |\n| --- | --- | --- | --- | --- |\n| 1 | 日(N5) | 한국어 뜻이 "일"만 있어 "해·날" 뜻이 빠진 후보 | 표준 뜻: 날·해·일 | 뜻 3개 표기 |\n| 2 | 勉強(N5) 예문 | 한국어 번역이 직역투로 어색한 후보 | 문장 단위 번역 대조 | 자연스러운 번역으로 수정 |\n\n## 개선점\n1. 예문 한국어 번역을 문장 단위로 다듬기\n2. 레벨별로 끊어 검수해 누락 없애기\n\n## 확인 필요\n- (샘플) 배치 크기·레벨 범위는 지시문에서 정해야 합니다';
-    return `${head}\n\n> 한자 데이터(kangbitna90/kirakira-jp · data) 검수용 샘플 응답입니다.\n> CLI가 설치되어 있지 않거나 dry-run 모드라서 실제 N5~N1 2,136자 교차검수를 돌리지 못했습니다.\n> 지시: ${prompt}`;
+    return `${head}\n\n> 한자 데이터(kangbitna90/kirakiranihongo · data) 검수용 샘플 응답입니다.\n> CLI가 설치되어 있지 않거나 dry-run 모드라서 실제 N5~N1 2,136자 교차검수를 돌리지 못했습니다.\n> 지시: ${prompt}`;
   }
   const head = {
     gemini: '## 분석 (dry-run 샘플)',

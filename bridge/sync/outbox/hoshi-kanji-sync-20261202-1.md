@@ -4,7 +4,7 @@
 
 - **대상 폴더**: `C:\클로드코드_\kanji_site`
 - **기준**: `4ffb0d5` — 발음 음성 5 (전체 12,769개) (26. 12. 3. 오전 12:58)
-- **저장소**: `kangbitna90/kirakira-jp` @ `main` · 첫 동기화
+- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 첫 동기화
 - **방식**: 바뀐 파일만 받기 (증분)
 - **걸린 시간**: 12.7초
 - **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img`

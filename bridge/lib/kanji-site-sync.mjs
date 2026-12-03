@@ -4,7 +4,7 @@
  *
  * 왜 필요한가:
  *   빛나님은 PC 의 `C:\클로드코드_\kanji_site` 폴더를 따로 두고 사이트를 살펴봅니다.
- *   그런데 고친 것은 GitHub(`kangbitna90/kirakira-jp` @ main)에만 올라가서,
+ *   그런데 고친 것은 GitHub(`kangbitna90/kirakiranihongo` @ main)에만 올라가서,
  *   PC 폴더는 금방 옛날 것이 됩니다. 2026-12-02 에 "복붙 동기화를 내가 해야 하냐"고
  *   하셔서, 우체통 지시(`mode: "kanji-site-sync"`) 한 줄로 — 그리고 브릿지가 켜질 때마다 —
  *   GitHub 최신본을 PC 폴더에 자동으로 맞추도록 만들었습니다.
@@ -32,10 +32,10 @@ import { promises as fsp, existsSync } from 'node:fs';
 /* ───────────── 모드 이름과 기본값 ───────────── */
 
 export const SYNC_MODE = 'kanji-site-sync';
-export const DEFAULT_REPO = 'kangbitna90/kirakira-jp';
+export const DEFAULT_REPO = 'kangbitna90/kirakiranihongo';
 export const DEFAULT_BRANCH = 'main';
 /** 저장소 안에서 사이트가 있는 폴더 (원격 경로 앞부분).
- *  kirakira-jp 는 사이트가 저장소 루트에 있어서 빈 문자열입니다.
+ *  kirakiranihongo 는 사이트가 저장소 루트에 있어서 빈 문자열입니다.
  *  (2026-12-02 이전 저장소 `kanji-warrior-game` 은 `kanji_site` 하위 폴더였습니다) */
 export const REMOTE_PREFIX = '';
 
@@ -142,8 +142,8 @@ export function candidateSiteDirs({ env = {}, bridgeDir = process.cwd(), cwd = p
   const custom = String(env.KANJI_SITE_SYNC_DIR || '').trim();
   if (custom) list.push({ dir: path.resolve(custom), trusted: true });
   if (platform === 'win32') list.push({ dir: 'C:\\클로드코드_\\kanji_site', trusted: true });
-  list.push({ dir: path.join(bridgeDir, '..', '..', 'kirakira-jp'), trusted: false });
-  list.push({ dir: path.join(cwd, 'kirakira-jp'), trusted: false });
+  list.push({ dir: path.join(bridgeDir, '..', '..', 'kirakiranihongo'), trusted: false });
+  list.push({ dir: path.join(cwd, 'kirakiranihongo'), trusted: false });
   list.push({ dir: path.join(bridgeDir, '..', '..', 'kanji-warrior-game', 'kanji_site'), trusted: false });
   list.push({ dir: path.join(cwd, 'kanji-warrior-game', 'kanji_site'), trusted: false });
   const seen = new Set();
@@ -713,7 +713,7 @@ async function applyFromArchive({ repo, head, remotePrefix, need, root, fetchImp
     const wanted = new Set(need.map((f) => f.rel));
     const first = listZipEntries(buf)[0];
     if (!first) throw new Error('ZIP 안에 파일이 없습니다');
-    // GitHub ZIP 은 `kirakira-jp-<sha>/...` (예전 저장소는 `kanji-warrior-game-<sha>/kanji_site/...`) 모양이다.
+    // GitHub ZIP 은 `kirakiranihongo-<sha>/...` (예전 저장소는 `kanji-warrior-game-<sha>/kanji_site/...`) 모양이다.
     // 앞부분 폴더 이름은 실행마다 달라(sha) 하드코딩하지 않고, 첫 파일에서 뽑아 본다.
     const slash = first.name.indexOf('/');
     const rootDir = slash > 0 ? first.name.slice(0, slash) : '';
