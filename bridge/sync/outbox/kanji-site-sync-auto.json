@@ -2,31 +2,26 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 2개 파일 (kanji_site 71fc3df)",
+  "title": "PC 폴더 자동 동기화 — 1개 파일 (kanji_site 987b128)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "71fc3df65e19b289809cbbb7cbe1443eac8da0d2",
-    "short": "71fc3df",
-    "message": "Fix readings and grammar in 10 kanji pages",
-    "date": "2026-12-04T20:03:05Z"
+    "sha": "987b128b73d0a87c4996962a245207a15c7199ce",
+    "short": "987b128",
+    "message": "Fix 皆 example audio reading (ひらいている → あいている)",
+    "date": "2026-12-04T21:06:11Z"
   },
   "written": [
     {
-      "rel": "app.js",
+      "rel": "audio/3m/3mq7l6sz12yfv.mp3",
       "status": "updated",
-      "bytes": 31072
-    },
-    {
-      "rel": "parts.js",
-      "status": "updated",
-      "bytes": 7106
+      "bytes": 15552
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-04T20:10:00.832Z",
-  "body": "**결과**: 2개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 17,045개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `71fc3df` — Fix readings and grammar in 10 kanji pages (26. 12. 5. 오전 5:03)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `779233c`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 100.3초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `app.js` | 덮어씀 | 30.3KB |\n| 2 | `parts.js` | 덮어씀 | 6.9KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261205-050959` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-04T21:11:46.288Z",
+  "body": "**결과**: 1개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 17,046개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `987b128` — Fix 皆 example audio reading (ひらいている → あいている) (26. 12. 5. 오전 6:06)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `db1fdd2`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 206.0초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `audio/3m/3mq7l6sz12yfv.mp3` | 덮어씀 | 15.2KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261205-061145` 에 남겨 두었습니다\n"
 }
