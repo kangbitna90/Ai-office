@@ -1295,7 +1295,7 @@ www.kirakiranihongo.com</pre></details>
     if(!btn) return;
     var pre = document.getElementById(btn.dataset.target);
     if(!pre) return;
-    var text = pre.textContent;
+    var text = pre.textContent.replace(/^\s+|\s+$/g, '');
     if(navigator.clipboard && window.isSecureContext){
       navigator.clipboard.writeText(text).then(function(){ flash(btn, '복사됐어요 ✓'); },
         function(){ flash(btn, fallbackCopy(text) ? '복사됐어요 ✓' : '복사가 막혔어요 — 상자를 길게 눌러 선택해 주세요'); });
