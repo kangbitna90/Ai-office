@@ -81,6 +81,16 @@ details.paste pre{
 }
 .tag{color:var(--accent); font-weight:600}
 details.paste pre.desc{word-break:keep-all; overflow-wrap:break-word}
+.paste-bar{display:flex; align-items:center; gap:8px; padding:0 13px 10px}
+button.copy{
+  font:inherit; font-size:.8rem; cursor:pointer; padding:5px 12px; border-radius:999px;
+  border:1px solid var(--line); background:var(--paper); color:var(--accent); font-weight:600;
+}
+button.copy:hover{background:var(--chip)}
+button.copy:active{transform:translateY(1px)}
+.copied{font-size:.78rem; color:#3f7a52}
+details.paste.kanji{border-left:4px solid var(--accent)}
+details.paste.kanji pre{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
 footer{padding:30px 0 60px; color:var(--sub); font-size:.8rem; border-top:1px solid var(--line); margin-top:30px}
 @media (max-width:720px){
   body{font-size:15px}
@@ -228,9 +238,9 @@ www.kirakiranihongo.com</pre></details>
 <section id="howto">
 <h2 class="sec">사용법</h2>
 <p>1. <a href="#board">장면 콘티</a>를 먼저 보고 15개 장면의 색과 구도를 잡습니다.</p>
-<p>2. <a href="#script">문장별 대본</a>에서 씬마다 열리는 <b>통붙여넣기</b> 상자를 펼쳐 AivisSpeech에 통째로 붙여넣고, 씬 단위로 음성을 뽑습니다.</p>
+<p>2. <a href="#script">문장별 대본</a>에서 씬마다 <b>한자판 · 히라가나판</b> 두 통붙여넣기 상자가 있습니다. <b>한자판(원문 그대로)</b>을 먼저 붙여넣어 뽑아 보세요 — 억양이 더 자연스럽습니다. 한자 읽기가 어긋나는 씬만 히라가나판으로 바꿔 뽑으면 됩니다. 상자마다 <b>복사 버튼</b>이 있습니다.</p>
 <p>3. 뽑은 음성을 유닛(자막 한 화면) 단위로 잘라 일본어·한국어 자막과 맞춥니다.</p>
-<p class="note">③ 낭독 텍스트는 <b>전부 히라가나로 푼 것</b>이라 한자 오독이 없습니다. 띄어쓰기는 악센트구 구분, <code>、</code>는 짧은 쉼, <code>。 </code>는 긴 쉼입니다.</p>
+<p class="note"><b>한자판</b>은 아오조라 문고 원문 그대로입니다(「」·루비·들여쓰기만 정리). <b>히라가나판</b>은 한자를 전부 히라가나로 푼 것이라 한자 오독이 없습니다. 띄어쓰기는 악센트구 구분, <code>、</code>는 짧은 쉼, <code>。 </code>는 긴 쉼입니다.</p>
 <h3 class="scene">AivisSpeech 설정</h3>
 <ul>
 <li>話速 0.95~1.0 (수면용으로 0.9도 가능. 대신 전체 길이가 늘어납니다)</li>
@@ -446,9 +456,23 @@ www.kirakiranihongo.com</pre></details>
 </section>
 <section id="script">
 <h2 class="sec">2부 · 문장별 대본</h2>
-<p class="note">한 유닛이 자막 한 화면입니다. ①은 「」를 뺀 자막용 원문, ②는 자막용 한국어, ③은 AivisSpeech에 그대로 붙여넣는 낭독 텍스트입니다.</p>
+<p class="note">한 유닛이 자막 한 화면입니다. ①은 「」를 뺀 자막용 원문, ②는 자막용 한국어, ③은 AivisSpeech에 그대로 붙여넣는 히라가나 낭독 텍스트입니다. 씬마다 <b>한자판</b>(원문 그대로)과 <b>히라가나판</b>(가나 치환) 두 상자를 따로 두었습니다.</p>
 <h3 class="scene" id="sc1">Scene 01. 洛陽の西の門 <small>낙양의 서문 · #1~#12</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 01)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 01) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p01k">한자판 복사</button><span class="copied" data-for="p01k"></span></div><pre id="p01k">
+或春の日暮です。
+唐の都洛陽の西の門の下に、ぼんやり空を仰いでいる、一人の若者がありました。
+若者は名を杜子春といって、元は金持の息子でしたが、
+今は財産を費い尽して、その日の暮しにも困る位、憐な身分になっているのです。
+何しろその頃洛陽といえば、天下に並ぶもののない、繁昌を極めた都ですから、往来にはまだしっきりなく、人や車が通っていました。
+門一ぱいに当っている、油のような夕日の光の中に、老人のかぶった紗の帽子や、土耳古の女の金の耳環や、白馬に飾った色糸の手綱が、
+絶えず流れて行く容子は、まるで画のような美しさです。
+しかし杜子春は相変らず、門の壁に身を凭せて、ぼんやり空ばかり眺めていました。
+空には、もう細い月が、うらうらと靡いた霞の中に、まるで爪の痕かと思う程、かすかに白く浮んでいるのです。
+日は暮れるし、腹は減るし、その上もうどこへ行っても、泊めてくれる所はなさそうだし、
+こんな思いをして生きている位なら、一そ川へでも身を投げて、死んでしまった方がましかも知れない
+杜子春はひとりさっきから、こんな取りとめもないことを思いめぐらしていたのです。
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 01)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p01a">히라가나판 복사</button><span class="copied" data-for="p01a"></span></div><pre id="p01a">
 ある、はるの ひぐれです。
 とうの みやこ らくようの にしの もんの したに、ぼんやり そらを あおいでいる、ひとりの わかものが ありました。
 わかものは なを とししゅんと いって、もとは かねもちの むすこでしたが、
@@ -477,7 +501,23 @@ www.kirakiranihongo.com</pre></details>
 <tr><td class="num" data-label="번호">12</td><td class="jp" data-label="日本語">杜子春はひとりさっきから、こんな取りとめもないことを思いめぐらしていたのです。</td><td class="kr" data-label="한국어">두자춘은 아까부터 혼자 이런 두서없는 생각을 골똘히 하고 있었습니다.</td><td class="kana" data-label="読み">とししゅんは ひとり さっきから、こんな とりとめも ない ことを おもいめぐらして いたのです。</td><td class="memo" data-label="메모"></td></tr>
 </tbody></table>
 <h3 class="scene" id="sc2">Scene 02. 片目眇の老人 <small>애꾸눈 노인 · #13~#26</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 02)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 02) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p02k">한자판 복사</button><span class="copied" data-for="p02k"></span></div><pre id="p02k">
+するとどこからやって来たか、突然彼の前へ足を止めた、片目眇の老人があります。
+それが夕日の光を浴びて、大きな影を門へ落すと、じっと杜子春の顔を見ながら、
+お前は何を考えているのだと、横柄に声をかけました。
+私ですか。私は今夜寝る所もないので、どうしたものかと考えているのです
+老人の尋ね方が急でしたから、杜子春はさすがに眼を伏せて、思わず正直な答をしました。
+そうか。それは可哀そうだな
+老人は暫く何事か考えているようでしたが、やがて、往来にさしている夕日の光を指さしながら、
+ではおれが好いことを一つ教えてやろう。
+今この夕日の中に立って、お前の影が地に映ったら、その頭に当る所を夜中に掘って見るが好い。
+きっと車に一ぱいの黄金が埋まっている筈だから
+ほんとうですか
+杜子春は驚いて、伏せていた眼を挙げました。
+ところが更に不思議なことには、あの老人はどこへ行ったか、もうあたりにはそれらしい、影も形も見当りません。
+その代り空の月の色は前よりも猶白くなって、休みない往来の人通りの上には、もう気の早い蝙蝠が二三匹ひらひら舞っていました。
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 02)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p02a">히라가나판 복사</button><span class="copied" data-for="p02a"></span></div><pre id="p02a">
 すると どこから やって きたか、とつぜん かれの まえへ あしを とめた、かため すがめの ろうじんが あります。
 それが ゆうひの ひかりを あびて、おおきな かげを もんへ おとすと、じっと とししゅんの かおを みながら、
 おまえは なにを かんがえて いるのだ、と おうへいに こえを かけました。
@@ -510,7 +550,22 @@ www.kirakiranihongo.com</pre></details>
 <tr><td class="num" data-label="번호">26</td><td class="jp" data-label="日本語">その代り空の月の色は前よりも猶白くなって、休みない往来の人通りの上には、もう気の早い蝙蝠が二三匹ひらひら舞っていました。</td><td class="kr" data-label="한국어">그 대신 하늘의 달빛은 전보다 더욱 하얗게 되었고, 쉴 새 없는 거리 사람들 위로는 벌써 성급한 박쥐 두어 마리가 팔랑팔랑 날고 있었습니다.</td><td class="kana" data-label="読み">そのかわり そらの つきの いろは まえよりも なお しろく なって、やすみない おうらいの ひとどおりの うえには、もう きの はやい こうもりが にさんびき ひらひら まって いました。</td><td class="memo" data-label="메모">猶＝なお／蝙蝠＝こうもり／二三匹＝にさんびき</td></tr>
 </tbody></table>
 <h3 class="scene" id="sc3">Scene 03. 黄金と洛陽の噂 <small>황금과 낙양의 소문 · #27~#39</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 03)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 03) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p03k">한자판 복사</button><span class="copied" data-for="p03k"></span></div><pre id="p03k">
+杜子春は一日の内に、洛陽の都でも唯一人という大金持になりました。
+あの老人の言葉通り、夕日に影を映して見て、その頭に当る所を、夜中にそっと掘って見たら、大きな車にも余る位、黄金が一山出て来たのです。
+大金持になった杜子春は、すぐに立派な家を買って、玄宗皇帝にも負けない位、贅沢な暮しをし始めました。
+蘭陵の酒を買わせるやら、桂州の竜眼肉をとりよせるやら、日に四度色の変る牡丹を庭に植えさせるやら、白孔雀を何羽も放し飼いにするやら、
+玉を集めるやら、錦を縫わせるやら、香木の車を造らせるやら、象牙の椅子を誂えるやら、
+その贅沢を一々書いていては、いつになってもこの話がおしまいにならない位です。
+するとこういう噂を聞いて、今までは路で行き合っても、挨拶さえしなかった友だちなどが、朝夕遊びにやって来ました。
+それも一日毎に数が増して、半年ばかり経つ内には、洛陽の都に名を知られた才子や美人が多い中で、杜子春の家へ来ないものは、一人もない位になってしまったのです。
+杜子春はこの御客たちを相手に、毎日酒盛りを開きました。
+その酒盛りの又盛なことは、中々口には尽されません。
+極かいつまんだだけをお話しても、
+杜子春が金の杯に西洋から来た葡萄酒を汲んで、天竺生れの魔法使が刀を呑んで見せる芸に見とれていると、
+そのまわりには二十人の女たちが、十人は翡翠の蓮の花を、十人は瑪瑙の牡丹の花を、いずれも髪に飾りながら、笛や琴を節面白く奏しているという景色なのです。
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 03)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p03a">히라가나판 복사</button><span class="copied" data-for="p03a"></span></div><pre id="p03a">
 とししゅんは いちにちの うちに、らくようの みやこでも ただ ひとり という おおがねもちに なりました。
 あの ろうじんの ことばどおり、ゆうひに かげを うつして みて、その あたまに あたる ところを、よなかに そっと ほって みたら、おおきな くるまにも あまる くらい、おうごんが ひとやま でて きたのです。
 おおがねもちに なった とししゅんは、すぐに りっぱな うちを かって、げんそう こうていにも まけない くらい、ぜいたくな くらしを しはじめました。
@@ -541,7 +596,29 @@ www.kirakiranihongo.com</pre></details>
 <tr><td class="num" data-label="번호">39</td><td class="jp" data-label="日本語">そのまわりには二十人の女たちが、十人は翡翠の蓮の花を、十人は瑪瑙の牡丹の花を、いずれも髪に飾りながら、笛や琴を節面白く奏しているという景色なのです。</td><td class="kr" data-label="한국어">그 주위에는 스무 명의 여인들이, 열 명은 비취 연꽃을, 열 명은 마노 모란꽃을 모두 머리에 꽂은 채 피리와 거문고를 가락 있게 연주하고 있는 광경이었습니다.</td><td class="kana" data-label="読み">その まわりには にじゅうにんの おんなたちが、じゅうにんは ひすいの はすの はなを、じゅうにんは めのうの ぼたんの はなを、いずれも かみに かざりながら、ふえや ことを ふし おもしろく かなでて いる という けしき なのです。</td><td class="memo" data-label="메모">翡翠＝ひすい／瑪瑙＝めのう／節面白く＝ふしおもしろく</td></tr>
 </tbody></table>
 <h3 class="scene" id="sc4">Scene 04. 三年目の春 <small>삼 년째 봄 · #40~#59</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 04)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 04) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p04k">한자판 복사</button><span class="copied" data-for="p04k"></span></div><pre id="p04k">
+しかしいくら大金持でも、御金には際限がありますから、
+さすがに贅沢家の杜子春も、一年二年と経つ内には、だんだん貧乏になり出しました。
+そうすると人間は薄情なもので、昨日までは毎日来た友だちも、今日は門の前を通ってさえ、挨拶一つして行きません。
+ましてとうとう三年目の春、又杜子春が以前の通り、一文無しになって見ると、
+広い洛陽の都の中にも、彼に宿を貸そうという家は、一軒もなくなってしまいました。
+いや、宿を貸すどころか、今では椀に一杯の水も、恵んでくれるものはないのです。
+そこで彼は或日の夕方、もう一度あの洛陽の西の門の下へ行って、ぼんやり空を眺めながら、途方に暮れて立っていました。
+するとやはり昔のように、片目眇の老人が、どこからか姿を現して、
+お前は何を考えているのだと、声をかけるではありませんか。
+杜子春は老人の顔を見ると、恥しそうに下を向いたまま、暫くは返事もしませんでした。
+が、老人はその日も親切そうに、同じ言葉を繰返しますから、こちらも前と同じように、
+私は今夜寝る所もないので、どうしたものかと考えているのですと、恐る恐る返事をしました。
+そうか。それは可哀そうだな。ではおれが好いことを一つ教えてやろう。
+今この夕日の中へ立って、お前の影が地に映ったら、その胸に当る所を、夜中に掘って見るが好い。
+きっと車に一ぱいの黄金が埋まっている筈だから
+老人はこう言ったと思うと、今度もまた人ごみの中へ、掻き消すように隠れてしまいました。
+杜子春はその翌日から、忽ち天下第一の大金持に返りました。
+と同時に相変らず、仕放題な贅沢をし始めました。
+庭に咲いている牡丹の花、その中に眠っている白孔雀、それから刀を呑んで見せる、天竺から来た魔法使、すべてが昔の通りなのです。
+ですから車に一ぱいにあった、あの夥しい黄金も、又三年ばかり経つ内には、すっかりなくなってしまいました。
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 04)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p04a">히라가나판 복사</button><span class="copied" data-for="p04a"></span></div><pre id="p04a">
 しかし いくら おおがねもちでも、おかねには さいげんが ありますから、
 さすがに ぜいたくかの とししゅんも、いちねん にねんと たつ うちには、だんだん びんぼうに なりだしました。
 そうすると にんげんは はくじょうな もので、きのうまでは まいにち きた ともだちも、きょうは もんの まえを とおって さえ、あいさつ ひとつ して いきません。
@@ -586,7 +663,35 @@ www.kirakiranihongo.com</pre></details>
 <tr><td class="num" data-label="번호">59</td><td class="jp" data-label="日本語">ですから車に一ぱいにあった、あの夥しい黄金も、又三年ばかり経つ内には、すっかりなくなってしまいました。</td><td class="kr" data-label="한국어">그래서 수레 하나 가득이던 그 엄청난 황금도 다시 삼 년쯤 지나는 사이에 흔적도 없이 사라졌습니다.</td><td class="kana" data-label="読み">ですから くるま いっぱいに あった、あの おびただしい おうごんも、また さんねん ばかり たつ うちには、すっかり なく なって しまいました。</td><td class="memo" data-label="메모">夥しい＝おびただしい</td></tr>
 </tbody></table>
 <h3 class="scene" id="sc5">Scene 05. 三度目の問い <small>세 번째 물음 · #60~#85</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 05)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 05) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p05k">한자판 복사</button><span class="copied" data-for="p05k"></span></div><pre id="p05k">
+お前は何を考えているのだ
+片目眇の老人は、三度杜子春の前へ来て、同じことを問いかけました。
+勿論彼はその時も、洛陽の西の門の下に、ほそぼそと霞を破っている三日月の光を眺めながら、ぼんやり佇んでいたのです。
+私ですか。私は今夜寝る所もないので、どうしようかと思っているのです
+そうか。それは可哀そうだな。ではおれが好いことを教えてやろう。
+今この夕日の中へ立って、お前の影が地に映ったら、その腹に当る所を、夜中に掘って見るが好い。
+きっと車に一ぱいの、
+老人がここまで言いかけると、杜子春は急に手を挙げて、その言葉を遮りました。
+いや、お金はもういらないのです
+金はもういらない？ははあ、では贅沢をするにはとうとう飽きてしまったと見えるな
+老人は審しそうな眼つきをしながら、じっと杜子春の顔を見つめました。
+何、贅沢に飽きたのじゃありません。人間というものに愛想がつきたのです
+杜子春は不平そうな顔をしながら、突慳貪にこう言いました。
+それは面白いな。どうして又人間に愛想が尽きたのだ？
+人間は皆薄情です。私が大金持になった時には、世辞も追従もしますけれど、一旦貧乏になって御覧なさい。
+柔しい顔さえもして見せはしません。
+そんなことを考えると、たといもう一度大金持になったところが、何にもならないような気がするのです
+老人は杜子春の言葉を聞くと、急ににやにや笑い出しました。
+そうか。いや、お前は若い者に似合わず、感心に物のわかる男だ。
+ではこれからは貧乏をしても、安らかに暮して行くつもりか
+杜子春はちょいとためらいました。が、すぐに思い切った眼を挙げると、訴えるように老人の顔を見ながら、
+それも今の私には出来ません。
+ですから私はあなたの弟子になって、仙術の修業をしたいと思うのです。
+いいえ、隠してはいけません。あなたは道徳の高い仙人でしょう。
+仙人でなければ、一夜の内に私を天下第一の大金持にすることは出来ない筈です。
+どうか私の先生になって、不思議な仙術を教えて下さい
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 05)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p05a">히라가나판 복사</button><span class="copied" data-for="p05a"></span></div><pre id="p05a">
 おまえは なにを かんがえて いるのだ。
 かため すがめの ろうじんは、さんど とししゅんの まえへ きて、おなじ ことを といかけました。
 もちろん かれは そのときも、らくようの にしの もんの したに、ほそぼそと かすみを やぶっている みかづきの ひかりを ながめながら、ぼんやり たたずんで いたのです。
@@ -643,7 +748,22 @@ www.kirakiranihongo.com</pre></details>
 <tr><td class="num" data-label="번호">85</td><td class="jp" data-label="日本語">どうか私の先生になって、不思議な仙術を教えて下さい。</td><td class="kr" data-label="한국어">부디 제 스승이 되어 주십시오. 신비한 선술을 가르쳐 주십시오.</td><td class="kana" data-label="読み">どうか わたしの せんせいに なって、ふしぎな せんじゅつを おしえて ください。</td><td class="memo" data-label="메모"></td></tr>
 </tbody></table>
 <h3 class="scene" id="sc6">Scene 06. 鉄冠子の弟子 <small>철관자의 제자 · #86~#98</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 06)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 06) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p06k">한자판 복사</button><span class="copied" data-for="p06k"></span></div><pre id="p06k">
+老人は眉をひそめたまま、暫くは黙って、何事か考えているようでしたが、やがて又にっこり笑いながら、
+いかにもおれは峨眉山に棲んでいる、鉄冠子という仙人だ。
+始めお前の顔を見た時、どこか物わかりが好さそうだったから、二度まで大金持にしてやったのだが、
+それ程仙人になりたければ、おれの弟子にとり立ててやろうと、快く願を容れてくれました。
+杜子春は喜んだの、喜ばないのではありません。
+老人の言葉がまだ終らない内に、彼は大地に額をつけて、何度も鉄冠子に御時宜をしました。
+いや、そう御礼などは言って貰うまい。
+いくらおれの弟子にしたところが、立派な仙人になれるかなれないかは、お前次第で決まることだからな。
+が、ともかくもまずおれと一しょに、峨眉山の奥へ来て見るが好い。
+おお、幸、ここに竹杖が一本落ちている。では早速これへ乗って、一飛びに空を渡るとしよう
+鉄冠子はそこにあった青竹を一本拾い上げると、口の中に咒文を唱えながら、杜子春と一しょにその竹へ、馬にでも乗るように跨りました。
+すると不思議ではありませんか。
+竹杖は忽ち竜のように、勢よく大空へ舞い上って、晴れ渡った春の夕空を峨眉山の方角へ飛んで行きました。
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 06)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p06a">히라가나판 복사</button><span class="copied" data-for="p06a"></span></div><pre id="p06a">
 ろうじんは まゆを ひそめた まま、しばらくは だまって、なにごとか かんがえて いる ようでしたが、やがて また にっこり わらいながら、
 いかにも おれは がびさんに すんで いる、てっかんし という せんにんだ。
 はじめ おまえの かおを みた とき、どこか ものわかりが よさそう だったから、にどまで おおがねもちに して やったのだが、
@@ -674,7 +794,16 @@ www.kirakiranihongo.com</pre></details>
 <tr><td class="num" data-label="번호">98</td><td class="jp" data-label="日本語">竹杖は忽ち竜のように、勢よく大空へ舞い上って、晴れ渡った春の夕空を峨眉山の方角へ飛んで行きました。</td><td class="kr" data-label="한국어">죽장은 홀연히 용처럼 힘차게 큰 하늘로 솟아올라, 맑게 갠 봄 저녁 하늘을 아미산 방향으로 날아갔습니다.</td><td class="kana" data-label="読み">たけづえは たちまち りゅうの ように、いきおい よく おおぞらへ まいあがって、はれわたった はるの ゆうぞらを がびさんの ほうがくへ とんで いきました。</td><td class="memo" data-label="메모">竜＝りゅう（「たつ」ではない）／勢よく＝いきおいよく</td></tr>
 </tbody></table>
 <h3 class="scene" id="sc7">Scene 07. 春の夕空を飛ぶ <small>봄 저녁 하늘을 날다 · #99~#105</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 07)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 07) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p07k">한자판 복사</button><span class="copied" data-for="p07k"></span></div><pre id="p07k">
+杜子春は胆をつぶしながら、恐る恐る下を見下しました。
+が、下には唯青い山々が夕明りの底に見えるばかりで、あの洛陽の都の西の門は、（とうに霞に紛れたのでしょう）どこを探しても見当りません。
+その内に鉄冠子は、白い鬢の毛を風に吹かせて、高らかに歌を唱い出しました。
+朝に北海に遊び、暮には蒼梧。
+袖裏の青蛇、胆気粗なり。
+三たび岳陽に入れども、人識らず。
+朗吟して、飛過す洞庭湖。
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 07)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p07a">히라가나판 복사</button><span class="copied" data-for="p07a"></span></div><pre id="p07a">
 とししゅんは きもを つぶしながら、おそるおそる したを みおろしました。
 が、したには ただ あおい やまやまが ゆうあかりの そこに みえる ばかりで、あの らくようの みやこの にしの もんは、とうに かすみに まぎれたので しょう、どこを さがしても みあたりません。
 その うちに てっかんしは、しろい びんの けを かぜに ふかせて、たかだかに うたを うたいだしました。
@@ -693,7 +822,22 @@ www.kirakiranihongo.com</pre></details>
 <tr><td class="num" data-label="번호">105</td><td class="jp" data-label="日本語">朗吟して、飛過す洞庭湖。</td><td class="kr" data-label="한국어">낭랑히 읊조리며 동정호를 날아 건너노라.</td><td class="kana" data-label="読み">ろうぎん して、ひかす どうていこ。</td><td class="memo" data-label="메모">朗吟＝ろうぎん／飛過す＝ひかす／洞庭湖＝どうていこ</td></tr>
 </tbody></table>
 <h3 class="scene" id="sc8">Scene 08. 峨眉山の絶壁 <small>아미산의 절벽 · #106~#118</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 08)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 08) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p08k">한자판 복사</button><span class="copied" data-for="p08k"></span></div><pre id="p08k">
+二人を乗せた青竹は、間もなく峨眉山へ舞い下りました。
+そこは深い谷に臨んだ、幅の広い一枚岩の上でしたが、よくよく高い所だと見えて、中空に垂れた北斗の星が、茶碗程の大きさに光っていました。
+元より人跡の絶えた山ですから、あたりはしんと静まり返って、
+やっと耳にはいるものは、後の絶壁に生えている、曲りくねった一株の松が、こうこうと夜風に鳴る音だけです。
+二人がこの岩の上に来ると、鉄冠子は杜子春を絶壁の下に坐らせて、
+おれはこれから天上へ行って、西王母に御眼にかかって来るから、お前はその間ここに坐って、おれの帰るのを待っているが好い。
+多分おれがいなくなると、いろいろな魔性が現れて、お前をたぶらかそうとするだろうが、
+たといどんなことが起ろうとも、決して声を出すのではないぞ。
+もし一言でも口を利いたら、お前は到底仙人にはなれないものだと覚悟をしろ。
+好いか。天地が裂けても、黙っているのだぞと言いました。
+大丈夫です。決して声なぞは出しません。命がなくなっても、黙っています
+そうか。それを聞いて、おれも安心した。ではおれは行って来るから
+老人は杜子春に別れを告げると、又あの竹杖に跨って、夜目にも削ったような山々の空へ、一文字に消えてしまいました。
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 08)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p08a">히라가나판 복사</button><span class="copied" data-for="p08a"></span></div><pre id="p08a">
 ふたりを のせた あおだけは、まもなく がびさんへ まいおりました。
 そこは ふかい たにに のぞんだ、はばの ひろい いちまいいわの うえでしたが、よくよく たかい ところだと みえて、なかぞらに たれた ほくとの ほしが、ちゃわん ほどの おおきさに ひかって いました。
 もとより じんせきの たえた やま ですから、あたりは しんと しずまりかえって、
@@ -724,7 +868,34 @@ www.kirakiranihongo.com</pre></details>
 <tr><td class="num" data-label="번호">118</td><td class="jp" data-label="日本語">老人は杜子春に別れを告げると、又あの竹杖に跨って、夜目にも削ったような山々の空へ、一文字に消えてしまいました。</td><td class="kr" data-label="한국어">노인은 두자춘에게 작별을 고한 뒤, 다시 그 죽장에 걸터타고, 어둠 속에서도 깎아 세운 듯한 산들의 하늘로 일직선으로 사라져 버렸습니다.</td><td class="kana" data-label="読み">ろうじんは とししゅんに わかれを つげると、また あの たけづえに またがって、よめにも けずった ような やまやまの そらへ、いちもんじに きえて しまいました。</td><td class="memo" data-label="메모">一文字に＝いちもんじに</td></tr>
 </tbody></table>
 <h3 class="scene" id="sc9">Scene 09. 魔性の試し <small>마성의 시험 · #119~#143</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 09)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 09) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p09k">한자판 복사</button><span class="copied" data-for="p09k"></span></div><pre id="p09k">
+杜子春はたった一人、岩の上に坐ったまま、静に星を眺めていました。
+するとかれこれ半時ばかり経って、深山の夜気が肌寒く薄い着物に透り出した頃、突然空中に声があって、
+そこにいるのは何者だと、叱りつけるではありませんか。
+しかし杜子春は仙人の教通り、何とも返事をしずにいました。
+ところが又暫くすると、やはり同じ声が響いて、
+返事をしないと立ちどころに、命はないものと覚悟しろと、いかめしく嚇しつけるのです。
+杜子春は勿論黙っていました。
+と、どこから登って来たか、爛々と眼を光らせた虎が一匹、忽然と岩の上に躍り上って、杜子春の姿を睨みながら、一声高く哮りました。
+のみならずそれと同時に、頭の上の松の枝が、烈しくざわざわ揺れたと思うと、
+後の絶壁の頂からは、四斗樽程の白蛇が一匹、炎のような舌を吐いて、見る見る近くへ下りて来るのです。
+杜子春はしかし平然と、眉毛も動かさずに坐っていました。
+虎と蛇とは、一つ餌食を狙って、互に隙でも窺うのか、暫くは睨合いの体でしたが、やがてどちらが先ともなく、一時に杜子春に飛びかかりました。
+が虎の牙に噛まれるか、蛇の舌に呑まれるか、杜子春の命は瞬く内に、なくなってしまうと思った時、
+虎と蛇とは霧の如く、夜風と共に消え失せて、後には唯、絶壁の松が、さっきの通りこうこうと枝を鳴らしているばかりなのです。
+杜子春はほっと一息しながら、今度はどんなことが起るかと、心待ちに待っていました。
+すると一陣の風が吹き起って、墨のような黒雲が一面にあたりをとざすや否や、うす紫の稲妻がやにわに闇を二つに裂いて、凄じく雷が鳴り出しました。
+いや、雷ばかりではありません。それと一しょに瀑のような雨も、いきなりどうどうと降り出したのです。
+杜子春はこの天変の中に、恐れ気もなく坐っていました。
+風の音、雨のしぶき、それから絶え間ない稲妻の光、
+暫くはさすがの峨眉山も、覆るかと思う位でしたが、
+その内に耳をもつんざく程、大きな雷鳴が轟いたと思うと、空に渦巻いた黒雲の中から、まっ赤な一本の火柱が、杜子春の頭へ落ちかかりました。
+杜子春は思わず耳を抑えて、一枚岩の上へひれ伏しました。
+が、すぐに眼を開いて見ると、空は以前の通り晴れ渡って、向うに聳えた山々の上にも、茶碗ほどの北斗の星が、やはりきらきら輝いています。
+して見れば今の大あらしも、あの虎や白蛇と同じように、鉄冠子の留守をつけこんだ、魔性の悪戯に違いありません。
+杜子春は漸く安心して、額の冷汗を拭いながら、又岩の上に坐り直しました。
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 09)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p09a">히라가나판 복사</button><span class="copied" data-for="p09a"></span></div><pre id="p09a">
 とししゅんは たった ひとり、いわの うえに すわった まま、しずかに ほしを ながめて いました。
 すると かれこれ はんとき ばかり たって、しんざんの やきが はだざむく うすい きものに とおりだした ころ、とつぜん くうちゅうに こえが あって、
 そこに いるのは なにものだ、と しかりつける では ありませんか。
@@ -779,7 +950,27 @@ www.kirakiranihongo.com</pre></details>
 <tr><td class="num" data-label="번호">143</td><td class="jp" data-label="日本語">杜子春は漸く安心して、額の冷汗を拭いながら、又岩の上に坐り直しました。</td><td class="kr" data-label="한국어">두자춘은 겨우 안심하고 이마의 식은땀을 닦으며 다시 바위 위에 앉았습니다.</td><td class="kana" data-label="読み">とししゅんは ようやく あんしんして、ひたいの ひやあせを ぬぐいながら、また いわの うえに すわりなおしました。</td><td class="memo" data-label="메모">漸く＝ようやく／冷汗＝ひやあせ／拭いながら＝ぬぐいながら</td></tr>
 </tbody></table>
 <h3 class="scene" id="sc10">Scene 10. 神将と一突き <small>신장과 한 번의 찌르기 · #144~#161</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 10)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 10) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p10k">한자판 복사</button><span class="copied" data-for="p10k"></span></div><pre id="p10k">
+が、そのため息がまだ消えない内に、今度は彼の坐っている前へ、金の鎧を着下した、身の丈三丈もあろうという、厳かな神将が現れました。
+神将は手に三叉の戟を持っていましたが、いきなりその戟の切先を杜子春の胸もとへ向けながら、眼を嗔らせて叱りつけるのを聞けば、
+こら、その方は一体何物だ。この峨眉山という山は、天地開闢の昔から、おれが住居をしている所だぞ。
+それも憚らずたった一人、ここへ足を踏み入れるとは、よもや唯の人間ではあるまい。
+さあ命が惜しかったら、一刻も早く返答しろと言うのです。
+しかし杜子春は老人の言葉通り、黙然と口を噤んでいました。
+返事をしないか。しないな。好し。しなければ、しないで勝手にしろ。
+その代りおれの眷属たちが、その方をずたずたに斬ってしまうぞ
+神将は戟を高く挙げて、向うの山の空を招きました。
+その途端に闇がさっと裂けると、驚いたことには無数の神兵が、雲の如く空に充満ちて、それが皆槍や刀をきらめかせながら、今にもここへ一なだれに攻め寄せようとしているのです。
+この景色を見た杜子春は、思わずあっと叫びそうにしましたが、すぐに又鉄冠子の言葉を思い出して、一生懸命に黙っていました。
+神将は彼が恐れないのを見ると、怒ったの怒らないのではありません。
+この剛情者め。どうしても返事をしなければ、約束通り命はとってやるぞ
+神将はこう喚くが早いか、三叉の戟を閃かせて、一突きに杜子春を突き殺しました。
+そうして峨眉山もどよむ程、からからと高く笑いながら、どこともなく消えてしまいました。
+勿論この時はもう無数の神兵も、吹き渡る夜風の音と一しょに、夢のように消え失せた後だったのです。
+北斗の星は又寒そうに、一枚岩の上を照らし始めました。
+絶壁の松も前に変らず、こうこうと枝を鳴らせています。が、杜子春はとうに息が絶えて、仰向けにそこへ倒れていました。
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 10)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p10a">히라가나판 복사</button><span class="copied" data-for="p10a"></span></div><pre id="p10a">
 が、その ためいきが まだ きえない うちに、こんどは かれの すわって いる まえへ、きんの よろいを きくだした、みの たけ さんじょうも あろう という、おごそかな しんしょうが あらわれました。
 しんしょうは てに みつまたの ほこを もって いましたが、いきなり その ほこの きっさきを とししゅんの むなもとへ むけながら、めを いからせて しかりつけるのを きけば、
 こら、その ほうは いったい なにものだ。この がびさん という やまは、てんち かいびゃくの むかしから、おれが すまいを して いる ところだぞ。
@@ -820,7 +1011,22 @@ www.kirakiranihongo.com</pre></details>
 <tr><td class="num" data-label="번호">161</td><td class="jp" data-label="日本語">絶壁の松も前に変らず、こうこうと枝を鳴らせています。が、杜子春はとうに息が絶えて、仰向けにそこへ倒れていました。</td><td class="kr" data-label="한국어">절벽의 소나무도 전과 다름없이 잉잉 가지를 울리고 있습니다. 그러나 두자춘은 이미 숨이 끊어져, 바로 누운 채 거기 쓰러져 있었습니다.</td><td class="kana" data-label="読み">ぜっぺきの まつも まえに かわらず、こうこうと えだを ならせて います。が、とししゅんは とうに いきが たえて、あおむけに そこへ たおれて いました。</td><td class="memo" data-label="메모">仰向け＝あおむけ</td></tr>
 </tbody></table>
 <h3 class="scene" id="sc11">Scene 11. 闇穴道と森羅殿 <small>암혈도와 염라전 · #162~#174</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 11)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 11) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p11k">한자판 복사</button><span class="copied" data-for="p11k"></span></div><pre id="p11k">
+杜子春の体は岩の上へ、仰向けに倒れていましたが、杜子春の魂は、静に体から抜け出して、地獄の底へ下りて行きました。
+この世と地獄との間には、闇穴道という道があって、そこは年中暗い空に、氷のような冷たい風がぴゅうぴゅう吹き荒んでいるのです。
+杜子春はその風に吹かれながら、暫くは唯木の葉のように、空を漂って行きましたが、やがて森羅殿という額の懸った立派な御殿の前へ出ました。
+御殿の前にいた大勢の鬼は、杜子春の姿を見るや否や、すぐにそのまわりを取り捲いて、階の前へ引き据えました。
+階の上には一人の王様が、まっ黒な袍に金の冠をかぶって、いかめしくあたりを睨んでいます。
+これは兼ねて噂に聞いた、閻魔大王に違いありません。
+杜子春はどうなることかと思いながら、恐る恐るそこへ跪いていました。
+こら、その方は何の為に、峨眉山の上へ坐っていた？
+閻魔大王の声は雷のように、階の上から響きました。
+杜子春は早速その問に答えようとしましたが、ふと又思い出したのは、決して口を利くなという鉄冠子の戒めの言葉です。
+そこで唯頭を垂れたまま、唖のように黙っていました。
+すると閻魔大王は、持っていた鉄の笏を挙げて、顔中の鬚を逆立てながら、
+その方はここをどこだと思う？速に返答をすれば好し、さもなければ時を移さず、地獄の呵責に遇わせてくれるぞと、威丈高に罵りました。
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 11)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p11a">히라가나판 복사</button><span class="copied" data-for="p11a"></span></div><pre id="p11a">
 とししゅんの からだは いわの うえへ、あおむけに たおれて いましたが、とししゅんの たましいは、しずかに からだから ぬけだして、じごくの そこへ おりて いきました。
 この よと じごくとの あいだには、あんけつどう という みちが あって、そこは ねんじゅう くらい そらに、こおりの ような つめたい かぜが ぴゅうぴゅう ふきすさんで いるのです。
 とししゅんは その かぜに ふかれながら、しばらくは ただ このはの ように、そらを ただよって いきましたが、やがて しんらでん という がくの かかった りっぱな ごてんの まえへ でました。
@@ -851,7 +1057,21 @@ www.kirakiranihongo.com</pre></details>
 <tr><td class="num" data-label="번호">174</td><td class="jp" data-label="日本語">その方はここをどこだと思う？　速に返答をすれば好し、さもなければ時を移さず、地獄の呵責に遇わせてくれるぞ、と威丈高に罵りました。</td><td class="kr" data-label="한국어">네놈은 여기를 어디라고 생각하느냐? 속히 대답하는 게 좋을 것이다. 그렇지 않으면 때를 넘기지 않고 지옥의 고통을 맛보게 해 주겠다, 하고 맹렬하게 꾸짖었습니다.</td><td class="kana" data-label="読み">その ほうは ここを どこだと おもう。すみやかに へんじを すれば いい、さもなければ ときを うつさず、じごくの かしゃくに あわせて くれるぞ、と いたけだかに ののしりました。</td><td class="memo" data-label="메모">速に＝すみやかに／呵責＝かしゃく／遇わせて＝あわせて／威丈高＝いたけだか</td></tr>
 </tbody></table>
 <h3 class="scene" id="sc12">Scene 12. 地獄の責苦 <small>지옥의 고문 · #175~#186</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 12)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 12) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p12k">한자판 복사</button><span class="copied" data-for="p12k"></span></div><pre id="p12k">
+が、杜子春は相変らず唇一つ動かしません。
+それを見た閻魔大王は、すぐに鬼どもの方を向いて、荒々しく何か言いつけると、鬼どもは一度に畏って、忽ち杜子春を引き立てながら、森羅殿の空へ舞い上りました。
+地獄には誰でも知っている通り、剣の山や血の池の外にも、焦熱地獄という焔の谷や極寒地獄という氷の海が、真暗な空の下に並んでいます。
+鬼どもはそういう地獄の中へ、代る代る杜子春を抛りこみました。
+ですから杜子春は無残にも、剣に胸を貫かれるやら、焔に顔を焼かれるやら、舌を抜かれるやら、皮を剥がれるやら、鉄の杵に撞かれるやら、油の鍋に煮られるやら、毒蛇に脳味噌を吸われるやら、熊鷹に眼を食われるやら、
+その苦しみを数え立てていては、到底際限がない位、あらゆる責苦に遇わされたのです。
+それでも杜子春は我慢強く、じっと歯を食いしばったまま、一言も口を利きませんでした。
+これにはさすがの鬼どもも、呆れ返ってしまったのでしょう。
+もう一度夜のような空を飛んで、森羅殿の前へ帰って来ると、さっきの通り杜子春を階の下に引き据えながら、御殿の上の閻魔大王に、
+この罪人はどうしても、ものを言う気色がございませんと、口を揃えて言上しました。
+閻魔大王は眉をひそめて、暫く思案に暮れていましたが、やがて何か思いついたと見えて、
+この男の父母は、畜生道に落ちている筈だから、早速ここへ引き立てて来いと、一匹の鬼に言いつけました。
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 12)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p12a">히라가나판 복사</button><span class="copied" data-for="p12a"></span></div><pre id="p12a">
 が、とししゅんは あいかわらず くちびる ひとつ うごかしません。
 それを みた えんまだいおうは、すぐに おにどもの ほうを むいて、あらあらしく なにか いいつける と、おにどもは いちどに かしこまって、たちまち とししゅんを ひきたてながら、しんらでんの そらへ まいあがりました。
 じごくには だれでも しって いる とおり、つるぎの やまや ちの いけの ほかにも、しょうねつじごく という ほのおの たにや ごっかんじごく という こおりの うみが、まっくらな そらの したに ならんで います。
@@ -880,7 +1100,36 @@ www.kirakiranihongo.com</pre></details>
 <tr><td class="num" data-label="번호">186</td><td class="jp" data-label="日本語">この男の父母は、畜生道に落ちている筈だから、早速ここへ引き立てて来い、と一匹の鬼に言いつけました。</td><td class="kr" data-label="한국어">이 사내의 부모는 축생도에 떨어졌을 테니, 어서 이리로 끌어오라, 하고 한 귀신에게 명했습니다.</td><td class="kana" data-label="読み">この おとこの ちちははは、ちくしょうどうに おちて いる はずだから、さっそく ここへ ひきたてて こい、と いっぴきの おにに いいつけました。</td><td class="memo" data-label="메모">父母＝ちちはは／畜生道＝ちくしょうどう</td></tr>
 </tbody></table>
 <h3 class="scene" id="sc13">Scene 13. 母の声 <small>어머니의 목소리 · #187~#213</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 13)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 13) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p13k">한자판 복사</button><span class="copied" data-for="p13k"></span></div><pre id="p13k">
+鬼は忽ち風に乗って、地獄の空へ舞い上りました。
+と思うと、又星が流れるように、二匹の獣を駆り立てながら、さっと森羅殿の前へ下りて来ました。
+その獣を見た杜子春は、驚いたの驚かないのではありません。
+なぜかといえばそれは二匹とも、形は見すぼらしい痩せ馬でしたが、顔は夢にも忘れない、死んだ父母の通りでしたから。
+こら、その方は何のために、峨眉山の上に坐っていたか、まっすぐに白状しなければ、今度はその方の父母に痛い思いをさせてやるぞ
+杜子春はこう嚇されても、やはり返答をしずにいました。
+この不孝者めが。その方は父母が苦しんでも、その方さえ都合が好ければ、好いと思っているのだな
+閻魔大王は森羅殿も崩れる程、凄じい声で喚きました。
+打て。鬼ども。その二匹の畜生を、肉も骨も打ち砕いてしまえ
+鬼どもは一斉にはっと答えながら、鉄の鞭をとって立ち上ると、四方八方から二匹の馬を、未練未釈なく打ちのめしました。
+鞭はりゅうりゅうと風を切って、所嫌わず雨のように、馬の皮肉を打ち破るのです。
+馬は、畜生になった父母は、苦しそうに身を悶えて、眼には血の涙を浮べたまま、見てもいられない程嘶き立てました。
+どうだ。まだその方は白状しないか
+閻魔大王は鬼どもに、暫く鞭の手をやめさせて、もう一度杜子春の答を促しました。
+もうその時には二匹の馬も、肉は裂け骨は砕けて、息も絶え絶えに階の前へ、倒れ伏していたのです。
+杜子春は必死になって、鉄冠子の言葉を思い出しながら、緊く眼をつぶっていました。
+するとその時彼の耳には、殆声とはいえない位、かすかな声が伝わって来ました。
+心配をおしでない。私たちはどうなっても、お前さえ仕合せになれるのなら、それより結構なことはないのだからね。
+大王が何と仰っても、言いたくないことは黙って御出で
+それは確に懐しい、母親の声に違いありません。
+杜子春は思わず、眼をあきました。
+そうして馬の一匹が、力なく地上に倒れたまま、悲しそうに彼の顔へ、じっと眼をやっているのを見ました。
+母親はこんな苦しみの中にも、息子の心を思いやって、鬼どもの鞭に打たれたことを、怨む気色さえも見せないのです。
+大金持になれば御世辞を言い、貧乏人になれば口も利かない世間の人たちに比べると、何という有難い志でしょう。
+何という健気な決心でしょう。
+杜子春は老人の戒めも忘れて、転ぶようにその側へ走りよると、両手に半死の馬の頸を抱いて、はらはらと涙を落しながら、
+お母さんと一声を叫びました。…………
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 13)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p13a">히라가나판 복사</button><span class="copied" data-for="p13a"></span></div><pre id="p13a">
 おには たちまち かぜに のって、じごくの そらへ まいあがりました。
 と おもうと、また ほしが ながれる ように、にひきの けものを かりたてながら、さっと しんらでんの まえへ おりて きました。
 その けものを みた とししゅんは、おどろいたの おどろかないのでは ありません。
@@ -939,7 +1188,20 @@ www.kirakiranihongo.com</pre></details>
 <tr><td class="num" data-label="번호">213</td><td class="jp" data-label="日本語">お母さん、と一声を叫びました。…………</td><td class="kr" data-label="한국어">어머니! 하고 한마디 외쳤습니다.………</td><td class="kana" data-label="読み">おっかさん、と ひとこえを さけびました。</td><td class="memo" data-label="메모">お母さん＝おっかさん（Aozora振り仮名どおり）</td></tr>
 </tbody></table>
 <h3 class="scene" id="sc14">Scene 14. 洛陽の西の門 <small>낙양의 서문, 다시 · #214~#224</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 14)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 14) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p14k">한자판 복사</button><span class="copied" data-for="p14k"></span></div><pre id="p14k">
+その声に気がついて見ると、杜子春はやはり夕日を浴びて、洛陽の西の門の下に、ぼんやり佇んでいるのでした。
+霞んだ空、白い三日月、絶え間ない人や車の波、すべてがまだ峨眉山へ、行かない前と同じことです。
+どうだな。おれの弟子になったところが、とても仙人にはなれはすまい
+片目眇の老人は微笑を含みながら言いました。
+なれません。なれませんが、しかし私はなれなかったことも、反って嬉しい気がするのです
+杜子春はまだ眼に涙を浮べたまま、思わず老人の手を握りました。
+いくら仙人になれたところが、私はあの地獄の森羅殿の前に、鞭を受けている父母を見ては、黙っている訳には行きません
+もしお前が黙っていたら、と鉄冠子は急に厳な顔になって、じっと杜子春を見つめました。
+もしお前が黙っていたら、おれは即座にお前の命を絶ってしまおうと思っていたのだ。
+お前はもう仙人になりたいという望も持っていまい。大金持になることは、元より愛想がつきた筈だ。
+ではお前はこれから後、何になったら好いと思うな
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 14)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p14a">히라가나판 복사</button><span class="copied" data-for="p14a"></span></div><pre id="p14a">
 その こえに きが ついて みると、とししゅんは やはり ゆうひを あびて、らくようの にしの もんの したに、ぼんやり たたずんで いるのでした。
 かすんだ そら、しろい みかづき、たえま ない ひとや くるまの なみ、すべてが まだ がびさんへ、いかない まえと おなじ ことです。
 どうだな。おれの でしに なった ところが、とても せんにんには なれは すまい。
@@ -966,7 +1228,16 @@ www.kirakiranihongo.com</pre></details>
 <tr><td class="num" data-label="번호">224</td><td class="jp" data-label="日本語">ではお前はこれから後、何になったら好いと思うな。</td><td class="kr" data-label="한국어">그렇다면 너는 앞으로 무엇이 되면 좋겠느냐.</td><td class="kana" data-label="読み">では おまえは これから あと、なにに なったら いいと おもうな。</td><td class="memo" data-label="메모"></td></tr>
 </tbody></table>
 <h3 class="scene" id="sc15">Scene 15. 桃の花の家 <small>복숭아꽃 핀 집 · #225~#231</small></h3>
-<details class="paste"><summary>AivisSpeech 통붙여넣기 (Scene 15)</summary><pre>
+<details class="paste kanji"><summary>한자판 · 원문 그대로 (Scene 15) — AivisSpeech 기본</summary><div class="paste-bar"><button type="button" class="copy" data-target="p15k">한자판 복사</button><span class="copied" data-for="p15k"></span></div><pre id="p15k">
+何になっても、人間らしい、正直な暮しをするつもりです
+杜子春の声には今までにない晴れ晴れした調子が罩っていました。
+その言葉を忘れるなよ。ではおれは今日限り、二度とお前には遇わないから
+鉄冠子はこう言う内に、もう歩き出していましたが、急に又足を止めて、杜子春の方を振り返ると、
+おお、幸、今思い出したが、おれは泰山の南の麓に一軒の家を持っている。
+その家を畑ごとお前にやるから、早速行って住まうが好い。
+今頃は丁度家のまわりに、桃の花が一面に咲いているだろうと、さも愉快そうにつけ加えました。
+</pre></details>
+<details class="paste kana"><summary>히라가나판 · 가나 치환 (Scene 15)</summary><div class="paste-bar"><button type="button" class="copy" data-target="p15a">히라가나판 복사</button><span class="copied" data-for="p15a"></span></div><pre id="p15a">
 なにに なっても、にんげんらしい、しょうじきな くらしを する つもりです。
 とししゅんの こえには いままでに ない はればれした ちょうしが こもって いました。
 その ことばを わすれるなよ。では おれは きょう かぎり、にどと おまえには あわないから。
@@ -998,4 +1269,39 @@ www.kirakiranihongo.com</pre></details>
 </section>
 </main>
 <footer><div class="wrap">출처: 青空文庫「杜子春」작품 ID 43015 (底本: 新潮文庫「蜘蛛の糸・杜子春」) · 入力 蒋龍 · 校正 noriko saito</div></footer>
+<script>
+(function(){
+  function flash(btn, msg){
+    var s = document.querySelector('.copied[data-for="' + btn.dataset.target + '"]');
+    if(!s) return;
+    s.textContent = msg;
+    setTimeout(function(){ s.textContent = ''; }, 1800);
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, ta.value.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch(e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  document.addEventListener('click', function(ev){
+    var btn = ev.target.closest('button.copy');
+    if(!btn) return;
+    var pre = document.getElementById(btn.dataset.target);
+    if(!pre) return;
+    var text = pre.textContent;
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ flash(btn, '복사됐어요 ✓'); },
+        function(){ flash(btn, fallbackCopy(text) ? '복사됐어요 ✓' : '복사가 막혔어요 — 상자를 길게 눌러 선택해 주세요'); });
+    } else {
+      flash(btn, fallbackCopy(text) ? '복사됐어요 ✓' : '복사가 막혔어요 — 상자를 길게 눌러 선택해 주세요');
+    }
+  });
+})();
+</script>
 </body></html>
