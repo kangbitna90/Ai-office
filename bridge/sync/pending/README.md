@@ -106,3 +106,15 @@ PC에서 `start-windows.bat` 을 한 번 껐다 켜면(= 켤 때 자동 업데�
 - `mode: "claude-exec"` · 지시문 4,866자 · 제한 **120분**(7,200,000ms) · 작업 폴더 `클로드코드_\두자춘`.
 - 진행 확인: `bridge/sync/outbox/pikuri-doujiasun-rigmotion-v5d-20261205.json` 의 `status` (`running` → `done`/`error`).
 - `pikuri-doujiasun-rigmotion-v5c-20261205.json` 은 done 으로 끝나 `_archive/` 로 옮겼습니다.
+
+## 2026-12-05 `pikuri-doujiasun-rigmotion-v5e-20261205.json` — 『두자춘』 v5e 캡슐 폐기 · 도형 생성 폴리곤/패스 로직 전면 재작성
+
+- v5d 최종본을 빛나님이 보시고 지적했습니다 — "render.py와 jaw_arm_metrics.py가 뼈대 좌표에 일정한 두께(radius/width)를 입히는 '캡슐(원기둥) 스켈레톤' 방식으로 그려져서 인체가 소시지/원기둥을 이어 붙인 것처럼 보여. 단순히 좌표나 각도만 미세 조정하지 말고, 도형을 생성하는 폴리곤/패스 로직 자체를 아래 4가지 규칙대로 재작성해 줘."
+- 그래서 v5e는 좌표·각도 미세조정이 아니라 **도형 생성 로직 자체의 재작성**입니다. 4가지 규칙 원문을 지시문에 그대로 넣고, 규칙마다 잴 수 있는 검수 지표(테이퍼 비·비대칭 비·커프스 폭·V스트로크 2개 / 몸통 S라인 변곡·가슴 돌출·허리 들어감 / 얼굴 close path·목 시작 x 오프셋 18~24px·z-order·삼각 Cast Shadow / 주름 3곳·테이퍼·20% 어두움·관절 연동)를 붙였습니다.
+- 유지: 배경·카메라·자막·걷기 관절 타이밍·뼈대 관절 좌표·목 길이 43~44px대·고개 각도 +3.6° 이내·얼굴 요소·의상·v5d에서 통과한 턱선과 2단 팔 관절.
+- v5d 산출물(`out\`·`frames\`·`review\`)과 v5d 코드는 `v5_rig\v5e_before\`(`code\` 포함)에 보존해 비교용으로만 씁니다.
+- 검수 시트 다섯 항목(150프레임 스트립 · 새 폴리곤 오버레이 · 5컷 · 400% 확대 · v5d↔v5e 나란히) · 최소 2회 수정·재렌더 · rig_check PASS/FAIL.
+- 원드라이브 `Ai-office-main\reports\` 에 **png·mp4 두 파일 모두** 복사하고 크기·수정 시각·체크섬까지 확인.
+- `mode: "claude-exec"` · 지시문 7,500자 · 제한 **120분**(7,200,000ms) · 작업 폴더 `클로드코드_\두자춘`.
+- 진행 확인: `bridge/sync/outbox/pikuri-doujiasun-rigmotion-v5e-20261205.json` 의 `status` (`running` → `done`/`error`).
+- `pikuri-doujiasun-rigmotion-v5d-20261205.json` 은 done 으로 끝나 `_archive/` 로 옮겼습니다.
