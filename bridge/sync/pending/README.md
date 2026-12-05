@@ -131,3 +131,19 @@ PC에서 `start-windows.bat` 을 한 번 껐다 켜면(= 켤 때 자동 업데�
 - `mode: "claude-exec"` · 지시문 7,820자 · 제한 **120분**(7,200,000ms) · 작업 폴더 `클로드코드_\두자춘`.
 - 진행 확인: `bridge/sync/outbox/pikuri-doujiasun-rigmotion-v5f-20261205.json` 의 `status` (`running` → `done`/`error`).
 - `pikuri-doujiasun-rigmotion-v5e-20261205.json` 은 done 으로 끝나 `_archive/` 로 옮겼습니다. (v5e 결과 안내에 "실행이 중간에 종료되었습니다"가 붙어 있었으므로, v5f 지시문은 v5e 실제 최종 상태를 파일로 먼저 확인하는 단계를 넣었습니다.)
+
+## 2026-12-05 `pikuri-doujiasun-rigmotion-v5g-20261205.json` — 『두자춘』 v5g 픽셀 기하학 좌표 강제
+
+- v5f 최종본을 빛나님이 보시고 지적했습니다 — **"알아서 곡선을 만들라고 시키지마. 픽셀 단위의 구체적인 윤곽 좌표 형태여야해. … 추상적으로 고치지 말고 아래 3가지를 정확한 기하학 수치로 강제 적용해"**. 팔은 아직 일정한 두께의 파이프 두 개이고, 턱선이 목과 일직선으로 이어져 있다는 지적입니다.
+- 그래서 v5g는 추상 지시를 금지하고, 3가지를 꼭짓점 좌표·비율·각도로 강제합니다.
+  - ① **턱 밑 L자 직각 꺾임** — 코끝 100 · 입술 98 · 턱 끝 97 기준으로 턱 바로 아래 목 앞면 시작 X ≤ 75. 턱밑면 수평각 0°±12°, 꼭짓점 내각 90°±12°, 목 앞선 수직 ±10°. **턱에서 목으로 사선으로 내려오면 FAIL.**
+  - ② **거북목 교정** — 목 중심 X를 몸통(가슴 앞선~등 뒤선) 정중앙으로, 오차 몸통 폭의 ±3% 이내. 머리는 몸통 위에 수직. v5f에 1건 남았던 **f94 실루엣 급반전 FAIL도 함께 원인 제거해 150프레임 전수 FAIL 0**.
+  - ③ **팔의 사다리꼴 한복 소매** — 어깨 : 팔꿈치 : 손목 = **20 : 28 : 14**(1 : 1.4 : 0.7), 전 프레임 오차 ±5%. 가오리핏/마름모꼴 다각형 꼭짓점을 직접 정의하고, **팔꿈치 안쪽 V자 선** 필수.
+- 유지: v5f의 배경·카메라·자막·걷기 다리/발목 궤적·의상 색·얼굴 요소·어깨 캡/견갑골 연결·진동선. 뼈 길이 상수·관절 좌표 자체는 바꾸지 않고 그 위에 얹히는 꼭짓점만 바꿉니다.
+- v5f 산출물(`out\`·`frames_v5f\`·`review\`)과 v5f 코드는 `v5_rig\v5g_before\`(`code\` 포함)에 보존해 비교용으로만 씁니다.
+- 검수 시트 다섯 항목(150프레임 스트립 · 기하학 좌표 오버레이(코100/입술98/턱97/턱밑≤75 좌표선·몸통 50% 수직 중심선·팔 20-28-14 폭 치수선) · 5컷 · 400% 확대(턱 밑 L자·목 정중앙, 팔 사다리꼴·V선) · v5f↔v5g 나란히) · 최소 2회 수정·재렌더 · `rig_check.py` 에 세 가지 기하학 수치를 넣어 **FAIL 0**.
+- 150프레임(1920×1080 · 50fps · 3.000초) 전체 병렬 재렌더 · 원드라이브 `Ai-office-main\reports\` 에 **png·mp4 두 파일 모두** 복사하고 크기·수정 시각·체크섬까지 확인.
+- `mode: "claude-exec"` · 지시문 9,452자 · 제한 **120분**(7,200,000ms) · 작업 폴더 `클로드코드_\두자춘`.
+- 자체 점검: `node bridge/server.mjs --claude-exec-selftest bridge/sync/pending/pikuri-doujiasun-rigmotion-v5g-20261205.json` → `ok:true`, `jsonParsed:true`, `modeRecognized:true`, `promptChars:9452`, `stages:["claude"]` · `npm test` 154/154 통과.
+- 진행 확인: `bridge/sync/outbox/pikuri-doujiasun-rigmotion-v5g-20261205.json` 의 `status` (`running` → `done`/`error`).
+- `pikuri-doujiasun-rigmotion-v5f-20261205.json` 은 done 으로 끝나 `_archive/` 로 옮겼습니다.
