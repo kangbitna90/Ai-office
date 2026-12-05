@@ -1,0 +1,18 @@
+{
+  "id": "pikuri-fetch-gen-files-20261206",
+  "source": "github-mailbox",
+  "status": "running",
+  "title": "📥 피클_言그림 파일 2개 → 원드라이브 reports 복사 + 원문 보고",
+  "prompt": "빛나님 지시 — PC 로컬(kanji_site)에 둔 두 파일을 피쿠리에게 넘기기 (2026-12-06)\n\n너는 지금 빛나님의 윈도우 PC에서 클로드 코드로 이 지시를 받았다. 작업 폴더는 C:\\클로드코드_\\kanji_site 이다.\n\n이번 일은 **찾아서 복사하고 그대로 보고하는 일**이다. kanji_site 안의 어떤 파일도 고치거나 지우거나 이름을 바꾸지 마라. kanji_site 폴더 안에 새 파일도 만들지 마라.\n\n[1] 찾을 파일 (두 개)\n1) C:\\클로드코드_\\kanji_site\\피클_言그림지시서.md\n2) C:\\클로드코드_\\kanji_site\\피클_言그림_8a00.webp\n\n- Test-Path -LiteralPath 로 두 경로를 먼저 확인한다.\n- 정확한 이름의 파일이 없으면, C:\\클로드코드_\\kanji_site 아래를 하위 폴더까지 뒤져서 이름에 '그림' 또는 '言'이 들어가는 .md · .webp 파일을 찾아 그 실제 경로를 보고에 적는다. 예: Get-ChildItem -LiteralPath 'C:\\클로드코드_\\kanji_site' -Recurse -File | Where-Object { $_.Name -match '그림|言' } | Select-Object FullName, Length, LastWriteTime\n- 경로에 한글이 있으므로 PowerShell 경로 인수에는 반드시 -LiteralPath 를 쓴다.\n\n[2] 원드라이브 reports 폴더로 복사\n- 바탕 화면 경로: $desk = [Environment]::GetFolderPath('Desktop')\n- 대상 폴더 후보를 차례로 확인해 실제로 있는 것에 복사한다.\n  a) Join-Path $desk 'Ai-office-main\\reports'\n  b) Join-Path $env:OneDrive '바탕 화면\\Ai-office-main\\reports'\n  c) Join-Path $env:OneDrive '바탕화면\\Ai-office-main\\reports'\n- 대상 폴더가 없으면 New-Item -ItemType Directory -Force 로 만든 뒤 그곳에 넣는다.\n- Copy-Item -LiteralPath 로 두 파일을 이름 그대로 복사한다 (이름 바꾸지 말 것).\n- 복사 뒤 Test-Path -LiteralPath 와 Get-Item -LiteralPath 로 복사본의 전체 경로 · 바이트 크기 · 수정 시각을 확인한다.\n\n[3] 보고 (이 답변이 그대로 우체통 보고로 올라간다. 한국어로 쓴다)\n아래를 빠짐없이 적는다.\n(a) 원본 두 파일의 전체 경로 · 바이트 크기 · 수정 시각 · SHA256 (Get-FileHash -Algorithm SHA256). 파일이 없으면 '없음'이라고 적는다.\n(b) 복사한 위치의 전체 경로와 복사 성공/실패를 그대로.\n(c) 피클_言그림지시서.md 의 **전체 내용을 요약하지 말고 원문 그대로** 붙인다. 머리말·목록·표·코드블록·빈 줄까지 그대로, 생략 금지. 네가 덧붙인 설명과 섞이지 않게 ``` 로 감싸서 넣는다.\n(d) 피클_言그림_8a00.webp 를 네가 직접 열어 본 그대로를 적는다: 가로×세로 픽셀, 투명 배경 여부, 무엇이 그려져 있는지 (글자·획·색·구도·설명 글씨가 있으면 그 글씨까지 읽어서), 그리고 기존 사이트 파일 C:\\클로드코드_\\kanji_site\\img\\8a00.webp 와 눈에 띄게 다른 점이 있으면 그것. 크기는 System.Drawing 으로 읽어도 되고 이미지를 직접 보아도 된다.\n(e) 지시서가 요구하는 수정 내용을 네 말로 5줄 안으로 정리 (원문 (c)와 별도).\n\n[4] 규칙\n- kanji_site 폴더의 파일은 읽기만 한다. 고치지 않는다.\n- 어떤 파일도 지우지 않는다.\n- 복사가 안 되면 이유(권한·경로 없음 등)를 그대로 적고, 원문 (c)는 그래도 끝까지 적는다.\n- 사람 손을 기다리며 멈춰 서지 말고 끝까지 진행한다.",
+  "mode": "claude-exec",
+  "agents": [
+    "claude"
+  ],
+  "skippedAgents": [
+    "gemini",
+    "gpt"
+  ],
+  "taskId": "tmxasxfyn3a01",
+  "receivedAt": "2026-12-05T19:24:38.556Z",
+  "bridgeVersion": "1.7.0"
+}
