@@ -94,3 +94,15 @@ PC에서 `start-windows.bat` 을 한 번 껐다 켜면(= 켤 때 자동 업데�
 - 산출물: `v5_rig\out\두자춘_v5_3초_테스트.mp4` · `두자춘_v5_3초_검수시트.png` → `output\` 및 원드라이브 `Ai-office-main\reports\` 복사(기존 파일은 `_이전\` 보존).
 - 진행 확인: `bridge/sync/outbox/pikuri-doujiasun-rigmotion-v5c-20261205.json` 의 `status` (`running` → `done`/`error`).
 - `pikuri-doujiasun-rigmotion-v5b-20261205.json` 은 `_archive/` 로 옮겼습니다(done 으로 끝났지만 pending 에 남아 있던 파일).
+
+## 2026-12-05 `pikuri-doujiasun-rigmotion-v5d-20261205.json` — 『두자춘』 v5d 턱선·목 분리 · 2단 팔 관절·소매
+
+- v5c 최종본을 빛나님이 보시고 지적했습니다 — 턱선이 흐려 무턱 같고 얼굴과 목이 한 덩어리, 팔이 원통 하나로 붙어 팔꿈치 관절·소매 주름이 보이지 않음.
+- `v5_rig\` 의 v5c 최종 코드를 그대로 이어받아 ① 얼굴/목 패스 분리(얼굴 레이어 위) · 턱선 베지어(입술 아래 턱 끝 돌출 → 목으로 깊게 들어가는 오목) · 목 앞선을 턱 끝 뒤에서 시작 · 턱밑 Cast shadow ② 상완(어깨축)/하완(팔꿈치축)+손 2단 계층 · 보행 시 하완 앞쪽 굽힘 ③ 소매 곡선 · 팔꿈치 안쪽 주름선·짙은 푸른 음영만 고쳐 150프레임을 새로 렌더합니다.
+- 유지: 배경·카메라·다리/골반 걷기 궤적·눈/코/입/헤어·목 길이 43~44px대·고개 각도 +3.6° 이내·자막.
+- v5c 산출물(`out\`·`frames\`·`review\`)은 지우지 않고 `v5_rig\v5d_before\` 에 복사해 비교용으로만 씁니다.
+- 검수 시트 다섯 항목(150프레임 스트립 · 어깨-팔꿈치-손목 관절 오버레이 · 5컷 · 턱선/목 그림자 & 팔꿈치/소매 400% 확대 · v5c↔v5d 나란히) · 최소 2회 수정·재렌더.
+- 원드라이브 `Ai-office-main\reports\` 에 **png·mp4 두 파일 모두** 복사 확인(v5c 때 mp4 누락).
+- `mode: "claude-exec"` · 지시문 4,866자 · 제한 **120분**(7,200,000ms) · 작업 폴더 `클로드코드_\두자춘`.
+- 진행 확인: `bridge/sync/outbox/pikuri-doujiasun-rigmotion-v5d-20261205.json` 의 `status` (`running` → `done`/`error`).
+- `pikuri-doujiasun-rigmotion-v5c-20261205.json` 은 done 으로 끝나 `_archive/` 로 옮겼습니다.
