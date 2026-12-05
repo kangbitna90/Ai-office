@@ -163,3 +163,19 @@ PC에서 `start-windows.bat` 을 한 번 껐다 켜면(= 켤 때 자동 업데�
 - `mode: "claude-exec"` · 지시문 9,635자 · 제한 **120분**(7,200,000ms) · 작업 폴더 `클로드코드_\두자춘`.
 - 진행 확인: `bridge/sync/outbox/pikuri-doujiasun-rigmotion-v5h-20261205.json` 의 `status` (`running` → `done`/`error`).
 - `pikuri-doujiasun-rigmotion-v5g-20261205.json` 은 done 으로 끝나 `_archive/` 로 옮겼습니다. (v5g 결과 안내에 "실행이 중간에 종료되었습니다"가 붙어 있었으므로, v5h 지시문은 v5g 실제 최종 상태를 파일로 먼저 확인하는 단계를 넣었습니다.)
+
+## 2026-12-06 `pikuri-doujiasun-cleanup-videos-20261206.json` — 『두자춘』 PC output 이전 실패 영상 일괄 삭제
+
+- 빛나님이 v5h 결과를 기다리던 2026-12-05 23:51(KST)에 직접 지시했습니다 — **"이전까지 실패한 모든 영상은 삭제해. 용량만 차지하고 쓸데없어."**
+- 지우는 대상 (정확히 이 파일들만):
+  1. `output\두자춘_완성_1920x1080_50fps.mp4` — 1차 전편 (1.03GB)
+  2. `output\scenes\scene01.mp4` ~ `scene15.mp4` 15개 전부
+  3. `output\두자춘_3초_테스트.mp4` (2.8MB)
+  4. `output\_이전\` 안의 모든 `.mp4` (`두자춘_v5_3초_테스트_v5b.mp4` ~ `v5g.mp4`)
+  5. `v5_rig\*_before\` 등 중간 백업 폴더 안에 복사된 `.mp4`
+- 지우지 않는 것: **v5h 최신본 `output\두자춘_v5_3초_테스트.mp4`**, `output\두자춘_v5_3초_검수시트.png`, `_이전\` 안의 `.png`, `v5_rig\` 안의 `.py`·`.json`·`.md`·대본·음성·폰트, 원드라이브 `reports`.
+- 지우기 전 `output\` 총 용량과 .mp4 전수 목록, 최신 파일 두 개의 크기·수정 시각·SHA256을 `_정리\20261206_영상정리_보고.md` 에 먼저 기록하고, 지운 뒤 같은 값을 다시 재서 최신 파일이 그대로인지 확인합니다.
+- `mode: "claude-exec"` · 지시문 2,810자 · 제한 **10분**(600,000ms) · 작업 폴더 `클로드코드_\두자춘`.
+- 자체 점검: `node bridge/server.mjs --claude-exec-selftest bridge/sync/pending/pikuri-doujiasun-cleanup-videos-20261206.json` → `ok:true`, `jsonParsed:true`, `modeRecognized:true`, `promptChars:2810`, `stages:["claude"]` · `npm test` 154/154 통과.
+- 진행 확인: `bridge/sync/outbox/pikuri-doujiasun-cleanup-videos-20261206.json` 의 `status` (`running` → `done`/`error`).
+- `pikuri-doujiasun-rigmotion-v5h-20261205.json` 은 outbox 가 `done` 인 것을 확인하고 `_archive/` 로 옮겼습니다.
