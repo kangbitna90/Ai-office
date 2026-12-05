@@ -2,26 +2,96 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 1개 파일 (kanji_site 987b128)",
+  "title": "PC 폴더 자동 동기화 — 15개 파일 (kanji_site f00e878)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "987b128b73d0a87c4996962a245207a15c7199ce",
-    "short": "987b128",
-    "message": "Fix 皆 example audio reading (ひらいている → あいている)",
-    "date": "2026-12-04T21:06:11Z"
+    "sha": "f00e8785b36b836f1a113e6fe7b7187c2e43a850",
+    "short": "f00e878",
+    "message": "Fix 10 furigana, duplicate kun display, double parentheses, 言 parts",
+    "date": "2026-12-05T19:48:38Z"
   },
   "written": [
     {
-      "rel": "audio/3m/3mq7l6sz12yfv.mp3",
+      "rel": "data/k/516c.js",
       "status": "updated",
-      "bytes": 15552
+      "bytes": 1881
+    },
+    {
+      "rel": "audio/2k/2klhj26n44ffh.mp3",
+      "status": "updated",
+      "bytes": 16320
+    },
+    {
+      "rel": "app.js",
+      "status": "updated",
+      "bytes": 31606
+    },
+    {
+      "rel": "data/index.js",
+      "status": "updated",
+      "bytes": 210479
+    },
+    {
+      "rel": "data/k/5712.js",
+      "status": "updated",
+      "bytes": 2673
+    },
+    {
+      "rel": "data/k/5999.js",
+      "status": "updated",
+      "bytes": 2130
+    },
+    {
+      "rel": "data/k/5acc.js",
+      "status": "updated",
+      "bytes": 3225
+    },
+    {
+      "rel": "data/k/5ea6.js",
+      "status": "updated",
+      "bytes": 2978
+    },
+    {
+      "rel": "data/k/5fcc.js",
+      "status": "updated",
+      "bytes": 2696
+    },
+    {
+      "rel": "data/k/60c5.js",
+      "status": "updated",
+      "bytes": 2693
+    },
+    {
+      "rel": "data/k/771f.js",
+      "status": "updated",
+      "bytes": 2929
+    },
+    {
+      "rel": "data/k/8074.js",
+      "status": "updated",
+      "bytes": 3124
+    },
+    {
+      "rel": "data/k/963b.js",
+      "status": "updated",
+      "bytes": 2290
+    },
+    {
+      "rel": "data/k/8a00.js",
+      "status": "updated",
+      "bytes": 2573
+    },
+    {
+      "rel": "index.html",
+      "status": "updated",
+      "bytes": 3299
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-04T21:11:46.288Z",
-  "body": "**결과**: 1개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 17,046개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `987b128` — Fix 皆 example audio reading (ひらいている → あいている) (26. 12. 5. 오전 6:06)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `db1fdd2`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 206.0초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `audio/3m/3mq7l6sz12yfv.mp3` | 덮어씀 | 15.2KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261205-061145` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-05T19:54:42.507Z",
+  "body": "**결과**: 15개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 17,032개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `f00e878` — Fix 10 furigana, duplicate kun display, double parentheses, 言 parts (26. 12. 6. 오전 4:48)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `b4c14f7`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 4.9초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `data/k/516c.js` | 덮어씀 | 1.8KB |\n| 2 | `audio/2k/2klhj26n44ffh.mp3` | 덮어씀 | 15.9KB |\n| 3 | `app.js` | 덮어씀 | 30.9KB |\n| 4 | `data/index.js` | 덮어씀 | 205.5KB |\n| 5 | `data/k/5712.js` | 덮어씀 | 2.6KB |\n| 6 | `data/k/5999.js` | 덮어씀 | 2.1KB |\n| 7 | `data/k/5acc.js` | 덮어씀 | 3.1KB |\n| 8 | `data/k/5ea6.js` | 덮어씀 | 2.9KB |\n| 9 | `data/k/5fcc.js` | 덮어씀 | 2.6KB |\n| 10 | `data/k/60c5.js` | 덮어씀 | 2.6KB |\n| 11 | `data/k/771f.js` | 덮어씀 | 2.9KB |\n| 12 | `data/k/8074.js` | 덮어씀 | 3.1KB |\n| 13 | `data/k/963b.js` | 덮어씀 | 2.2KB |\n| 14 | `data/k/8a00.js` | 덮어씀 | 2.5KB |\n| 15 | `index.html` | 덮어씀 | 3.2KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261206-045441` 에 남겨 두었습니다\n"
 }
