@@ -2,26 +2,31 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 1개 파일 (kanji_site 234ae1a)",
+  "title": "PC 폴더 자동 동기화 — 2개 파일 (kanji_site 7eb5d28)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "234ae1a0650a74e872ee4fc7a41b6383ae29f2be",
-    "short": "234ae1a",
-    "message": "Redraw 話·語·読 mnemonic pictures to match new 言",
-    "date": "2026-12-06T07:37:07Z"
+    "sha": "7eb5d286f899ab3e20c596fb15607c54fc0826d2",
+    "short": "7eb5d28",
+    "message": "Add 159-glyph rare kanji webfont KiraRareHan (34KB) to fix tofu boxes",
+    "date": "2026-12-06T08:24:56Z"
   },
   "written": [
     {
       "rel": "index.html",
       "status": "updated",
       "bytes": 3311
+    },
+    {
+      "rel": "style.css",
+      "status": "updated",
+      "bytes": 30443
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-06T07:44:43.486Z",
-  "body": "**결과**: 1개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 17,046개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `234ae1a` — Redraw 話·語·読 mnemonic pictures to match new 言 (26. 12. 6. 오후 4:37)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `74d8011`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 2.4초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.2KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261206-164442` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-06T08:34:43.841Z",
+  "body": "**결과**: 2개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 17,045개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `7eb5d28` — Add 159-glyph rare kanji webfont KiraRareHan (34KB) to fix tofu boxes (26. 12. 6. 오후 5:24)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `234ae1a`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 2.8초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.2KB |\n| 2 | `style.css` | 덮어씀 | 29.7KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261206-173443` 에 남겨 두었습니다\n\n## 확인이 필요한 점\n\n- 바뀐 파일이 300개를 넘어 비교 목록이 잘렸습니다 — 크기가 달라진 파일만 받습니다\n"
 }
