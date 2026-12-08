@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>단어 회독 UI 시안</title>
+<style>
+:root{
+  --paper:#fbf8f2; --paper-2:#f6efe2; --card:#fffdf8;
+  --ink:#1d2433; --ink-2:#6d7484; --ink-3:#9a9384;
+  --line:#e9e0cd; --line-2:#f0e7d6;
+  --orange:#df6f22; --orange-deep:#b8561a; --orange-soft:#fbead7;
+  --emerald:#1d9b72; --emerald-deep:#147a58; --emerald-soft:#e3f4ec;
+  --red:#c4492f; --red-soft:#fbe5de;
+  --shadow:0 20px 44px -30px rgba(74,54,24,.55), 0 1px 2px rgba(74,54,24,.05);
+  --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#17150f; --paper-2:#221f17; --card:#211d16;
+    --ink:#f3ecdd; --ink-2:#a9a190; --ink-3:#7f7767;
+    --line:#3a3427; --line-2:#302b20;
+    --orange:#efa063; --orange-deep:#f7bc86; --orange-soft:#33271a;
+    --emerald:#5cc79c; --emerald-deep:#8ddcba; --emerald-soft:#1c3029;
+    --red:#f08a72; --red-soft:#3a2220;
+    --shadow:0 20px 44px -28px rgba(0,0,0,.8), 0 1px 2px rgba(0,0,0,.4);
+  }
+  .tile img{background:#f7f2e6}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:16px; line-height:1.5; word-break:keep-all;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{
+  height:100vh; height:100dvh; width:100%; overflow:hidden; position:relative;
+  background:
+    radial-gradient(120% 55% at 50% -12%, color-mix(in srgb,var(--orange) 8%,transparent), transparent 62%),
+    var(--paper);
+}
+.screen{display:flex;flex-direction:column;height:100%;min-height:0}
+[hidden]{display:none!important}
+
+/* ══════════ HOME ══════════ */
+.home-head{
+  flex:none; display:flex; align-items:center; justify-content:space-between;
+  padding:calc(14px + env(safe-area-inset-top)) 22px 4px;
+}
+.brand{display:flex;align-items:center;gap:11px}
+.seal{
+  width:38px;height:38px;border-radius:10px;flex:none;
+  background:linear-gradient(150deg,#ea7c2c,#cc5c17);
+  display:flex;align-items:center;justify-content:center; transform:rotate(-3deg);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28), 0 6px 12px -8px #b55a20;
+}
+.seal b{
+  font-family:var(--mincho); font-weight:600; font-size:21px; line-height:1;
+  color:#fff6e6; transform:translateY(-1px);
+}
+.brand .txt b{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.brand .txt span{display:block;font-size:11px;color:var(--ink-2);margin-top:1px}
+.tag{
+  font-size:10.5px;font-weight:800;letter-spacing:.02em;color:var(--emerald-deep);
+  background:var(--emerald-soft); border:1px solid color-mix(in srgb,var(--emerald) 24%,transparent);
+  padding:5px 9px; border-radius:999px;
+}
+.home-body{
+  flex:1;min-height:0;overflow-y:auto;padding:14px 22px calc(16px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:16px;
+  max-width:560px;margin:0 auto;width:100%;
+}
+
+/* 이어서 하기 */
+.resume{
+  position:relative; border-radius:24px; padding:18px 18px 16px;
+  background:
+    radial-gradient(115% 90% at 104% -8%, color-mix(in srgb,var(--orange) 16%,transparent), transparent 58%),
+    linear-gradient(158deg, color-mix(in srgb,var(--card) 92%,#fff), var(--paper-2));
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+}
+.resume::after{
+  content:"単"; position:absolute; right:14px; bottom:-12px; font-family:var(--mincho);
+  font-size:78px; line-height:1; color:color-mix(in srgb,var(--orange) 10%,transparent);
+  pointer-events:none;
+}
+.res-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.eyebrow{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:var(--orange-deep)}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.res-date{font-size:11px;color:var(--ink-3)}
+.res-main{display:flex;align-items:center;gap:14px;margin-top:12px}
+.res-txt{flex:1;min-width:0}
+.res-txt h1{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em}
+.res-txt h1 em{font-style:normal;color:var(--orange-deep)}
+.res-txt p{margin:4px 0 0;font-size:12px;color:var(--ink-2);line-height:1.55}
+.res-txt p b{color:var(--ink);font-weight:700}
+.ring{
+  --p:0; flex:none; width:64px;height:64px;border-radius:50%;
+  background:conic-gradient(var(--orange) calc(var(--p)*1%), color-mix(in srgb,var(--line) 85%,transparent) 0);
+  display:grid;place-items:center;position:relative;
+}
+.ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--card)}
+.ring i{position:relative;font-style:normal;font-size:13px;font-weight:800;letter-spacing:-.02em}
+.ring i small{font-size:9.5px;font-weight:700;color:var(--ink-3)}
+.res-bar{height:5px;border-radius:99px;background:color-mix(in srgb,var(--line) 80%,transparent);margin-top:12px;overflow:hidden;position:relative;z-index:1}
+.res-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f4ad6e,var(--orange));transition:width .35s ease}
+/* 누적 학습 수치 */
+.res-stats{display:flex;align-items:center;gap:7px;margin-top:9px;flex-wrap:wrap;position:relative;z-index:1;
+  font-size:10.5px;color:var(--ink-2);line-height:1.4;letter-spacing:-.01em}
+.res-stats span{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
+.res-stats b{font-size:12.5px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.res-stats i{width:3px;height:3px;border-radius:50%;background:color-mix(in srgb,var(--ink-3) 55%,transparent);flex:none;align-self:center}
+.btn{
+  width:100%;height:48px;border:0;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:15px;font-weight:800;letter-spacing:-.01em;position:relative;z-index:1;
+}
+.btn.primary{
+  margin-top:14px;color:#fff8ef;background:linear-gradient(160deg,#ea7a2b,#d0601a);
+  box-shadow:0 14px 26px -16px rgba(196,88,22,.95);
+}
+.btn.primary:active{transform:translateY(1px)}
+.btn.primary svg{width:16px;height:16px}
+
+/* 급수 */
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;padding:0 2px}
+.sec-head h2{margin:0;font-size:14px;font-weight:800}
+.sec-head span{font-size:11px;color:var(--ink-3)}
+.levels{display:flex;flex-direction:column;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lvl{
+  position:relative;text-align:left;border-radius:20px;border:1px solid var(--line);
+  background:var(--card);padding:14px 15px 13px;box-shadow:0 8px 20px -22px rgba(74,54,24,.6);
+  display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:86px;overflow:hidden;
+  transition:transform .12s ease, box-shadow .2s ease;
+}
+.lvl:active{transform:scale(.985)}
+.lvl .n{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.lvl .n b{font-size:26px;letter-spacing:-.03em}
+.lvl .cnt{font-size:11.5px;color:var(--ink-2);margin-top:6px;font-variant-numeric:tabular-nums}
+.lvl .cnt b{color:var(--ink);font-weight:700}
+.lvl .lab{font-size:10.5px;color:var(--ink-3);margin-top:3px}
+.lvl .lock{
+  position:absolute;top:11px;right:11px;width:22px;height:22px;border-radius:8px;
+  display:grid;place-items:center;background:color-mix(in srgb,var(--paper-2) 90%,transparent);
+  color:var(--ink-3);font-size:11px;
+}
+.lvl.feature{
+  min-height:96px; padding:14px 17px 13px; gap:0;
+  background:
+    radial-gradient(90% 130% at 100% 0%, color-mix(in srgb,var(--orange) 15%,transparent), transparent 60%),
+    linear-gradient(150deg, color-mix(in srgb,var(--card) 94%,#fff), var(--paper-2));
+  border-color:color-mix(in srgb,var(--orange) 26%,var(--line));
+}
+.lvl.feature .row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.lvl.feature .n{font-size:15px;font-weight:800;color:var(--orange-deep);letter-spacing:.01em}
+.lvl.feature .n b{display:block;font-size:32px;color:var(--ink);letter-spacing:-.04em;margin-top:2px}
+.lvl.feature .cnt{font-size:12.5px}
+.lvl.feature .lab{display:block;font-size:10.5px;color:var(--ink-3);margin-top:5px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.lvl.feature .lab b{color:var(--orange-deep);font-weight:800}
+.lvl.feature .go{
+  width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:linear-gradient(160deg,#ea7a2b,#d0601a);color:#fff8ef;font-size:16px;
+  box-shadow:0 10px 18px -10px rgba(196,88,22,.9);
+}
+.lvl.feature .bar{height:4px;border-radius:99px;background:color-mix(in srgb,var(--line) 80%,transparent);margin-top:12px;overflow:hidden}
+.lvl.feature .bar i{display:block;height:100%;background:linear-gradient(90deg,#f4ad6e,var(--orange));border-radius:99px;transition:width .3s}
+.free-badge{
+  display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;color:var(--orange-deep);
+  background:var(--orange-soft);border:1px solid color-mix(in srgb,var(--orange) 26%,transparent);
+  padding:3px 7px;border-radius:999px;vertical-align:2px;margin-left:6px;
+}
+.home-foot{font-size:10.5px;color:var(--ink-3);text-align:center;line-height:1.6;padding-top:2px}
+
+/* ══════════ STUDY ══════════ */
+.study-head{flex:none;padding:calc(8px + env(safe-area-inset-top)) 16px 0;max-width:560px;margin:0 auto;width:100%}
+.sh-row{display:flex;align-items:center;gap:9px;height:44px}
+.icon-btn{
+  width:38px;height:38px;flex:none;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);display:grid;place-items:center;font-size:16px;color:var(--ink);
+}
+.icon-btn.gear{font-size:17px}
+.sh-title{flex:1;min-width:0}
+.sh-title b{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title span{display:block;font-size:10.5px;color:var(--ink-3);margin-top:1px}
+.counts{display:flex;gap:5px;flex:none}
+.count{font-size:11.5px;font-weight:800;padding:4px 7px;border-radius:9px;font-variant-numeric:tabular-nums}
+.count.ok{color:var(--emerald-deep);background:var(--emerald-soft)}
+.count.no{color:var(--red);background:var(--red-soft)}
+.barline{display:flex;align-items:center;gap:8px;margin-top:9px;padding-bottom:2px}
+.bar{flex:1;height:4px;border-radius:99px;background:color-mix(in srgb,var(--line) 85%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f3a662,var(--orange));transition:width .3s ease}
+.free-pill{
+  flex:none;font-size:10px;font-weight:800;color:var(--orange-deep);letter-spacing:.01em;
+  background:var(--orange-soft);border:1px solid color-mix(in srgb,var(--orange) 26%,transparent);
+  padding:3px 7px;border-radius:999px;white-space:nowrap;
+}
+
+.study-body{
+  flex:1;min-height:0;display:flex;flex-direction:column;
+  padding:10px 20px calc(12px + env(safe-area-inset-bottom));
+  max-width:560px;margin:0 auto;width:100%;
+}
+.deck{flex:1;min-height:0;max-height:540px;margin:auto 0;position:relative;perspective:1500px;touch-action:none;
+  -webkit-user-select:none;user-select:none}
+.deck::before,.deck::after{
+  content:"";position:absolute;border-radius:26px;border:1px solid var(--line);
+  background:color-mix(in srgb,var(--card) 86%,var(--paper));z-index:0;
+}
+.deck::before{left:6px;right:6px;top:9px;bottom:-8px;box-shadow:0 12px 26px -24px rgba(74,54,24,.55)}
+.deck::after{left:13px;right:13px;top:18px;bottom:-15px;opacity:.8}
+.swipe{
+  position:absolute;inset:0;display:flex;z-index:1;
+  transition:transform .3s cubic-bezier(.2,.75,.3,1);
+  will-change:transform;
+}
+.swipe.fly-r{transform:translateX(118%) rotate(11deg)!important;opacity:.25;transition:transform .32s ease,opacity .32s ease}
+.swipe.fly-l{transform:translateX(-118%) rotate(-11deg)!important;opacity:.25;transition:transform .32s ease,opacity .32s ease}
+.card{
+  position:relative;flex:1;transform-style:preserve-3d;
+  transition:transform .48s cubic-bezier(.2,.75,.3,1);
+}
+.card.flip{transform:rotateY(180deg)}
+.face{
+  position:absolute;inset:0;border-radius:26px;border:1px solid var(--line);
+  background:var(--card);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;
+}
+.face.front{
+  align-items:center;justify-content:center;padding:22px 20px;
+  background:
+    radial-gradient(95% 70% at 50% 4%, color-mix(in srgb,var(--orange) 7%,transparent), transparent 65%),
+    var(--card);
+}
+.face.front::before{
+  content:"";position:absolute;left:22px;right:22px;top:58px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--line),transparent);
+}
+.face.back{transform:rotateY(180deg);padding:46px 18px 18px;gap:12px;justify-content:center}
+
+/* 카드 좌측 상단 · 이번 회독 위치 + 이 단어 누적 기록 */
+.cmeta{position:absolute;top:13px;left:17px;right:58px;z-index:1;
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+.cmeta .cpos{font-size:10px;font-weight:700;color:var(--ink-3);letter-spacing:.08em;line-height:1.2;font-variant-numeric:tabular-nums}
+.cmeta .crow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cmeta .cseen{font-size:10.5px;font-weight:700;color:var(--ink-2);letter-spacing:-.01em;line-height:1.35;font-variant-numeric:tabular-nums}
+.cmeta .cseen i{font-style:normal;font-weight:800}
+.cmeta .cseen i.ok{color:var(--emerald-deep)}
+.cmeta .cseen i.no{color:var(--red)}
+.cmeta .cseen.first{font-size:10px;font-weight:800;color:var(--orange-deep);background:var(--orange-soft);
+  border:1px solid color-mix(in srgb,var(--orange) 22%,transparent);padding:1px 6px;border-radius:999px}
+.cmeta .cprev{font-size:9.5px;font-weight:800;color:var(--red);background:var(--red-soft);
+  border:1px solid color-mix(in srgb,var(--red) 30%,transparent);padding:1px 6px;border-radius:999px;white-space:nowrap;line-height:1.5}
+.card .lvl-chip{
+  position:absolute;top:12px;right:14px;font-size:10.5px;font-weight:800;color:var(--orange-deep);
+  background:var(--orange-soft);border:1px solid color-mix(in srgb,var(--orange) 22%,transparent);
+  padding:3px 8px;border-radius:8px;
+}
+.word{
+  font-family:var(--mincho);
+  /* 2글자 기준 112px 상한, 글자 수(--n)에 맞춰 카드 폭 안에서 자동 축소 */
+  font-size:min(112px, calc((100vw - 96px) / (var(--n,2) * 1.04)));
+  line-height:1.14;
+  letter-spacing:.01em;text-align:center;color:var(--ink);
+}
+.reading{
+  margin-top:8px;font-family:var(--mincho);font-size:17px;letter-spacing:.2em;
+  color:var(--ink-2);text-align:center;padding-left:.2em;
+}
+.front .sound{margin-top:26px}
+.front .foot{position:absolute;left:0;right:0;bottom:26px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.sound{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+  background:color-mix(in srgb,var(--paper-2) 70%,var(--card));
+  border-radius:999px;padding:8px 13px;font-size:12px;font-weight:800;color:var(--ink);
+}
+.sound:active{background:var(--orange-soft)}
+.sound.playing{border-color:color-mix(in srgb,var(--orange) 50%,var(--line));color:var(--orange-deep)}
+.front .hint{
+  margin-top:0;text-align:center;
+  font-size:11.5px;color:var(--ink-3);line-height:1.6;padding:0 10px;
+}
+.front .hint b{color:var(--ink-2);font-weight:700}
+
+/* 뒷면 */
+.b-top{display:flex;align-items:flex-end;gap:10px}
+.b-word{font-family:var(--mincho);
+  font-size:min(62px, calc((100vw - 116px) / (var(--n,2) * 1.03)));
+  line-height:1.24;letter-spacing:.02em}
+.b-word ruby rt{font-family:Pretendard,sans-serif;font-size:clamp(11px,.27em,17px);font-weight:700;color:var(--ink-3);letter-spacing:.06em}
+.b-word .oku{font-size:1em;color:var(--ink)}
+.b-mean{display:flex;align-items:center;gap:7px}
+.b-mean b{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.b-mean .sound{padding:5px 8px;font-size:12px;border-radius:9px}
+.ex{
+  border-radius:15px;padding:12px 13px;
+  background:color-mix(in srgb,var(--paper-2) 62%,var(--card));
+  border:1px solid var(--line-2);
+}
+.ex p{margin:0;font-size:18.5px;line-height:1.98;color:var(--ink);word-break:normal}
+.ex ruby rt{font-family:Pretendard,sans-serif;font-size:.52em;font-weight:600;color:var(--ink-2);letter-spacing:.02em}
+.ex .nw{white-space:nowrap}
+.ex-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:5px}
+.ex-foot .ko{margin:0;font-size:11.5px;color:var(--ink-2);line-height:1.5}
+.ex-foot .sound{flex:none;padding:3px 7px;font-size:11px;border-radius:8px;margin-top:-1px}
+.assoc{
+  border-radius:17px;padding:11px 12px 12px;
+  background:linear-gradient(170deg, color-mix(in srgb,var(--orange-soft) 55%,transparent), color-mix(in srgb,var(--paper-2) 55%,transparent));
+  border:1px dashed color-mix(in srgb,var(--orange) 30%,var(--line));
+}
+.assoc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 7px}
+.assoc-head b{font-size:10.5px;font-weight:800;color:var(--orange-deep);letter-spacing:.02em}
+.assoc-head span{font-size:9.5px;color:var(--ink-3)}
+.tiles{display:flex;gap:7px}
+.tile{
+  flex:1;min-width:0;display:flex;align-items:center;gap:9px;text-align:left;
+  background:var(--card);border:1px solid var(--line);border-radius:13px;padding:8px 9px;
+}
+.tile:active{border-color:color-mix(in srgb,var(--orange) 45%,var(--line))}
+.tile img{width:46px;height:46px;flex:none;border-radius:10px;object-fit:contain;background:#fdfbf4}
+.tile .tt{min-width:0}
+.tile .tt b{display:block;font-family:var(--mincho);font-size:23px;line-height:1.1}
+.tile .tt span{display:block;font-size:9.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.tile .arw{margin-left:auto;font-size:10px;color:var(--ink-3);flex:none}
+.tile .tmean{margin-left:auto;font-size:11px;font-weight:700;color:var(--ink-2);flex:none;max-width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 드래그 힌트 */
+.drag-hint{
+  position:absolute;top:22px;font-size:12px;font-weight:900;letter-spacing:.02em;z-index:3;
+  padding:7px 11px;border-radius:11px;opacity:0;pointer-events:none;transition:opacity .08s;
+  backdrop-filter:blur(2px);
+}
+.drag-hint.no{left:18px;color:var(--red);border:1.5px solid color-mix(in srgb,var(--red) 45%,transparent);background:color-mix(in srgb,var(--red-soft) 88%,transparent);transform:rotate(-7deg)}
+.drag-hint.ok{right:18px;color:var(--emerald-deep);border:1.5px solid color-mix(in srgb,var(--emerald) 45%,transparent);background:color-mix(in srgb,var(--emerald-soft) 88%,transparent);transform:rotate(7deg)}
+.tint{position:absolute;inset:0;border-radius:26px;opacity:0;pointer-events:none;z-index:2}
+.swipe .tint{inset:0}
+.tint.no{background:linear-gradient(90deg,color-mix(in srgb,var(--red) 20%,transparent),transparent 62%)}
+.tint.ok{background:linear-gradient(270deg,color-mix(in srgb,var(--emerald) 20%,transparent),transparent 62%)}
+
+.actions{flex:none;display:flex;gap:10px;margin-top:13px}
+.actions button{
+  flex:1;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:7px;
+  font-size:15.5px;font-weight:800;letter-spacing:-.01em;
+}
+.actions .no{background:var(--card);border:1.5px solid color-mix(in srgb,var(--red) 30%,var(--line));color:var(--red)}
+.actions .no:active{background:var(--red-soft)}
+.actions .ok{
+  border:0;color:#fff;background:linear-gradient(160deg,#25a97e,#18855f);
+  box-shadow:0 12px 22px -14px rgba(24,133,95,.85);
+}
+.actions .ok:active{transform:translateY(1px)}
+.actions .keys{font-size:10px;opacity:.55;font-weight:700}
+
+/* ══════════ DONE ══════════ */
+.done{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 26px calc(24px + env(safe-area-inset-bottom));gap:0;max-width:560px;margin:0 auto;width:100%}
+.done-badge{
+  width:86px;height:86px;border-radius:50%;display:grid;place-items:center;
+  background:var(--emerald-soft);color:var(--emerald-deep);font-size:38px;margin-bottom:18px;
+  border:1px solid color-mix(in srgb,var(--emerald) 24%,transparent);
+}
+.done h2{margin:0;font-size:25px;font-weight:800;letter-spacing:-.03em}
+.done .sub{margin:7px 0 0;font-size:12.5px;color:var(--ink-2);text-align:center;line-height:1.65}
+.stats{display:flex;gap:9px;width:100%;margin:22px 0 4px}
+.stat{flex:1;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat span{display:block;font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.stat.ok b{color:var(--emerald-deep)}
+.stat.no b{color:var(--red)}
+.done-actions{width:100%;margin-top:20px;display:flex;flex-direction:column;gap:9px}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.done .quote{margin-top:18px;font-family:var(--mincho);font-size:13px;color:var(--ink-3);letter-spacing:.12em}
+
+/* ══════════ SHEETS ══════════ */
+.scrim{
+  position:fixed;inset:0;background:rgba(26,20,10,.34);backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:40;
+}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:41;
+  background:var(--card);border-radius:24px 24px 0 0;
+  box-shadow:0 -18px 50px -24px rgba(40,28,8,.45);
+  transform:translateY(104%);transition:transform .28s cubic-bezier(.2,.8,.3,1);
+  max-height:86vh;display:flex;flex-direction:column;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.sheet.on{transform:translateY(0)}
+.sheet-body{overflow-y:auto;padding:8px 20px 18px;max-width:560px;margin:0 auto;width:100%}
+.sheet-grab{width:38px;height:4px;border-radius:99px;background:var(--line);margin:8px auto 2px;flex:none}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px 12px}
+.sheet-head h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em}
+.sheet-head p{margin:2px 0 0;font-size:11px;color:var(--ink-3)}
+.sheet-x{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--paper-2) 60%,var(--card));display:grid;place-items:center;font-size:13px;color:var(--ink-2)}
+.opt{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line-2)}
+.opt:last-child{border-bottom:0}
+.opt .ot{flex:1;min-width:0}
+.opt .ot b{display:block;font-size:14px;font-weight:700}
+.opt .ot span{display:block;font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.switch{
+  flex:none;width:46px;height:27px;border-radius:99px;border:0;position:relative;
+  background:color-mix(in srgb,var(--line) 90%,var(--ink-3));
+  transition:background .18s ease;
+}
+.switch::after{
+  content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;
+  background:#fffdf7;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .18s ease;
+}
+.switch[aria-checked="true"]{background:var(--emerald)}
+.switch[aria-checked="true"]::after{transform:translateX(19px)}
+.sheet-note{
+  display:flex;gap:9px;align-items:flex-start;margin-top:14px;padding:11px 12px;border-radius:13px;
+  background:color-mix(in srgb,var(--orange-soft) 70%,transparent);
+  border:1px solid color-mix(in srgb,var(--orange) 18%,transparent);
+  font-size:11px;color:var(--ink-2);line-height:1.6;
+}
+.sheet-note b{color:var(--orange-deep);font-weight:800}
+.sheet-cta{margin-top:14px;height:48px;width:100%;border-radius:14px;border:0;background:linear-gradient(160deg,#ea7a2b,#d0601a);color:#fff8ef;font-size:14.5px;font-weight:800}
+.sheet-done{margin-top:12px;height:46px;width:100%;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:800}
+.sheet-close-txt{margin-top:6px;width:100%;height:40px;border:0;background:transparent;font-size:13px;color:var(--ink-3);font-weight:700}
+
+/* 잠금 시트 */
+.lock-hero{display:flex;align-items:center;gap:14px;padding:6px 2px 14px}
+.lock-ic{width:54px;height:54px;border-radius:17px;flex:none;display:grid;place-items:center;font-size:22px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink-2)}
+.lock-hero .lh b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.lock-hero .lh span{display:block;font-size:11.5px;color:var(--ink-2);margin-top:2px}
+.lock-body{margin:0;font-size:12.5px;line-height:1.7;color:var(--ink-2)}
+.lock-body b{color:var(--ink);font-weight:700}
+.lock-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lock-list li{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2)}
+.lock-list li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--orange);flex:none}
+
+/* 한자 시트 */
+.kj-top{display:flex;gap:14px;padding:4px 2px 12px;align-items:center}
+.kj-img{width:92px;height:92px;border-radius:20px;object-fit:contain;background:#fdfbf4;border:1px solid var(--line);flex:none;padding:4px}
+.kj-meta{min-width:0}
+.kj-meta .k{font-family:var(--mincho);font-size:34px;line-height:1.1}
+.kj-meta .r{font-size:13px;font-weight:700;margin-top:3px}
+.kj-meta .t{font-size:10.5px;color:var(--ink-3);margin-top:4px}
+.kj-type{display:inline-block;font-size:9.5px;font-weight:800;color:var(--emerald-deep);background:var(--emerald-soft);border-radius:6px;padding:2px 6px;margin-right:7px}
+.kj-exp{margin:4px 0 0;font-size:12.5px;line-height:1.85;color:var(--ink-2)}
+.kj-chain{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--paper-2);font-size:11.5px;line-height:1.6;color:var(--ink-2)}
+.kj-chain b{display:block;font-size:9.5px;color:var(--ink-3);letter-spacing:.04em;margin-bottom:3px;font-weight:800}
+.kj-words{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.kj-words span{font-size:11px;color:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+
+/* ══════════ 넓은 화면 ══════════ */
+@media (min-width:760px){
+  #app{max-width:1100px;margin:0 auto;box-shadow:0 0 0 1px var(--line)}
+  .home-head{max-width:900px;width:100%;margin:0 auto}
+  .home-body{
+    max-width:900px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    grid-template-rows:auto auto auto;column-gap:26px;align-content:start;
+  }
+  .resume{grid-column:1;grid-row:1/3}
+  .sec-head{grid-column:2;grid-row:1}
+  .levels{grid-column:2;grid-row:2/4}
+  .home-foot{grid-column:1;grid-row:3;align-self:start}
+  .study-body,.study-head{max-width:520px}
+  .done{max-width:520px}
+}
+@media (prefers-color-scheme:dark){
+  .face.front{background:radial-gradient(95% 70% at 50% 4%, rgba(239,160,99,.08), transparent 65%), var(--card)}
+  .lvl.feature{background:radial-gradient(90% 130% at 100% 0%, rgba(239,160,99,.13), transparent 60%), linear-gradient(150deg,var(--card),var(--paper-2))}
+  .resume{background:radial-gradient(115% 90% at 104% -8%, rgba(239,160,99,.14), transparent 58%), linear-gradient(158deg,var(--card),var(--paper-2))}
+  .btn.primary,.sheet-cta{color:#1c1206}
+  .actions .ok{color:#0d241c}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+@media (max-height:660px){
+  .face.back{padding-top:42px;gap:10px}
+  .ex p{font-size:18px;line-height:1.9}
+  .assoc{padding:10px 11px 11px}
+  .face.front::before{top:54px}
+}
+@media (max-height:720px){
+  .home-body{padding-top:10px;gap:12px}
+  .resume{padding:14px 16px 13px}
+  .res-main{margin-top:9px}
+  .res-txt h1{font-size:19px}
+  .res-txt p{font-size:11.5px}
+  .ring{width:56px;height:56px}
+  .res-bar{margin-top:9px}
+  .btn{height:44px}
+  .btn.primary{margin-top:11px}
+  .levels{gap:8px}
+  .grid2{gap:8px}
+  .lvl.feature{min-height:86px;padding:12px 15px 11px}
+  .lvl{min-height:76px;padding:11px 14px}
+  .lvl .n b{font-size:23px}
+  .home-foot{font-size:10px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ══ 첫 화면 ══ -->
+  <section class="screen" id="homeScreen">
+    <header class="home-head">
+      <div class="brand">
+        <span class="seal"><b>語</b></span>
+        <div class="txt">
+          <b>빛나는 일본어</b>
+          <span>단어 회독 · UI 시안</span>
+        </div>
+      </div>
+      <span class="tag">시안 체험</span>
+    </header>
+
+    <main class="home-body">
+      <article class="resume" id="resumeCard">
+        <div class="res-top">
+          <span class="eyebrow">오늘의 회독</span>
+          <span class="res-date" id="todayLabel"></span>
+        </div>
+        <div class="res-main">
+          <div class="res-txt">
+            <h1 id="resRound"><em>N3</em> 1회독</h1>
+            <p>N3 <b id="n3Total">1,808</b>단어 · 전체 <b>8,592</b>단어</p>
+          </div>
+          <div class="ring" id="ring"><i id="ringTxt">0<small>/10</small></i></div>
+        </div>
+        <div class="res-bar"><i id="resBar" style="width:0%"></i></div>
+        <div class="res-stats">
+          <span><b id="stRounds">0</b>회독 완료</span><i></i>
+          <span>누적 <b id="stSeen">0</b>단어</span><i></i>
+          <span>정답률 <b id="stRate">–</b></span>
+        </div>
+        <button class="btn primary" id="resumeBtn">
+          <span id="resumeLabel">바로 시작하기</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+        </button>
+      </article>
+
+      <div class="sec-head">
+        <h2>급수 선택</h2>
+        <span>N5 → N1</span>
+      </div>
+
+      <div class="levels">
+        <button class="lvl feature" data-lvl="3" aria-label="N3 중급 1,808단어, 무료 20개로 시작">
+          <div class="row">
+            <div>
+              <span class="n">N3 <span class="free-badge">무료 20개</span></span>
+              <b class="cnt"><b>1,808</b>단어 · 중급</b>
+              <span class="lab" id="n3round">1회독 0/10</span>
+            </div>
+            <span class="go">→</span>
+          </div>
+          <div class="bar"><i id="n3bar" style="width:0%"></i></div>
+        </button>
+
+        <div class="grid2">
+          <button class="lvl" data-lvl="5" aria-label="N5 입문 725단어, 잠김">
+            <span class="lock">🔒</span>
+            <span class="n"><b>N5</b></span>
+            <span class="cnt"><b>725</b>단어</span>
+            <span class="lab">입문 · 히라가나부터</span>
+          </button>
+          <button class="lvl" data-lvl="4" aria-label="N4 초급 855단어, 잠김">
+            <span class="lock">🔒</span>
+            <span class="n"><b>N4</b></span>
+            <span class="cnt"><b>855</b>단어</span>
+            <span class="lab">초급 · 일상 회화</span>
+          </button>
+          <button class="lvl" data-lvl="2" aria-label="N2 중상급 2,202단어, 잠김">
+            <span class="lock">🔒</span>
+            <span class="n"><b>N2</b></span>
+            <span class="cnt"><b>2,202</b>단어</span>
+            <span class="lab">중상급 · 신문·업무</span>
+          </button>
+          <button class="lvl" data-lvl="1" aria-label="N1 고급 3,002단어, 잠김">
+            <span class="lock">🔒</span>
+            <span class="n"><b>N1</b></span>
+            <span class="cnt"><b>3,002</b>단어</span>
+            <span class="lab">고급 · 문어·추상</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="home-foot">UI 시안 · N3 실제 단어 10개와 음성으로 동작해요.</p>
+    </main>
+  </section>
+
+  <!-- ══ 카드 화면 ══ -->
+  <section class="screen" id="studyScreen" hidden>
+    <header class="study-head">
+      <div class="sh-row">
+        <button class="icon-btn" id="backBtn" aria-label="급수 선택으로 돌아가기">←</button>
+        <div class="sh-title">
+          <b id="titleTxt">N3 · 1회독</b>
+          <span id="posTxt">1 / 10번째 단어</span>
+        </div>
+        <div class="counts">
+          <span class="count ok" id="okC">✓ 0</span>
+          <span class="count no" id="noC">✗ 0</span>
+        </div>
+        <button class="icon-btn gear" id="gearBtn" aria-label="카드 설정">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.7a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.88z"/></svg>
+        </button>
+      </div>
+      <div class="barline">
+        <div class="bar"><i id="mainBar" style="width:0%"></i></div>
+        <span class="free-pill">무료 20개</span>
+      </div>
+    </header>
+
+    <main class="study-body">
+      <div class="deck" id="deck">
+        <div class="swipe" id="swipe">
+          <div class="tint no" id="tintNo"></div>
+          <div class="tint ok" id="tintOk"></div>
+          <div class="card" id="card">
+            <div class="face front" id="front"></div>
+            <div class="face back" id="back"></div>
+          </div>
+        </div>
+        <div class="drag-hint no" id="hintNo">몰라요</div>
+        <div class="drag-hint ok" id="hintOk">알아요</div>
+      </div>
+      <div class="actions">
+        <button class="no" id="noBtn">몰라요</button>
+        <button class="ok" id="okBtn">알아요</button>
+      </div>
+    </main>
+  </section>
+
+  <!-- ══ 완료 ══ -->
+  <section class="screen" id="doneScreen" hidden>
+    <div class="done">
+      <div class="done-badge">✓</div>
+      <h2 id="doneTitle">1회독 완료</h2>
+      <p class="sub" id="doneSub">N3 맛보기 10단어를 모두 맞혔어요.<br>다음 회독에서는 지난 회독에 틀린 단어가 먼저 나와요.</p>
+      <div class="stats">
+        <div class="stat no"><b id="dWrong">0</b><span>다시 본 단어</span></div>
+        <div class="stat ok"><b id="dRounds">1</b><span>누적 회독</span></div>
+        <div class="stat"><b id="dRate">0%</b><span>누적 정답률</span></div>
+      </div>
+      <div class="done-actions">
+        <button class="btn primary" id="againBtn">2회독 시작하기</button>
+        <button class="btn ghost" id="homeBtn">급수 선택으로</button>
+      </div>
+      <p class="quote" id="doneQuote">継続は力なり</p>
+    </div>
+  </section>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="시트">
+  <div class="sheet-grab"></div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+
+<audio id="au" preload="none"></audio>
+
+<script src="data.js"></script>
+<script>
+'use strict';
+/* ── 도우미 ── */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KW = /[ァ-ヶー・]{2,}/g;
+const rubyHTML = segs => segs.map(([t, r]) => {
+  if (!r) return esc(t).replace(KW, m => `<span class="nw">${m}</span>`);
+  return `<ruby>${esc(t)}<rt>${esc(r)}</rt></ruby>`;
+}).join('');
+const wordRuby = (w, r) => {
+  const m = w.match(/^([\u4e00-\u9fff]+)(.*)$/);
+  if (!m) return esc(w);
+  const [, kanji, oku] = m;
+  let base = r;
+  if (oku && base.endsWith(oku)) base = base.slice(0, base.length - oku.length);
+  return `<ruby>${esc(kanji)}<rt>${esc(base)}</rt></ruby>` + (oku ? `<span class="oku">${esc(oku)}</span>` : '');
+};
+const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const del = k => { try { localStorage.removeItem(k); } catch (e) {} };
+
+/* ── 저장값 ── */
+const TOTAL = WORDS.length;                 // 10
+const K_ANS = w => 'vup.a.' + w.w;          // 이번 회독에서 이 단어를 맞혔는지 (ok/no)
+const K_ST = w => 'vup.st.' + w.w;          // 단어별 누적 기록 {seen, ok, no, wr, lr}
+const K_ROUND = 'vup.round';                // 지금 몇 회독째인지
+const OPTS = [
+  { id: 'furi', label: '히라가나', desc: '단어·예문 위에 읽는 소리(후리가나)', on: true },
+  { id: 'ko',   label: '한글 뜻',   desc: '카드 뒷면에 뜻 보이기', on: true },
+  { id: 'ex',   label: '예문',     desc: '뜻 아래에 예문과 번역', on: true },
+  { id: 'assoc',label: '한자 연상 그림', desc: '한자 그림과 풀이 영역', on: true },
+];
+OPTS.forEach(o => { const v = get('vup.s.' + o.id); if (v === '0') o.on = false; });
+
+/* ── 상태 ── */
+const roundNo = () => { const v = parseInt(get(K_ROUND) || '1', 10); return (Number.isFinite(v) && v > 0) ? v : 1; };
+function statOf(w) {
+  let o = {};
+  try { o = JSON.parse(get(K_ST(w)) || '{}') || {}; } catch (e) { o = {}; }
+  return { seen: o.seen | 0, ok: o.ok | 0, no: o.no | 0, wr: o.wr | 0, lr: o.lr | 0 };
+}
+function saveStat(w, o) { set(K_ST(w), JSON.stringify(o)); }
+const S = { round: roundNo(), queue: [], ok: 0, wrong: 0, current: null };
+
+/* 이번 회독 진행 상태를 저장값에서 다시 읽는다 */
+function refreshCounts() {
+  S.round = roundNo();
+  S.ok = 0; S.wrong = 0;
+  WORDS.forEach(w => {
+    if (get(K_ANS(w)) === 'ok') S.ok++;
+    if (statOf(w).wr === S.round) S.wrong++;      // 이번 회독에서 틀린 단어 수
+  });
+}
+/* 지난 회독에서 틀린 단어인가 */
+const prevWrong = w => S.round > 1 && statOf(w).wr === S.round - 1;
+/* 누적 수치 */
+function totals() {
+  let seen = 0, ok = 0, no = 0, wrongRd = 0;
+  WORDS.forEach(w => {
+    const s = statOf(w);
+    seen += s.seen; ok += s.ok; no += s.no;
+    if (s.wr === S.round) wrongRd++;
+  });
+  return { seen, ok, no, wrongRd, rate: (ok + no) ? Math.round(ok / (ok + no) * 100) : null };
+}
+function applyOpts() {
+  const app = $('#app');
+  app.classList.toggle('no-furi', !OPTS[0].on);
+  app.classList.toggle('no-ko', !OPTS[1].on);
+  app.classList.toggle('no-ex', !OPTS[2].on);
+  app.classList.toggle('no-assoc', !OPTS[3].on);
+}
+const styleEl = document.createElement('style');
+styleEl.textContent = `
+  .no-furi .reading,.no-furi ruby rt{display:none}
+  .no-furi .ex p{line-height:1.82}
+  .no-ko .b-mean{display:none}
+  .no-ex .ex{display:none}
+  .no-assoc .assoc{display:none}
+  .no-ex.no-assoc .b-top{margin-bottom:4px}
+`;
+document.head.appendChild(styleEl);
+
+/* ── 화면 전환 ── */
+function show(id) {
+  ['homeScreen', 'studyScreen', 'doneScreen'].forEach(s => { $('#' + s).hidden = s !== id; });
+}
+
+/* ── 첫 화면 ── */
+function renderHome() {
+  refreshCounts();
+  const t = totals();
+  const p = Math.round(S.ok / TOTAL * 100);
+  $('#ring').style.setProperty('--p', p);
+  $('#ringTxt').innerHTML = `${S.ok}<small>/${TOTAL}</small>`;
+  $('#resBar').style.width = p + '%';
+  $('#n3bar').style.width = p + '%';
+  $('#titleTxt').textContent = 'N3 · ' + S.round + '회독';
+  $('#resRound').innerHTML = `<em>N3</em> ${S.round}회독`;
+  $('#resumeLabel').textContent = S.ok > 0 ? '이어서 회독하기'
+    : (S.round === 1 ? '바로 시작하기' : `${S.round}회독 시작하기`);
+  $('#stRounds').textContent = S.round - 1;
+  $('#stSeen').textContent = t.seen;
+  $('#stRate').textContent = t.rate === null ? '–' : t.rate + '%';
+  $('#n3round').innerHTML = `${S.round}회독 <b>${S.ok}/${TOTAL}</b> · 누적 ${t.seen}단어`
+    + (t.rate === null ? '' : ` · ${t.rate}%`);
+  const d = new Date();
+  const days = ['일','월','화','수','목','금','토'];
+  $('#todayLabel').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${days[d.getDay()]}요일`;
+}
+
+/* ── 카드 그리기 ── */
+function renderCard(w) {
+  S.current = w;
+  const n = Math.min(TOTAL, S.ok + 1);
+  const st = statOf(w);                                   // 이번에 보여 주기 전까지의 기록
+  const seenTxt = st.seen === 0
+    ? '<span class="cseen first">첫 만남</span>'
+    : `<span class="cseen">누적 ${st.seen}회 · <i class="ok">✓${st.ok}</i> <i class="no">✗${st.no}</i></span>`;
+  const meta = `
+    <div class="cmeta">
+      <span class="cpos">${String(n).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}</span>
+      <span class="crow">${seenTxt}${prevWrong(w) ? '<span class="cprev">지난 회독 틀림</span>' : ''}</span>
+    </div>`;
+  saveStat(w, { seen: st.seen + 1, ok: st.ok, no: st.no, wr: st.wr, lr: S.round });  // 이번에 본 것 +1
+  const kanjiTiles = w.kanji.map((k, i) => {
+    const mean = (k.mean && k.mean.length) ? k.mean.slice(0, 2).join(' · ') : '';
+    const tail = w.kanji.length === 1 && mean
+      ? `<span class="tmean">${esc(mean)}</span>`
+      : '<span class="arw">›</span>';
+    return `
+    <button class="tile" data-k="${i}">
+      <img src="${k.img}" alt="">
+      <span class="tt"><b>${esc(k.c)}</b><span>${esc((k.hun && k.hun[0]) || k.eum)}</span></span>
+      ${tail}
+    </button>`;
+  }).join('');
+
+  $('#front').innerHTML = `${meta}
+    <span class="lvl-chip">N3</span>
+    <div class="word">${esc(w.w)}</div>
+    <div class="reading">${esc(w.r)}</div>
+    <div class="foot">
+      <button class="sound" data-play="w">🔊 발음 듣기</button>
+      <p class="hint"><b>탭해서 뜻 보기</b> · 좌우로 넘겨도 돼요</p>
+    </div>`;
+
+  $('#back').innerHTML = `${meta}
+    <span class="lvl-chip">N3</span>
+    <div class="b-top">
+      <div class="b-word">${wordRuby(w.w, w.r)}</div>
+    </div>
+    <div class="b-mean"><b>${esc(w.ko)}</b><button class="sound" data-play="w" aria-label="단어 발음">🔊</button></div>
+    <div class="ex">
+      <p lang="ja">${rubyHTML(w.segs)}</p>
+      <div class="ex-foot">
+        <p class="ko">${esc(w.kor)}</p>
+        <button class="sound" data-play="s" aria-label="예문 발음">🔊</button>
+      </div>
+    </div>
+    <div class="assoc">
+      <div class="assoc-head"><b>한자 연상</b><span>타일을 눌러 설명 보기</span></div>
+      <div class="tiles">${kanjiTiles}</div>
+    </div>`;
+
+  $('#posTxt').textContent = `${n} / ${TOTAL}번째 단어`;
+  $('#titleTxt').textContent = 'N3 · ' + S.round + '회독';
+  $('#okC').textContent = '✓ ' + S.ok;
+  $('#noC').textContent = '✗ ' + S.wrong;
+  $('#mainBar').style.width = (S.ok / TOTAL * 100) + '%';
+  $('#card').style.setProperty('--n', String(Array.from(w.w).length));
+
+  const card = $('#card');
+  card.classList.remove('flip');
+  const sw = $('#swipe');
+  sw.classList.remove('fly-r', 'fly-l');
+  sw.style.transition = 'none';
+  sw.style.transform = '';
+  $('#tintNo').style.opacity = 0;
+  $('#tintOk').style.opacity = 0;
+  $('#hintNo').style.opacity = 0;
+  $('#hintOk').style.opacity = 0;
+}
+
+/* ── 소리 ── */
+let curSoundBtn = null;
+function play(which) {
+  const w = S.current; if (!w) return;
+  const au = $('#au');
+  au.pause();
+  au.src = which === 's' ? w.sa : w.wa;
+  au.currentTime = 0;
+  const p = au.play();
+  if (p && p.catch) p.catch(() => {});
+}
+$('#au').addEventListener('ended', () => { document.querySelectorAll('.sound.playing').forEach(b => b.classList.remove('playing')); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('.sound');
+  if (!b) return;
+  e.stopPropagation();
+  play(b.dataset.play);
+  b.classList.add('playing');
+  setTimeout(() => b.classList.remove('playing'), 1400);
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest('.tile');
+  if (!t || !S.current) return;
+  e.stopPropagation();
+  openKanji(S.current.kanji[Number(t.dataset.k)]);
+});
+
+/* ── 답하기 ── */
+let busy = false;
+function answer(kind) {
+  if (busy || !S.current) return;
+  busy = true;
+  const w = S.current;
+  const st = statOf(w);
+  st.lr = S.round;
+  if (kind === 'ok') st.ok++; else { st.no++; st.wr = S.round; }
+  saveStat(w, st);
+  set(K_ANS(w), kind);
+  const cur = S.queue.shift();
+  if (kind === 'no') S.queue.push(cur);      // 몰라요는 같은 회독 안에서 다시 나온다
+  refreshCounts();
+  $('#okC').textContent = '✓ ' + S.ok;
+  $('#noC').textContent = '✗ ' + S.wrong;
+  $('#mainBar').style.width = (S.ok / TOTAL * 100) + '%';
+  const sw = $('#swipe');
+  sw.style.transition = '';
+  sw.classList.add(kind === 'ok' ? 'fly-r' : 'fly-l');
+  setTimeout(() => {
+    busy = false;
+    if (S.queue.length) renderCard(S.queue[0]);
+    else completeRound();
+  }, 300);
+}
+/* 한 회독 끝 → 다음 회독 차수로 넘긴다 */
+function completeRound() {
+  const finished = S.round;
+  const t = totals();
+  WORDS.forEach(w => del(K_ANS(w)));        // 다음 회독은 빈 상태로
+  set(K_ROUND, String(finished + 1));
+  S.round = finished + 1;
+  S.queue = [];
+  S.current = null;
+  $('#doneTitle').textContent = finished + '회독 완료';
+  $('#doneSub').innerHTML = `N3 맛보기 ${TOTAL}단어를 모두 맞혔어요.<br>다음 회독에서는 지난 회독에 틀린 단어가 먼저 나와요.`;
+  $('#dWrong').textContent = t.wrongRd;
+  $('#dRounds').textContent = finished;
+  $('#dRate').textContent = t.rate === null ? '–' : t.rate + '%';
+  $('#againBtn').textContent = (finished + 1) + '회독 시작하기';
+  const q = t.rate === null ? '塵も積もれば山となる'
+    : t.rate >= 90 ? '継続は力なり' : t.rate >= 70 ? '七転び八起き' : '塵も積もれば山となる';
+  $('#doneQuote').textContent = q;
+  show('doneScreen');
+}
+
+/* ── 시작 / 이어하기 ── */
+function startRound() {
+  refreshCounts();
+  S.queue = WORDS.filter(w => get(K_ANS(w)) !== 'ok');
+  if (S.ok === 0) {
+    // 회독을 아직 시작하지 않았으면 지난 회독에 틀린 단어가 먼저
+    S.queue.sort((a, b) => (prevWrong(b) ? 1 : 0) - (prevWrong(a) ? 1 : 0));
+  }
+  if (!S.queue.length) { completeRound(); return; }
+  show('studyScreen');
+  renderCard(S.queue[0]);
+}
+
+/* ── 스와이프 ── */
+const deck = $('#deck'), swipe = $('#swipe'), card = $('#card');
+let drag = null;
+deck.addEventListener('pointerdown', e => {
+  if (e.target.closest('button')) return;
+  drag = { x: e.clientX, y: e.clientY, dx: 0, t: Date.now(), moved: false, id: e.pointerId };
+  swipe.style.transition = 'none';
+  try { deck.setPointerCapture(e.pointerId); } catch (err) {}
+});
+deck.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.abs(dx) > 7) drag.moved = true;
+  if (Math.abs(dx) <= Math.abs(dy)) return;
+  drag.dx = dx;
+  swipe.style.transform = `translateX(${dx}px) rotate(${dx / 26}deg)`;
+  const k = Math.min(1, Math.abs(dx) / 120);
+  $('#hintNo').style.opacity = dx < 0 ? k : 0;
+  $('#hintOk').style.opacity = dx > 0 ? k : 0;
+  $('#tintNo').style.opacity = dx < 0 ? k * .9 : 0;
+  $('#tintOk').style.opacity = dx > 0 ? k * .9 : 0;
+});
+function endDrag() {
+  if (!drag) return;
+  const dx = drag.dx, moved = drag.moved, dt = Date.now() - drag.t;
+  drag = null;
+  swipe.style.transition = '';
+  $('#hintNo').style.opacity = 0;
+  $('#hintOk').style.opacity = 0;
+  $('#tintNo').style.opacity = 0;
+  $('#tintOk').style.opacity = 0;
+  if (Math.abs(dx) > 92) { swipe.style.transform = ''; answer(dx > 0 ? 'ok' : 'no'); return; }
+  swipe.style.transform = '';
+  if (!moved && dt < 600) card.classList.toggle('flip');
+}
+deck.addEventListener('pointerup', endDrag);
+deck.addEventListener('pointercancel', endDrag);
+deck.addEventListener('lostpointercapture', () => { if (drag) endDrag(); });
+
+$('#okBtn').addEventListener('click', () => answer('ok'));
+$('#noBtn').addEventListener('click', () => answer('no'));
+$('#backBtn').addEventListener('click', () => { stopAudio(); renderHome(); show('homeScreen'); });
+function stopAudio() { const au = $('#au'); au.pause(); au.removeAttribute('src'); }
+
+/* ── 시트 ── */
+const sheet = $('#sheet'), scrim = $('#scrim');
+function openSheet(html, label) {
+  $('#sheetBody').innerHTML = html;
+  sheet.setAttribute('aria-label', label || '시트');
+  sheet.classList.add('on');
+  scrim.classList.add('on');
+}
+function closeSheet() { sheet.classList.remove('on'); scrim.classList.remove('on'); }
+scrim.addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+/* 설정 시트 */
+function openSettings() {
+  const rows = OPTS.map(o => `
+    <div class="opt">
+      <span class="ot"><b>${o.label}</b><span>${o.desc}</span></span>
+      <button class="switch" role="switch" aria-checked="${o.on}" aria-label="${o.label}" data-opt="${o.id}"></button>
+    </div>`).join('');
+  openSheet(`
+    <div class="sheet-head">
+      <div><h3>카드 설정</h3><p>회독할 때 보여줄 것만 켜 두세요</p></div>
+      <button class="sheet-x" onclick="closeSheet()" aria-label="닫기">✕</button>
+    </div>
+    ${rows}
+    <div class="sheet-note"><span>🎫</span><span><b>무료 체험 중</b> · N3 20개 중 10개 단어로 회독하고 있어요. 설정은 바로 저장돼요.</span></div>
+    <button class="sheet-done" onclick="closeSheet()">닫기</button>
+  `, '카드 설정');
+  $('#sheetBody').querySelectorAll('.switch').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const o = OPTS.find(x => x.id === btn.dataset.opt);
+      o.on = !o.on;
+      btn.setAttribute('aria-checked', String(o.on));
+      try { localStorage.setItem('vup.s.' + o.id, o.on ? '1' : '0'); } catch (e) {}
+      applyOpts();
+    });
+  });
+}
+
+/* 잠금 시트 */
+const LEVELS = {
+  1: { n: 'N1', label: '고급', count: '3,002', note: '문어·추상 어휘' },
+  2: { n: 'N2', label: '중상급', count: '2,202', note: '신문·업무 어휘' },
+  4: { n: 'N4', label: '초급', count: '855', note: '일상 회화' },
+  5: { n: 'N5', label: '입문', count: '725', note: '히라가나부터' },
+};
+function openLock(lv) {
+  const L = LEVELS[lv] || LEVELS[2];
+  openSheet(`
+    <div class="lock-hero">
+      <div class="lock-ic">🔒</div>
+      <div class="lh"><b>${L.n} · ${L.count}단어</b><span>${L.label} · ${L.note}</span></div>
+    </div>
+    <p class="lock-body">${L.n}는 <b>프리미엄 급수</b>예요. N1~N5 전체 <b>8,592단어</b>와 예문 음성까지 프리미엄에서 열려요. 지금은 N3 무료 20개로 회독을 먼저 체험해 보세요.</p>
+    <ul class="lock-list">
+      <li>예문 · 음성 · 한자 연상 그림 모두 포함</li>
+      <li>급수를 오가며 회독 진행률 따로 저장</li>
+    </ul>
+    <button class="sheet-cta" id="lockStart">N3 무료 20개로 시작</button>
+    <button class="sheet-close-txt" onclick="closeSheet()">닫기</button>
+  `, L.n + ' 잠금 안내');
+  $('#lockStart').addEventListener('click', () => { closeSheet(); startRound(); });
+}
+
+/* 한자 시트 */
+function openKanji(k) {
+  if (!k) return;
+  const meanings = (k.hun && k.hun.length) ? k.hun.join(' · ') : k.eum;
+  const read = [];
+  if (k.on && k.on.length) read.push('음 ' + k.on.slice(0, 2).join('·'));
+  if (k.kun && k.kun.length) read.push('훈 ' + k.kun.slice(0, 2).join('·'));
+  openSheet(`
+    <div class="sheet-head">
+      <div><h3>한자 연상</h3><p>${esc(k.c)} 하나만 떼어 보기</p></div>
+      <button class="sheet-x" onclick="closeSheet()" aria-label="닫기">✕</button>
+    </div>
+    <div class="kj-top">
+      <img class="kj-img" src="${k.img}" alt="${esc(k.c)} 연상 그림">
+      <div class="kj-meta">
+        <div class="k">${esc(k.c)}</div>
+        <div class="r">${esc(meanings)}</div>
+        <div class="t">${k.type ? `<span class="kj-type">${esc(k.type)}</span>` : ''}${esc(read.join(' / '))}</div>
+      </div>
+    </div>
+    <p class="kj-exp">${esc(k.exp || '')}</p>
+    ${k.chain ? `<p class="kj-chain"><b>뜻이 이어지는 길</b>${esc(k.chain)}</p>` : ''}
+    <button class="sheet-done" onclick="closeSheet()">닫기</button>
+  `, k.c + ' 한자 연상');
+}
+
+/* 첫 화면 연결 */
+$('#resumeBtn').addEventListener('click', () => startRound());
+document.querySelectorAll('.lvl').forEach(b => {
+  b.addEventListener('click', () => {
+    const lv = Number(b.dataset.lvl);
+    if (b.classList.contains('feature')) startRound();
+    else openLock(lv);
+  });
+});
+$('#gearBtn').addEventListener('click', openSettings);
+$('#againBtn').addEventListener('click', () => startRound());
+$('#homeBtn').addEventListener('click', () => { renderHome(); show('homeScreen'); });
+
+/* 시작 */
+applyOpts();
+refreshCounts();
+renderHome();
+window.closeSheet = closeSheet;
+</script>
+</body>
+</html>
