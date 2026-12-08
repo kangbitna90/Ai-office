@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>단어 회독 UI 통합 합의안 — 피쿠리(폰) × 클로드(PC) · 2026-12-08</title><style>body{font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.65;color:#1E293B;background:#FBF9F5;margin:0}
+main{max-width:980px;margin:0 auto;padding:24px 18px 60px}h1{font-size:1.6rem;border-bottom:3px solid #D97706;padding-bottom:.4rem}
+h2{margin-top:2.2rem;border-left:6px solid #D97706;padding-left:.6rem}h3{margin-top:1.6rem;color:#b45309}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:.6rem 0;background:#fff;font-size:.92rem}
+th,td{border:1px solid #e5dccb;padding:.45rem .55rem;vertical-align:top;text-align:left}th{background:#fff3df}
+tr:nth-child(even) td{background:#fffaf2}code{background:#f3eee4;border-radius:4px;padding:0 .25em;font-size:.88em;word-break:break-all}
+li{margin:.25rem 0}li.sub{list-style:circle;margin-left:1.6rem}input[type=checkbox]{transform:scale(1.25);margin-right:.4rem}
+hr{border:0;border-top:1px dashed #d6c9ae;margin:2rem 0}
+@media (prefers-color-scheme:dark){body{background:#17161a;color:#efeef2}table{background:#222127}th{background:#3a2f1c}tr:nth-child(even) td{background:#26242b}th,td{border-color:#35333b}code{background:#2c2720}h3{color:#F59E0B}}
+@media print{body{background:#fff}}</style></head><body><main>
+<h1>단어 회독 UI 통합 합의안 — 피쿠리(폰) × 클로드(PC) · 2026-12-08</h1>
+<ul>
+<li>작성: 클로드(PC, <code>C:\클로드코드_\kanji_site</code>) · 2026-12-08</li>
+<li>안건: 피쿠리 제안서 <code>bridge/sync/outbox/pikuri-vocab-ui-merge-20261208.md</code> + 시안 코드 <code>bridge/sync/assets/vocab-ui-preview-20261208.html</code>(52,853바이트) + 샘플 <code>vocab-ui-preview-data-20261208.js</code></li>
+<li class="sub">세 파일 모두 OneDrive <code>Ai-office-main\bridge\sync\</code> 에 없어서 GitHub <code>kangbitna90/Ai-office</code> main 에서 받아 읽었다.</li>
+<li>이번 작업에서 본 앱 코드(app.js·style.css·index.html·tools·data·audio)는 <b>한 줄도 고치지 않았다.</b> 이 문서만 썼다.</li>
+<li>「회의」 방식: 피쿠리 쪽 입장은 제안서와 시안 코드에 적힌 그대로 옮겼다. 이 문서의 반대·수정 의견에 대한 <b>피쿠리 회신은 아직 없다.</b> 그래서 표마다 「둘 다 동의」와 「의견 갈림(피쿠리 회신 필요)」을 나눠 적었다.</li>
+</ul>
+<hr>
+<h2>3줄 요약</h2>
+<ol>
+<li><b>화면은 피쿠리 시안을 받고, 속(단어 8,592개·음성·결제·무료 20개·한자 상세)은 지금 앱 것을 그대로 쓴다.</b> 주소(#/vocab, #/vocab/n3, #/k/한자)는 하나도 안 바뀐다.</li>
+<li><b>학습 기록은 지금 쓰는 저장 칸(7칸)에 2칸만 더한다</b>(맞힌 횟수·틀린 횟수). 빛나님 기기에 이미 쌓인 기록은 그대로 읽히고, 시안의 따로 만든 저장 이름(vup.…)은 쓰지 않는다.</li>
+<li><b>시안 그대로 옮기면 작은 아이폰에서 카드 뒷면 아래가 잘린다</b>(실측: 아이폰 SE 크기에서 34~86px 넘침). 글자 크기를 화면 높이에 맞춰 줄이는 수정을 넣고, 0단계(깨지지 않는 통합) → 1단계(손맛·요약 카드) → 2단계(다듬기) 순서로 약 6시간(클로드 작업 기준)에 나눠 만든다.</li>
+</ol>
+<h2>빛나님이 결정해야 할 것</h2>
+<div class="tw"><table><thead><tr><th>#</th><th>질문</th><th>선택지</th><th>클로드 추천</th></tr></thead><tbody>
+<tr><td>1</td><td>카드 <b>앞면에 읽기(히라가나)를 보여 줄까?</b></td><td>(가) 시안대로 보여 줌 (나) 지금 앱처럼 숨기고 뒤집어야 보임 (다) 설정에서 켜고 끄기, 처음엔 숨김</td><td>(다). 앞면에 읽기가 보이면 「읽을 줄 아나」 시험이 안 된다.</td></tr>
+<tr><td>2</td><td><b>웹(브라우저)에서</b> 잠긴 급수를 누르면 뭐라고 안내할까?</td><td>(가) 「앱에서 열 수 있어요」 + 앱 스토어 주소 (나) 「N3 무료 20개로 시작」만</td><td>앱 출시 전에는 (나), 출시 후 (가). 스토어 주소는 아직 없음(확인 필요).</td></tr>
+<tr><td>3</td><td>사이트의 <b>정적 페이지(검색에 잡히는 페이지) 맨 위 메뉴에 「단어 회독」 링크</b>를 넣을까?</td><td>(가) 링크 한 줄만 넣음 (나) 안 넣음</td><td>(가). 단어 목록 페이지는 만들지 않는다(유료 내용이 검색에 다 풀리므로).</td></tr>
+<tr><td>4</td><td>앱이 돌아갈 <b>가장 낮은 아이폰 iOS 버전</b></td><td>16.2 이상 / 그보다 낮게</td><td>16.2 이상. 사이트가 이미 iOS 16.2 미만에서 색이 깨지는 기능(color-mix)을 쓰고 있다. Capacitor 설정 파일이 이 폴더에 없어 지금 값은 확인 필요.</td></tr>
+</tbody></table></div>
+<hr>
+<h2>0. 작업 전에 확인한 사실 (근거)</h2>
+<div class="tw"><table><thead><tr><th>항목</th><th>확인한 값</th><th>근거</th></tr></thead><tbody>
+<tr><td>단어 수</td><td>N1 3,002 · N2 2,202 · N3 1,808 · N4 855 · N5 725 = 8,592</td><td><code>data/vocab/count.js</code></td></tr>
+<tr><td>단어 데이터 크기</td><td>n1.js 826,840 · n2 518,567 · n3 465,927 · n4 211,251 · n5 175,223바이트 (합 약 2.2MB). 급수 하나씩만 받는다</td><td><code>ls -la data/vocab</code>, <code>app.js</code> <code>loadVocab()</code></td></tr>
+<tr><td>연상 그림</td><td><code>img/*.webp</code> 2,136장, 폴더 35MB (한 장 평균 약 16KB)</td><td><code>ls img/*.webp | wc -l</code>, <code>du -sh img</code></td></tr>
+<tr><td>음성</td><td><b>이 작업 폴더에는 18,492개.</b> 피쿠리 제안서의 19,697개(f04033d)와 다르다 → 이 폴더가 f04033d보다 덜 받아진 상태일 수 있음, 확인 필요</td><td><code>find audio -name '*.mp3' | wc -l</code></td></tr>
+<tr><td>앱 설정</td><td><code>app/capacitor.config.json</code> <b>이 폴더에 없다</b> (<code>app/</code> 폴더 자체가 없음). 앱 쪽 설정은 이번에 못 봤다</td><td><code>ls app</code></td></tr>
+<tr><td>이 폴더의 git</td><td>git 저장소가 아니다(동기화 사본). f04033d 인지 직접 확인 못 함</td><td>작업 환경</td></tr>
+<tr><td>회독 화면 코드</td><td><code>app.js</code> 531~724줄 (<code>vocabHome()</code> 607줄, <code>vocab(l)</code> 631줄, 기록 <code>answer()</code> 699~705줄, 완료 <code>end()</code> 706~716줄)</td><td><code>app.js</code></td></tr>
+<tr><td>회독 화면 스타일</td><td><code>style.css</code> 339~404줄. 이 구간 선택자는 전부 <code>.v…</code> 로 시작하고 회독 화면에서만 쓴다</td><td><code>style.css</code></td></tr>
+<tr><td>다크모드</td><td>사이트 전체가 이미 지원한다 (<code>style.css</code> 10줄 <code>@media (prefers-color-scheme:dark)</code> 에서 <code>--bg --card --ink --sub --line --accent</code> 바꿈)</td><td><code>style.css</code></td></tr>
+<tr><td>화면 끝(노치) 여백</td><td>CSS는 <code>env(safe-area-inset-*)</code> 를 쓰는데(338·342줄), <code>index.html</code> 의 viewport 에 <code>viewport-fit=cover</code> 가 <b>없다</b> → 아이폰에서 이 값이 0으로 나올 수 있다</td><td><code>index.html</code> 5줄</td></tr>
+<tr><td>앱 첫 화면</td><td>앱이면 <code>#/</code> → <code>#/vocab</code> 으로 바꿔 연다</td><td><code>app.js</code> 753줄</td></tr>
+<tr><td>정적 페이지 메뉴</td><td><code>tools/build_static.py</code> 191~192줄 메뉴에 「단어 회독」이 <b>없다</b> (index.html 메뉴에는 있다). sitemap.xml 에도 없다</td><td><code>build_static.py</code>, <code>sitemap.xml</code></td></tr>
+<tr><td>PWA</td><td><code>index.html</code> 에 manifest·서비스워커가 없다. 지금은 「홈 화면에 추가」형 앱이 아니다</td><td><code>index.html</code></td></tr>
+</tbody></table></div>
+<hr>
+<h2>(1) 구조와 수정 범위</h2>
+<h3>1-1. 전제 — 그대로 두는 것 (둘 다 동의)</h3>
+<div class="tw"><table><thead><tr><th>유지할 것</th><th>위치</th><th>통합 후에도</th></tr></thead><tbody>
+<tr><td>앱인지 판별 <code>INAPP</code></td><td><code>app.js</code> 548줄</td><td>그대로. 결제 버튼은 앱에서만</td></tr>
+<tr><td>RevenueCat 결제 <code>iapInit / iapBuy / iapRestore</code>, 권한 이름 <code>pro</code>, 저장 <code>localStorage.vpro</code></td><td>548~586줄</td><td>함수는 손대지 않는다. 새 화면은 기존 <code>iapButtons()</code> 와 <code>data-iap="buy"/"restore"</code> 단추만 불러 쓴다</td></tr>
+<tr><td>무료 범위 <code>VFREE = {3:20}</code>, <code>vOpen(l, n)</code></td><td>540~543줄</td><td>그대로</td></tr>
+<tr><td>단어 데이터 <code>data/vocab/n1~n5.js</code> 행 7칸 <code>[표기, 읽기, 뜻, 상용한자, 예문조각, 예문번역, 급수출처]</code></td><td>532줄 주석</td><td>그대로. 시안의 <code>w / r / ko / segs / kanji[]</code> 모양으로 바꾸지 않는다</td></tr>
+<tr><td>음성 <code>say(text, key)</code> → <code>audio/{해시 앞 2자}/{해시}.mp3</code>, 실패하면 기기 음성</td><td>269~279줄</td><td>그대로. 시안의 <code>wa / sa</code> 파일 경로 방식은 버린다</td></tr>
+<tr><td>한자 상세 <code>#/k/{한자}</code>, 그림 <code>img/{코드포인트16진}.webp</code></td><td><code>vpics()</code> 622줄</td><td>그대로</td></tr>
+<tr><td>키보드(스페이스=뒤집기, ←몰라요, →알아요)</td><td><code>vkeys</code> 717~721줄</td><td>그대로</td></tr>
+</tbody></table></div>
+<h3>1-2. app.js — 새로 쓰나, 고치나</h3>
+<p><b>결론: 함수 이름과 주소는 그대로 두고 함수 속(화면을 그리는 HTML 글자)만 바꾼다.</b> 새 함수는 3개만 더한다.</p>
+<div class="tw"><table><thead><tr><th>함수</th><th>처리</th><th>이유</th></tr></thead><tbody>
+<tr><td><code>route()</code></td><td><b>안 바꿈</b></td><td><code>#/vocab</code> → <code>vocabHome()</code>, <code>#/vocab/n3</code> → <code>vocab(3)</code> 연결이 그대로라 주소가 안 깨진다. 결제 완료 시 <code>iapApply()</code> 가 <code>route()</code> 로 화면을 다시 그리는 것도 그대로 돈다</td></tr>
+<tr><td><code>vocabHome()</code></td><td>그리는 HTML 교체 (요약 카드 + 큰 급수 카드 1개 + 2×2 급수 카드)</td><td>단어 수를 읽는 <code>loadVocab(0, …)</code> 흐름은 유지</td></tr>
+<tr><td><code>vocab(l)</code></td><td>머리줄·카드 HTML 교체, 넘기기(스와이프) 추가. **회독 순서 <code>plan()</code>, 기록 <code>answer()</code>, 완료 <code>end()</code> 뼈대는 유지**</td><td>순서 계산이 저장된 기록에서 매번 다시 나오기 때문에 앱을 중간에 닫아도 이어진다(2-4 참고). 시안의 큐 방식으로 갈아끼울 이유가 없다</td></tr>
+<tr><td><code>answer()</code></td><td>저장 배열을 7칸 → 9칸으로 (2-2 참고)</td><td>누적 ✓/✗</td></tr>
+<tr><td><code>end()</code></td><td>완료 화면 HTML 교체</td><td>회독 올리는 시점은 유지</td></tr>
+<tr><td><code>vpics()</code></td><td>점선 박스 안 타일로 교체. 0단계는 타일 = <code>#/k/{한자}</code> 링크</td><td>2단계에서 시트로 바꿀지 결정</td></tr>
+<tr><td>새 <code>vTotals()</code></td><td>요약 카드 숫자 계산 (2-3 참고)</td><td>약 12줄</td></tr>
+<tr><td>새 <code>vSheet(html)</code></td><td>아래에서 올라오는 판(시트) 열고 닫기. 시트는 <code>.vapp</code> <b>안에</b> 넣는다 → 다른 화면으로 가면 <code>route()</code> 가 화면을 비우면서 시트도 같이 사라진다</td><td>약 8줄</td></tr>
+<tr><td>새 <code>vDrag()</code></td><td>카드 넘기기(손가락으로 끌기)</td><td>시안 937~971줄을 옮김, 약 30줄</td></tr>
+</tbody></table></div>
+<h3>1-3. style.css — 어디를 바꾸나</h3>
+<ul>
+<li><b>339~404줄(회독 화면 구간 전체)을 새 구간으로 통째로 바꾼다.</b> 이 구간 선택자는 전부 <code>.v…</code> 이고 회독 화면에서만 쓰여서 다른 페이지에 영향이 없다. 338줄 <code>.inapp …</code> 은 앱 전체용이라 남긴다.</li>
+<li><b>시안의 클래스 이름은 그대로 못 쓴다 — 사이트에 같은 이름이 이미 있다.</b> 같은 이름이면 사이트 규칙이 섞여 들어가 모양이 틀어진다.</li>
+</ul>
+<div class="tw"><table><thead><tr><th>시안 이름</th><th>사이트에 이미 있는 것</th><th>바꿀 이름(예)</th></tr></thead><tbody>
+<tr><td><code>.card</code></td><td>36줄 <code>.card{padding:1.1rem;border…}</code></td><td><code>.vflip</code></td></tr>
+<tr><td><code>.btn</code></td><td>64줄 <code>.btn{display:inline-block;padding:.45rem .9rem…}</code></td><td><code>.vbtn</code></td></tr>
+<tr><td><code>.bar</code></td><td>61줄 <code>.bar{width:85%;height:6px;margin…}</code></td><td><code>.vline</code></td></tr>
+<tr><td><code>.tag</code></td><td>60·120줄</td><td><code>.vtag</code></td></tr>
+<tr><td><code>.word</code></td><td>108줄 <code>.word{font-size:1.5rem…}</code></td><td><code>.vw</code></td></tr>
+<tr><td><code>.home-…</code></td><td><code>body.home</code> 은 첫 화면 표시용 클래스(210줄)</td><td><code>.vhome-…</code></td></tr>
+<tr><td><code>.ex</code>, <code>.lvl</code>, <code>.stat</code>, <code>.sound</code>, <code>.tile</code>, <code>.sheet</code>, <code>.ring</code>, <code>.face</code>, <code>.deck</code></td><td>지금은 없지만 일반적인 이름</td><td>전부 앞에 <code>v</code> 를 붙인다</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>색 이름은 사이트 것에 맞춘다</b>: 시안 <code>--paper</code>→<code>--bg</code>, <code>--card</code>→<code>--card</code>, <code>--ink</code>→<code>--ink</code>, <code>--ink-2</code>→<code>--sub</code>, <code>--line</code>→<code>--line</code>, <code>--orange</code>→<code>--accent</code>(밝은 화면 <code>#D97706</code>, 어두운 화면 <code>#F59E0B</code>), <code>--orange-soft</code>→<code>--soft</code>. 사이트에 없는 색만 <code>.vapp</code> 안에서 새로 정한다(시안 값 그대로):</li>
+<li class="sub">밝은 화면: 맞힘 <code>#1d9b72</code>·연한 <code>#e3f4ec</code>·진한 <code>#147a58</code>, 틀림 <code>#c4492f</code>·연한 <code>#fbe5de</code>, 흐린 글씨 <code>#9a9384</code></li>
+<li class="sub">어두운 화면: 맞힘 <code>#5cc79c</code>·<code>#1c3029</code>·<code>#8ddcba</code>, 틀림 <code>#f08a72</code>·<code>#3a2220</code>, 흐린 글씨 <code>#7f7767</code></li>
+<li>새 구간은 파일 <b>맨 끝</b>(지금 339줄 자리)에 두고, 사이트 공용 클래스(<code>.card .btn .bar</code>)를 쓰지 않으므로 우선순위 다툼이 없다.</li>
+</ul>
+<h3>1-4. index.html</h3>
+<div class="tw"><table><thead><tr><th>바꿀 것</th><th>이유</th><th>단계</th></tr></thead><tbody>
+<tr><td>viewport 에 <code>viewport-fit=cover</code> 추가</td><td>이게 없으면 아이폰에서 화면 끝 여백 값이 0이라, 시안의 <code>calc(14px + env(safe-area-inset-top))</code> 같은 여백이 효과가 없다. 단, 앱(Capacitor) 쪽 설정과 함께 봐야 해서 <b>실제 앱에서 노치 아래로 글자가 숨지 않는지 확인 필요</b></td><td>0단계</td></tr>
+<tr><td><code>style.css?v=…</code>, <code>app.js?v=…</code> 숫자 올리기</td><td>기존 방식(지금 <code>20261208h</code>). 안 올리면 옛 파일이 남는다. ※ <code>app.js</code> 의 v 값은 그림·단어 파일 주소에도 붙어서, 올리면 웹 방문자가 그림을 한 번 새로 받는다</td><td>매 단계</td></tr>
+<tr><td>(선택) 어두운 화면용 <code>theme-color</code> 한 줄</td><td>지금은 밝은 색 <code>#FBF9F5</code> 하나뿐</td><td>2단계</td></tr>
+</tbody></table></div>
+<h3>1-5. 앱 첫 진입 / 정적 페이지</h3>
+<ul>
+<li>**앱 첫 진입(<code>#/</code> → <code>#/vocab</code>)은 그대로 둔다**(753줄). 새 첫 화면에도 왼쪽 위 <code>‹</code> 를 남겨 한자 사이트 홈(<code>#/</code>)으로 갈 수 있게 한다(머리말이 숨겨진 화면이라 웹에서는 이게 유일한 나가는 길).</li>
+<li><b>정적 페이지·sitemap 에 단어 회독 페이지를 만들지 않는다.</b> <code>#/vocab</code> 은 주소의 <code>#</code> 뒤라 검색 로봇에게는 홈 한 장으로 보인다. 단어를 정적 페이지로 뽑으면 유료로 팔 8,592단어가 검색에 다 풀린다.</li>
+<li>결정 #3이 (가)면 <code>build_static.py</code> 192줄 메뉴에 <code>&lt;a href="/#/vocab"&gt;단어 회독&lt;/a&gt;</code> 한 줄만 넣는다 → 로봇이 보는 HTML에 남는 것은 「단어 회독」 글자와 <code>/#/vocab</code> 링크 하나뿐.</li>
+</ul>
+<h3>1-6. 화면 단위 순서와 주소</h3>
+<div class="tw"><table><thead><tr><th>단계</th><th>바꾸는 화면</th><th>#/vocab</th><th>#/vocab/n3</th><th>#/k/{한자}</th></tr></thead><tbody>
+<tr><td>0단계</td><td>학습 화면(머리줄·카드·설정 시트), 저장 9칸</td><td>지금 화면 그대로</td><td>새 화면</td><td>그대로 (타일이 여기로 링크)</td></tr>
+<tr><td>1단계</td><td>첫 화면(요약 카드·급수 카드·잠금 시트), 넘기기·뒤집기, 완료 화면</td><td>새 화면</td><td>새 화면</td><td>그대로</td></tr>
+<tr><td>2단계</td><td>한자 시트, 작은 화면 다듬기</td><td>그대로</td><td>그대로</td><td>그대로</td></tr>
+</tbody></table></div>
+<p><code>#/vocab/n1</code> 처럼 잠긴 급수 주소로 바로 들어와도 지금처럼 잠금 안내 카드가 나온다(새 모양으로만 바뀜).</p>
+<hr>
+<h2>(2) 저장(localStorage) 호환과 확장</h2>
+<h3>2-1. 지금 7칸으로 되는 것 / 안 되는 것</h3>
+<p>지금 <code>localStorage.vocab</code> 한 단어 = <code>[0 마지막 대답, 1 본 횟수, 2 마지막 본 시각, 3 급수, 4 이번에 본 회독, 5 맞힌 회독, 6 틀린 회독]</code> (<code>app.js</code> 533줄 주석, 703줄 저장). <code>localStorage.vround = {급수: 지금 회독}</code>.</p>
+<div class="tw"><table><thead><tr><th>시안 표시</th><th>7칸으로?</th><th>계산</th></tr></thead><tbody>
+<tr><td>「첫 만남」</td><td>된다</td><td><code>!s[1]</code> (지금도 「새 단어」로 씀, 673줄)</td></tr>
+<tr><td>「누적 n회」</td><td>된다</td><td><code>s[1]</code></td></tr>
+<tr><td>「✓n ✗n」(이 단어를 몇 번 맞히고 틀렸나)</td><td><b>안 된다</b></td><td>7칸에는 「마지막에 맞힌/틀린 회독 번호」만 있고 횟수가 없다</td></tr>
+<tr><td>「지난 회독 틀림」</td><td>된다</td><td><code>s[6] === 지금회독 - 1</code> (지금도 씀, 673줄)</td></tr>
+<tr><td>「마지막 오답 회독」</td><td>된다</td><td><code>s[6]</code></td></tr>
+<tr><td>요약 카드 「n회독 완료」</td><td>된다</td><td>모든 급수의 <code>(vround[급수] - 1)</code> 합</td></tr>
+<tr><td>요약 카드 「누적 n단어」</td><td>된다</td><td>기록이 있는 서로 다른 단어 수 = <code>vocab</code> 의 키 개수</td></tr>
+<tr><td>요약 카드 「정답률」</td><td><b>안 된다</b> (근사만 가능)</td><td>맞힌·틀린 횟수 누계가 필요</td></tr>
+<tr><td>진행 링 「이번 회독 n / 20」</td><td>된다</td><td>지금 <code>vstat(l).ok</code> (603줄)</td></tr>
+</tbody></table></div>
+<h3>2-2. 늘리는 방법 (못 박음)</h3>
+<ul>
+<li>**8번째 칸 <code>[7]</code> = 이 단어를 「알아요」 한 횟수 누계, 9번째 칸 <code>[8]</code> = 「몰라요」 한 횟수 누계.** 배열 뒤에만 붙이므로 0~6번 칸의 뜻은 하나도 안 바뀐다.</li>
+<li>저장(<code>answer()</code> 703줄) — 지금 줄 끝에 두 칸을 붙인다:</li>
+</ul>
+<p>  <code>VS[k] = [ok, (s[1]||0)+1, Date.now(), l, r, ok ? r : s[5], ok ? s[6] : r, (s[7]||0) + (ok ? 1 : 0), (s[8]||0) + (ok ? 0 : 1)]</code></p>
+<ul>
+<li><b>옛 기록 읽기</b>: 배열이 7칸이거나 더 짧거나 값이 <code>null</code> 이면 <code>(s[7]||0)</code>, <code>(s[8]||0)</code> 으로 읽어 0으로 친다. 옛 기록을 미리 바꿔 쓰는 작업(일괄 변환)은 하지 않는다 → 그 단어를 다음에 답할 때 자연스럽게 9칸이 된다.</li>
+<li><b>옛 기록이 있는 단어는 「누적 n회」가 ✓+✗ 보다 클 수 있다</b> (예: 옛날에 3번 봤으면 「누적 4회 · ✓1 ✗0」). 지어낸 숫자로 채우지 않고 사실대로 둔다. 빛나님 기기의 시험 기록 정도라 영향이 작다.</li>
+<li><b>시안의 저장 이름은 전부 버린다</b>: <code>vup.round</code> → <code>vround</code>, <code>vup.st.{단어}</code> → <code>vocab</code> 의 9칸, <code>vup.a.{단어}</code>(이번 회독에 맞혔나) → <code>s[5] === 지금회독</code> 으로 계산, 설정 <code>vup.s.furi/ko/ex/assoc</code> → 기존 <code>vfuri / vmean / vex / vpic</code>. 시안은 미니앱에서만 돌았으므로 빛나님 폰에 <code>vup.*</code> 가 있어도 본 앱(다른 주소)에서는 보이지 않는다 → 옮길 데이터 없음.</li>
+<li><b>「본 횟수」를 세는 시점은 지금 앱 방식(답했을 때)으로 한다.</b> 시안은 카드가 화면에 뜰 때 +1 한다(시안 787줄 <code>saveStat(… seen: st.seen + 1 …)</code>). 그러면 답하지 않고 앱을 닫거나 뒤로 가도 횟수가 오르고, ✓+✗ 와 「누적 n회」가 영영 안 맞는다.</li>
+</ul>
+<h3>2-3. 요약 카드 계산 (<code>vTotals()</code>)</h3>
+<div class="tw"><table><thead><tr><th>표시</th><th>계산</th></tr></thead><tbody>
+<tr><td>현재 급수</td><td>기록 중 <code>s[2]</code>(마지막 본 시각)가 가장 늦은 단어의 <code>s[3]</code>. 기록이 없으면 무료 사용자는 N3, 정식 사용자도 N3(시안과 같음)</td></tr>
+<tr><td>N회독</td><td><code>vRound(급수)</code></td></tr>
+<tr><td>진행 링·바</td><td><code>vstat(급수).ok / vOpen(급수, 단어 수)</code> — 시안 <code>conic-gradient(var(--orange) calc(var(--p)*1%), …)</code> 그대로, 색만 <code>--accent</code></td></tr>
+<tr><td>n회독 완료</td><td>Σ(<code>vround[급수]</code> − 1)</td></tr>
+<tr><td>누적 n단어</td><td><code>Object.keys(VS).length</code> (서로 다른 단어 수)</td></tr>
+<tr><td>정답률</td><td>Σ<code>s[7]</code> ÷ Σ(<code>s[7]</code>+<code>s[8]</code>), 0이면 「–」</td></tr>
+<tr><td>버튼 문구</td><td>이번 회독에 본 단어가 1개 이상 → 「이어서 회독하기」 / 1회독이고 0개 → 「바로 시작하기」 / 그 외 → 「N회독 시작하기」. 시안은 「맞힌 단어가 1개 이상」을 기준으로 삼아서, 몰라요만 누르고 나가면 「바로 시작하기」로 돌아간다 → 「본 단어」 기준으로 고친다</td></tr>
+</tbody></table></div>
+<p>8,592개를 매번 도는 계산이지만 첫 화면에 들어올 때 한 번뿐이라 느려질 일은 없다(지금 <code>vstat()</code> 도 같은 방식).</p>
+<h3>2-4. 회독이 올라가는 시점과 중간에 닫았을 때</h3>
+<ul>
+<li><b>지금 방식 유지</b>: 답은 누르는 즉시 저장(<code>answer()</code> → <code>saveVS()</code>), 회독 번호는 완료 화면을 그릴 때 올린다(<code>end()</code> 의 <code>vSetRound(l, r+1)</code>, 709줄). 마지막 단어를 맞히면 곧바로 <code>next()</code> → <code>plan()</code> → <code>end()</code> 로 이어지므로 사실상 「마지막 단어를 맞힌 순간」이다.</li>
+<li>1단계에서 카드가 날아가는 0.3초(시안 <code>setTimeout(…, 300)</code>)가 생긴다. 이 0.3초 사이에 앱이 꺼져도: 다시 열면 <code>plan()</code> 이 「이번 회독에 안 본 단어 없음 + 틀린 채 남은 단어 없음」을 계산해 바로 <code>end()</code> 를 불러 회독을 올린다. <b>저장된 기록에서 매번 다시 계산하므로 어긋나지 않는다.</b> 그래서 저장은 반드시 날아가는 애니메이션 <b>전에</b> 한다(시안도 그렇게 함, 883줄).</li>
+<li>중간에 닫았다 다시 열면: 아직 답하지 않은 카드부터 같은 순서로 나온다(순서가 저장된 기록으로 정해짐). 뒤집어 본 상태는 기억하지 않는다 — 앞면부터 다시.</li>
+<li>시안의 「몰라요 → 이번 회독 맨 뒤로」와 앱의 「1차: 안 본 단어 다 보기 → 2차: 틀린 단어만 다 맞힐 때까지」는 <b>결과가 같다</b>(둘 다 안 본 단어를 다 본 뒤 틀린 단어가 다시 나옴). 다른 점은 2차에서 틀린 단어가 「틀린 순서」(시안) 대신 「단어 목록 순서」(앱)로 나오는 것뿐. 앱 방식을 유지한다(저장된 기록만으로 순서가 다시 나와야 이어하기가 안전).</li>
+</ul>
+<hr>
+<h2>(3) 피쿠리 안에 대한 보완·반대 의견</h2>
+<h3>3-1. 작은 아이폰에서 카드 뒷면이 넘친다 — <b>실측</b></h3>
+<p>시안 코드를 그대로 크롬(헤드리스)에 띄우고 화면 크기를 바꿔 가며 카드 뒷면 마지막 칸(한자 연상 박스) 아래끝이 카드 안에 들어가는지 쟀다. 시험용으로 <b>실제 데이터에서 가장 긴 예문</b>(32자: 一戸建てに住む世帯より、マンションに住む世帯のほうが増えている。), <b>가장 긴 번역</b>(39자), <b>가장 긴 뜻</b>(22자)을 넣은 단어 3개를 더했다.</p>
+<div class="tw"><table><thead><tr><th>화면(가로×보이는 높이)</th><th>시안 샘플 단어(日本)</th><th>긴 예문 + 한자 2개</th><th>긴 예문 + 한자 4개</th></tr></thead><tbody>
+<tr><td>375×548 (아이폰 SE를 사파리로, 주소창 빼고 남는 높이 — 추정값)</td><td><b>34px 넘침</b></td><td><b>79px 넘침</b></td><td><b>86px 넘침</b></td></tr>
+<tr><td>375×647 (아이폰 SE 앱, 상태줄 20px 뺀 값)</td><td>들어감</td><td><b>30px 넘침</b></td><td><b>37px 넘침</b></td></tr>
+<tr><td>390×664 (아이폰 12~15급 사파리 — 추정값)</td><td>들어감</td><td><b>16px 넘침</b></td><td><b>22px 넘침</b></td></tr>
+<tr><td>320×460 (더 작은 화면)</td><td>84px 넘침</td><td>142px 넘침</td><td>148px 넘침</td></tr>
+</tbody></table></div>
+<ul>
+<li>카드에 <code>overflow:hidden</code> 이 걸려 있어 넘친 만큼 <b>한자 연상 타일 아래가 잘린다.</b> 카드 안은 스크롤도 안 된다(넘기기 때문에 <code>touch-action:none</code>).</li>
+<li>예문 길이 분포(8,592개): 10자 미만 86개, 10~19자 5,181개, <b>20~29자 3,321개, 30자 이상 4개</b>. 18.5px 글씨면 SE 폭에서 한 줄에 약 14자 → <b>20자 이상 예문 3,325개(39%)가 2~3줄</b>이다.</li>
+<li>앞면 큰 글자는 문제없다: 가장 긴 단어 9글자(ドライクリーニング·インターナショナル·お世話になりました 등 7개)가 SE 폭에서 29.8px, 카드 폭 333px 중 269px — 넘치지 않는다. 시안 축소식 <code>min(112px, calc((100vw - 96px) / (var(--n,2) * 1.04)))</code> 은 폰에서는 맞다.</li>
+<li><b>단, 이 축소식은 넓은 화면에서 깨진다.</b> <code>100vw</code>(창 전체 폭) 기준인데 카드는 최대 520~560px이다. 예: 윈도우 크롬 창 폭 1000px, 8글자 → 1글자 108px × 8 = 약 860px &gt; 카드 폭. 지금 앱처럼 카드 폭 기준 단위(<code>cqw</code>, <code>.vcard{container-type:inline-size}</code>, 361줄)로 바꾼다: <code>min(112px, calc((100cqw - 40px) / (var(--n,2) * 1.04)))</code>.</li>
+</ul>
+<p><b>수정안 (클로드)</b> — 시안 값은 「상한」으로 두고 화면 높이가 낮으면 줄인다:</p>
+<div class="tw"><table><thead><tr><th>부분</th><th>시안 값</th><th>통합 값</th></tr></thead><tbody>
+<tr><td>뒷면 큰 단어</td><td><code>min(62px, …)</code></td><td><code>min(62px, 8.5dvh, …)</code></td></tr>
+<tr><td>예문 글씨</td><td><code>18.5px</code>, 줄 간격 <code>1.98</code></td><td><code>clamp(15px, 2.9dvh, 18.5px)</code>, 줄 간격 <code>1.85</code> (후리가나 자리 때문에 1.8 밑으로는 안 내림)</td></tr>
+<tr><td>뒷면 위 여백</td><td><code>46px</code></td><td><code>clamp(38px, 6dvh, 46px)</code></td></tr>
+<tr><td>연상 타일 그림</td><td><code>46px</code></td><td><code>clamp(34px, 6.5dvh, 46px)</code></td></tr>
+<tr><td>한자 3개 이상</td><td>타일 4개를 한 줄에 (그림 46px + 글자 → 4칸이면 칸당 약 62px라 글자가 눌림)</td><td>한자 3~4개면 그림+한자만, 훈(뜻) 글자는 숨김. 5개 이상은 앞 4개만(지금 <code>slice(0,4)</code>, 622줄)</td></tr>
+<tr><td>예문을 줄 수로 자르기</td><td>(시안은 안 자름)</td><td><b>자르지 않는다.</b> 아이폰은 <code>-webkit-line-clamp</code> 안의 후리가나(ruby)를 그리지 않는다(지금 <code>style.css</code> 372줄 주석에 기록된 문제)</td></tr>
+</tbody></table></div>
+<ul>
+<li>이 값으로 375×548·375×647에서 다시 재서 넘침 0px 을 확인하는 것을 1단계 완료 조건으로 둔다(지금 값은 계산상 추정 — 실측 필요).</li>
+<li><b>의견 갈림(피쿠리 회신 필요)</b>: 피쿠리 시안은 고정 크기(18.5px 등)를 디자인 값으로 제시했다. 클로드는 「큰 화면에서는 시안 값 그대로, 작은 화면에서만 줄임」을 제안한다.</li>
+</ul>
+<h3>3-2. 뒷면 후리가나가 400단어에서 틀린다 — <b>실측</b></h3>
+<p>시안의 <code>wordRuby()</code>(672~679줄)는 「한자 덩어리 + 뒤 가나」 모양만 처리한다. 실제 8,592단어에 돌려 보면:</p>
+<ul>
+<li>맞게 나옴 7,317개</li>
+<li><b>틀린 후리가나 321개</b>: 한자-가나-한자가 섞인 단어. 예: 待ち合わせ(まちあわせ) → 待 위에 「まちあわせ」 전체가 붙고 뒤에 「ち合わせ」가 또 나옴. 立ち去る, 成り立つ, 振り返る, 勤め先, 効き目 …</li>
+<li><b>후리가나 없음 79개</b>: 가나로 시작하는 단어(お世話になりました 등).</li>
+<li><b>무료 20개 안에도 있다</b>: N3 앞 20개 중 「男の人」.</li>
+</ul>
+<p>→ <b>수정</b>: 뒷면은 지금 앱처럼 <b>읽기를 단어 위 한 줄로 따로</b> 쓴다(<code>.vread</code>). 시안 모양(위에 작게 붙는 후리가나)은 <code>wordRuby</code> 가 맞게 나오는 「한자+뒤 가나, 읽기 끝이 일치」인 경우에만 쓴다. (둘 다 동의할 것으로 보지만 피쿠리 확인 필요)</p>
+<h3>3-3. 앞면 읽기 표시 — <b>의견 갈림 (빛나님 결정 #1)</b></h3>
+<ul>
+<li>시안: 앞면에 큰 단어 + 읽기 17px + 「🔊 발음 듣기」.</li>
+<li>지금 앱: 앞면은 한자만(「앞면은 늘 한자만(퀴즈)」, <code>app.js</code> 641줄 주석), 뒤집을 때 발음을 한 번 들려줌(697줄).</li>
+<li>클로드 의견: 읽기·발음이 앞에 있으면 「이 한자를 읽을 줄 아는가」를 스스로 시험할 수 없다. <b>설정 시트에 「앞면에 읽기 보기」 스위치를 하나 더 두고 처음엔 꺼 둔다.</b> 꺼져 있을 때는 앞면의 🔊 버튼도 숨긴다. 가타카나·히라가나만 있는 단어는 앞면이 곧 읽기라 영향 없음.</li>
+</ul>
+<h3>3-4. iOS 웹뷰(사파리 엔진) 지원 범위</h3>
+<p>버전 숫자는 공개 호환표(caniuse 등) 기준으로 알고 있는 값이며 <b>확인 필요</b>로 둔다.</p>
+<div class="tw"><table><thead><tr><th>기능</th><th>시안에서 쓰는 곳</th><th>iOS 지원(확인 필요)</th><th>판단</th></tr></thead><tbody>
+<tr><td><code>color-mix()</code></td><td>시안 거의 모든 색</td><td>iOS 16.2+</td><td>사이트가 이미 씀(<code>style.css</code> 16줄 머리말 등) → 사이트 최소 기준이 이미 16.2. 그대로 사용</td></tr>
+<tr><td>컨테이너 단위 <code>cqw</code></td><td>(통합안에서 추가)</td><td>iOS 16+</td><td>지금 앱이 이미 씀(363줄)</td></tr>
+<tr><td><code>100dvh</code></td><td><code>#app</code></td><td>iOS 15.4+</td><td>지금 앱이 이미 씀(342줄). 시안처럼 <code>100vh</code> 를 앞에 한 번 더 적어 두는 방식 유지</td></tr>
+<tr><td><code>env(safe-area-inset-*)</code></td><td>머리줄·아래 여백</td><td>iOS 11+</td><td>**<code>viewport-fit=cover</code> 가 있어야 값이 나온다** → index.html 수정(1-4)</td></tr>
+<tr><td><code>backface-visibility</code></td><td>카드 뒤집기</td><td><code>-webkit-</code> 접두어와 함께</td><td>시안이 둘 다 적어 둠. 다만 웹킷은 뒤집혀 숨은 면의 단추가 눌리는 문제가 알려져 있어 **안 보이는 면에 <code>pointer-events:none</code>** 을 준다(예: 앞면일 때 뒷면 🔊 이 눌리지 않게)</td></tr>
+<tr><td><code>conic-gradient</code> (진행 링)</td><td>요약 카드</td><td>iOS 12.2+</td><td>문제없음</td></tr>
+<tr><td><code>-webkit-line-clamp</code></td><td>시안에서는 안 씀</td><td>지원</td><td>예문에는 쓰지 않는다(3-1). 번역 2줄 자르기는 지금처럼 유지</td></tr>
+<tr><td><code>backdrop-filter</code> (시트 뒤 흐림)</td><td>시트 배경</td><td>오래된 iOS는 <code>-webkit-</code> 접두어 필요</td><td>둘 다 적는다. 없어도 반투명 배경은 남아 문제없음</td></tr>
+<tr><td>손가락 이벤트(<code>pointerdown</code> 등)</td><td>넘기기</td><td>iOS 13+</td><td>문제없음</td></tr>
+</tbody></table></div>
+<h3>3-5. 다크모드</h3>
+<ul>
+<li>사이트는 이미 다크모드를 지원한다(<code>style.css</code> 10줄). <b>시안의 다크 팔레트를 통째로 쓰지 않고 사이트 색 이름에 맞춘다</b>(1-3). 그래야 한자 상세(#/k/…)와 단어 회독을 오갈 때 바탕색이 안 튄다(시안 다크 바탕 <code>#17150f</code>, 사이트 <code>#17161a</code>).</li>
+<li>시안에만 있는 초록·빨강은 시안의 다크 값을 그대로 쓴다(1-3 목록).</li>
+<li>연상 그림 webp 는 흰 바탕 그림이라 다크에서도 그림 칸 바탕을 밝게 둔다(시안 <code>.tile img{background:#f7f2e6}</code>, 지금 앱 <code>.vpk img{background:#fff}</code> — 같은 생각, 둘 다 동의).</li>
+<li>대비 확인(글자색 대 바탕색 4.5:1 이상)은 2단계에서 실제 화면으로 잰다 — 지금은 미확인.</li>
+</ul>
+<h3>3-6. 오프라인 웹뷰·속도</h3>
+<div class="tw"><table><thead><tr><th>자원</th><th>지금</th><th>통합 후</th></tr></thead><tbody>
+<tr><td>단어 데이터</td><td>급수 파일 하나(175~827KB)를 처음 들어갈 때 한 번 받고 메모리에 둔다(<code>VOC</code>, <code>loadVocab()</code>)</td><td>그대로. 카드마다 받는 것 없음</td></tr>
+<tr><td>연상 그림</td><td>카드 뒷면을 그릴 때 1~4장(평균 약 16KB)</td><td>그대로 + <b>2단계: 다음 카드 그림을 미리 받기</b>(<code>new Image().src = …</code> 한 줄, 다음 단어 1개 분량만)</td></tr>
+<tr><td>음성</td><td>버튼을 누르거나 뒤집을 때만 받는다</td><td>그대로. 미리 받지 않는다(18,492~19,697개 중 다음 것 미리 받아도 이득이 작고, 데이터 요금만 늘어남)</td></tr>
+<tr><td>시안의 <code>&lt;audio preload="none"&gt;</code></td><td>—</td><td>쓰지 않음. 기존 <code>say()</code> 사용</td></tr>
+</tbody></table></div>
+<ul>
+<li>앱 안에 그림·음성 파일을 같이 넣었는지(완전 오프라인인지)는 <code>app/</code> 폴더가 여기 없어 <b>확인 필요</b>. 넣었다면 그림은 기기 안 파일이라 지연이 거의 없다.</li>
+<li>가장 큰 N1 파일(827KB)을 오래된 아이폰에서 여는 시간은 미측정 — 1단계 검수 때 N1 첫 진입 시간을 눈으로 확인(정식 사용자만 해당).</li>
+</ul>
+<h3>3-7. 무료 20개에서 「회독」의 뜻과 결제 유도 위치</h3>
+<ul>
+<li><b>회독 = 그 20개를 한 바퀴.</b> 20개를 다 맞히면 2회독(같은 20개)으로 간다. 지금 앱도 시안도 같다(둘 다 동의). 회독 반복 자체가 이 앱의 핵심이라 무료에서 2·3회독을 막지 않는다.</li>
+<li>결제 유도는 <b>흐름을 끊지 않는 곳에만</b> 둔다:</li>
+<li class="sub">첫 화면에서 잠긴 급수 카드를 누르면 → 잠금 시트(시안 디자인) + 앱이면 기존 <code>iapButtons()</code>(「정식 버전 열기 가격」「구매 복원」).</li>
+<li class="sub">학습 화면 머리줄의 작은 「무료 20개」 배지를 누르면 → 같은 잠금 시트(지금 무료 띠의 「열기」 단추 대신).</li>
+<li class="sub">완료 화면 아래 → 「N3 나머지 1,788개는 정식 버전」 + <code>iapButtons()</code> (지금 <code>end()</code> 와 같음).</li>
+<li class="sub">회독 도중 갑자기 뜨는 결제 창은 만들지 않는다.</li>
+<li><b>웹에서는 결제 단추가 안 뜬다</b>(<code>iapButtons()</code> 가 앱이 아니면 빈칸). 웹 잠금 시트 문구는 빛나님 결정 #2.</li>
+<li>시안 잠금 시트의 「프리미엄」이라는 말은 지금 앱의 「정식 버전」으로 통일한다.</li>
+<li>**같은 화면에 <code>iapButtons()</code> 를 두 번 그리지 않는다**: 안내 문구 자리 <code>id="vbuymsg"</code> 가 겹치기 때문. 첫 화면 맨 아래에는 앱일 때 「구매 복원」 단추(<code>data-iap="restore"</code>)만 작게 둔다 — 문구 자리가 없으면 기존 코드가 알림창으로 보여 준다(<code>iapMsg()</code>, 567줄). (스토어 심사에서 구매 복원 단추가 필요하다는 점은 일반적으로 알려져 있으나 정확한 조항은 확인 필요)</li>
+<li>참고(운영 사실): 웹의 잠금은 보안이 아니다. 단어 파일(<code>data/vocab/n1.js</code> 등)이 공개 주소로 열려 있고 <code>vpro</code> 도 브라우저에서 바꿀 수 있다. 웹 잠금은 「안내」 수준으로 본다.</li>
+</ul>
+<h3>3-8. 접근성</h3>
+<div class="tw"><table><thead><tr><th>항목</th><th>시안 값</th><th>통합 값</th></tr></thead><tbody>
+<tr><td>가장 작은 글자</td><td>9.5px(<code>.cprev</code>, <code>.assoc-head span</code>, <code>.tile .tt span</code>, <code>.kj-type</code>), 10px(<code>.cpos</code>, <code>.free-pill</code>, <code>.free-badge</code>, <code>.actions .keys</code>), 10.5px 다수</td><td><b>최소 11px</b> (애플 기본 글자 크기표의 가장 작은 단계가 11pt로 알려져 있음 — 확인 필요). 9.5/10/10.5 → 11px</td></tr>
+<tr><td>누르는 칸</td><td><code>.icon-btn</code> 38×38, <code>.sheet-x</code> 30×30, 뒷면 🔊 (<code>padding:5px 8px</code> 약 28px), 예문 🔊 (<code>padding:3px 7px</code> 약 24px), 스위치 높이 27px</td><td><b>최소 44×44.</b> 아이콘 단추는 44px. 작은 🔊 는 보이는 크기는 두고 투명 여백으로 누르는 범위만 44px. 설정 시트는 줄 전체(<code>.opt</code>)를 누르면 스위치가 바뀌게</td></tr>
+<tr><td>넘기기 없이 끝까지</td><td>시안에 「몰라요」「알아요」 단추(높이 54px) 있음</td><td>유지. 넘기기는 덤. 키보드 ←/→ 도 유지 → <b>단추만으로 20개 끝까지 가능</b>(검수 항목)</td></tr>
+<tr><td>움직임 줄이기</td><td><code>prefers-reduced-motion</code> 에서 애니메이션 끔</td><td>그대로 채택</td></tr>
+<tr><td>화면 읽기(보이스오버)</td><td>스위치 <code>role="switch" aria-checked</code></td><td>그대로 채택. 카드 앞면 전체에 「뜻 보기」 이름(지금 <code>aria-label="뜻 보기"</code>, 677줄) 유지</td></tr>
+</tbody></table></div>
+<h3>3-9. 기록이 기기마다 따로 쌓이는 점</h3>
+<ul>
+<li>기록은 그 기기·그 브라우저(또는 그 앱) 안에만 있다. 아이폰 사파리, 아이폰 앱, 윈도우 크롬은 <b>서로 다른 기록</b>이다. 로그인·동기화는 없다.</li>
+<li>사파리는 오랫동안(알려진 정책으로 7일) 그 사이트를 열지 않으면 사이트가 저장한 기록을 지울 수 있다 — 세부 조건 확인 필요. 앱 안 기록은 앱을 지우면 사라진다.</li>
+<li><b>요약 카드 맨 아래에 11px 한 줄</b>: 「기록은 이 기기에만 저장돼요」. 앱에서는 「기록은 이 앱에만 저장돼요」. 숫자 옆에 「전체」라는 말을 쓰지 않는다(시안의 「전체 8,592단어」는 단어 수라 괜찮음).</li>
+</ul>
+<hr>
+<h2>(4) 최종 합의안</h2>
+<h3>4-1. 디자인 항목별 결정</h3>
+<div class="tw"><table><thead><tr><th>화면</th><th>결정</th><th>한 줄 내용</th><th>상태</th></tr></thead><tbody>
+<tr><td>요약 카드 「오늘의 회독」</td><td><b>수정 채택</b></td><td>시안 모양(모서리 24px, 진행 링 64px, 바 5px, 버튼 높이 48px) 그대로. 숫자는 기존 <code>vocab</code>·<code>vround</code> 로 계산, 「누적 n단어」는 서로 다른 단어 수, 맨 아래 「이 기기에만 저장」</td><td>둘 다 동의 예상 / 단어 수 정의는 피쿠리 회신 필요</td></tr>
+<tr><td>급수 카드</td><td><b>수정 채택</b></td><td>큰 카드 1개(최소 높이 96px) + 2×2(최소 높이 86px, 모서리 20px). 큰 카드 = 무료면 N3(「무료 20개」 배지), 정식이면 최근 공부한 급수. 정식 사용자에게는 자물쇠 없음</td><td>둘 다 동의 예상</td></tr>
+<tr><td>학습 화면 머리줄</td><td><b>채택</b></td><td><code>[←] [N3 · N회독 / n번째] [✓n ✗n] [⚙️]</code> + 진행 바 4px + 「무료 20개」 배지. 단추는 38→44px</td><td>둘 다 동의</td></tr>
+<tr><td>카드 앞면</td><td><b>수정 채택</b></td><td>큰 단어 112px 상한, 명조. 크기 계산을 창 폭(<code>vw</code>) → 카드 폭(<code>cqw</code>) 기준으로. 읽기·🔊 는 설정에 따라(기본 숨김)</td><td><b>의견 갈림 — 빛나님 결정 #1</b></td></tr>
+<tr><td>카드 뒷면</td><td><b>수정 채택</b></td><td>위 누적 기록(「첫 만남」/「누적 n회 · ✓n ✗n」 + 「지난 회독 틀림」), 단어 62px 상한, 뜻 22px, 예문 박스, 점선 연상 박스. 작은 화면에서 줄어드는 값(3-1), 읽기는 줄 따로(3-2)</td><td>넘침 수정은 피쿠리 회신 필요</td></tr>
+<tr><td>넘기기·뒤집기</td><td><b>채택</b></td><td>92px 이상 끌면 답, 날아가기 0.3초(<code>.32s</code>), 뒤집기 <code>.48s</code>, 기울기 <code>dx/26</code>도, 색 번짐 최대 0.9. 저장은 날아가기 전에</td><td>둘 다 동의</td></tr>
+<tr><td>설정 시트 ⚙️</td><td><b>수정 채택</b></td><td>스위치 4개 → 기존 저장 이름 <code>vfuri vmean vex vpic</code> 사용. 「한글 뜻」을 끄면 뜻과 번역 글자만 숨기고 🔊 는 남김(지금 앱 방식). 「앞면 읽기」 스위치 추가(결정 #1에 따라)</td><td>둘 다 동의 예상</td></tr>
+<tr><td>잠금 시트</td><td><b>수정 채택</b></td><td>시안 모양 + 앱이면 <code>iapButtons()</code>, 「프리미엄」→「정식 버전」, 웹 문구는 결정 #2</td><td>둘 다 동의 예상</td></tr>
+<tr><td>한자 시트(타일 탭)</td><td><b>보류 → 2단계</b></td><td>0·1단계는 타일을 누르면 <code>#/k/{한자}</code> 로 이동(지금 사이트의 상세 페이지가 더 풍부함). 시트로 띄울지는 1단계를 써 보고 빛나님이 정함. 시트로 하면 내용은 기존 연상 문장(<code>PIC</code>, <code>flowHTML</code>) + 「한자 자세히 →」 링크</td><td>피쿠리 회신 필요</td></tr>
+<tr><td>완료 화면</td><td><b>수정 채택</b></td><td>시안 모양(✓ 원 86px, 숫자 칸 3개, 「継続は力なり」 등 문구) + 지금 앱의 틀렸던 단어 목록(최대 6개) + 무료면 남은 단어 안내와 <code>iapButtons()</code></td><td>둘 다 동의 예상</td></tr>
+<tr><td>저장</td><td><b>클로드 안</b></td><td><code>vocab</code> 9칸, <code>vround</code> 유지, <code>vup.*</code> 안 씀, 「본 횟수」는 답할 때 +1</td><td>시안 방식(카드 뜰 때 +1)과 <b>의견 갈림 — 피쿠리 회신 필요</b></td></tr>
+<tr><td>넓은 화면(PC)</td><td><b>채택</b></td><td>760px 이상이면 첫 화면 2단(요약 왼쪽, 급수 오른쪽), 학습 화면 폭 520px</td><td>둘 다 동의</td></tr>
+</tbody></table></div>
+<h3>4-2. 둘 다 동의한 것 / 의견이 갈린 것</h3>
+<p><b>둘 다 동의(제안서에 적힌 그대로 받음)</b></p>
+<ul>
+<li>위쪽 빈 여백을 없애고 요약 카드를 맨 위에.</li>
+<li>토글 알약 4개와 무료 띠를 ⚙️ 시트로 접기.</li>
+<li>몰라요 단어는 같은 회독 안에서 다시 나오고, 다 맞히면 다음 회독, 새 회독은 지난 회독 오답 먼저 + 배지.</li>
+<li>결제·잠금·음성·한자 상세는 본 앱 것을 그대로 쓴다(제안서 2장).</li>
+<li><code>vup.*</code> 저장 이름은 버린다(제안서 4장 2번).</li>
+</ul>
+<p><b>의견 갈림(이 문서에서 지우지 않고 남김)</b></p>
+<ol>
+<li>앞면 읽기 표시 — 시안: 보임 / 클로드: 기본 숨김 + 설정. → 빛나님 결정 #1.</li>
+<li>「본 횟수」 세는 시점 — 시안: 카드가 뜰 때 / 클로드: 답할 때. 근거: 2-2 마지막 항목.</li>
+<li>요약 카드 「누적 n단어」 — 시안: 본 횟수 합(<code>totals().seen</code>, 시안 723줄 — 같은 단어를 5번 보면 5단어로 셈) / 클로드: 서로 다른 단어 수.</li>
+<li>뒷면 글자 크기 고정값 — 시안: 18.5px·62px 고정 / 클로드: 상한으로 두고 화면 높이에 맞춰 줄임. 근거: 3-1 실측.</li>
+<li>한자 타일 탭 — 시안: 시트 / 클로드: 먼저 상세 페이지로 이동, 시트는 2단계에 결정.</li>
+<li>작은 글자 9.5~10.5px — 시안 값 / 클로드: 11px 이상. 근거: 3-8.</li>
+</ol>
+<hr>
+<h2>(4) 단계별 구현 체크리스트</h2>
+<p>작업자: 클로드(PC). 시간은 클로드 작업 시간(분), 빛나님 확인 시간은 따로 적음. 단계마다 끝나면 빛나님 확인 → 다음 단계.</p>
+<h3>0단계 — 기능이 깨지지 않는 최소 통합 (클로드 약 120분 + 빛나님 확인 15분)</h3>
+<div class="tw"><table><thead><tr><th>① 바꾸는 파일·함수</th><th>② 확인 방법</th><th>③ 시간</th><th>④ 위험</th></tr></thead><tbody>
+<tr><td><code>app.js</code> <code>answer()</code> — 저장 9칸</td><td>윈도우 크롬: N3에서 알아요 1번·몰라요 1번 → F12 → Application → Local Storage → <code>vocab</code> 값 끝 두 칸이 <code>1,0</code> / <code>0,1</code></td><td>10분</td><td>옛 기록 7칸을 읽다 오류 → <code>(s[7]||0)</code> 로 막음</td></tr>
+<tr><td><code>app.js</code> <code>vocab(l)</code> — 머리줄 <code>[←][N3 · N회독][✓✗][⚙️]</code> + 진행 바 + 「무료 20개」 배지, 토글 알약·무료 띠 삭제</td><td>아이폰 사파리 <code>kirakiranihongo.com/#/vocab/n3</code>: 위에 알약 4개가 없고 ⚙️ 가 보인다</td><td>25분</td><td>배지에서 결제로 가는 길이 잠시 사라짐 → 0단계에선 배지 누르면 기존 잠금 안내 카드로</td></tr>
+<tr><td>새 <code>vSheet()</code> + 설정 시트(스위치 4개, 기존 <code>vfuri/vmean/vex/vpic</code>)</td><td>⚙️ → 「예문」 끄기 → 시트 닫기 → 새로고침 → 예문이 계속 꺼져 있다</td><td>20분</td><td>시트가 다른 화면에 남음 → 시트를 <code>.vapp</code> 안에 넣어 해결</td></tr>
+<tr><td><code>app.js</code> <code>vocab(l)</code> 카드 HTML + <code>vpics()</code> — 시안 앞·뒷면 모양(뒤집기는 지금처럼 즉시 바뀜), 점선 박스 타일 = <code>#/k/{한자}</code> 링크, 읽기 줄 따로</td><td>아이폰 사파리: 카드 탭 → 뒷면에 뜻·예문·타일. 타일 탭 → 한자 상세. 뒤로가기 → 같은 카드 앞면</td><td>35분</td><td>400단어 후리가나 → 읽기 줄 따로(3-2)</td></tr>
+<tr><td><code>style.css</code> 339~404줄을 새 구간으로 교체(클래스 <code>v</code> 접두어, 사이트 색 이름)</td><td>윈도우 크롬 F12 휴대폰 모드 375×667 / 다크모드 켜고 끄기</td><td>20분</td><td>사이트 <code>.card .btn</code> 섞임 → 그 이름을 안 씀</td></tr>
+<tr><td><code>index.html</code> — <code>viewport-fit=cover</code>, <code>?v=</code> 올림</td><td>앱: 머리줄이 노치·상태줄에 가리지 않는다</td><td>5분</td><td>앱에서 위쪽이 두 번 띄워질 수 있음 → 앱 실기기 확인 필요</td></tr>
+<tr><td>업로드(push)</td><td>사이트에서 새 화면</td><td>5분</td><td>—</td></tr>
+</tbody></table></div>
+<h3>1단계 — 손맛·요약 카드 (클로드 약 150분 + 빛나님 확인 20분)</h3>
+<div class="tw"><table><thead><tr><th>① 바꾸는 파일·함수</th><th>② 확인 방법</th><th>③ 시간</th><th>④ 위험</th></tr></thead><tbody>
+<tr><td>새 <code>vDrag()</code> + 카드 3D 뒤집기(<code>.48s</code>) + 날아가기(<code>.32s</code>, 92px 기준)</td><td>아이폰 사파리·앱: 카드를 오른쪽으로 끌면 초록 「알아요」, 왼쪽은 빨강 「몰라요」. 조금만 끌다 놓으면 제자리</td><td>45분</td><td>숨은 면 단추가 눌림 → 숨은 면 <code>pointer-events:none</code>. 아이폰 화면 왼쪽 끝 끌기(뒤로가기 손동작)와 겹침 → 앱 실기기 확인 필요</td></tr>
+<tr><td>새 <code>vTotals()</code> + <code>vocabHome()</code> 요약 카드</td><td>크롬: N3 5개 답한 뒤 <code>#/vocab</code> → 링 「5/20」, 버튼 「이어서 회독하기」</td><td>35분</td><td>기록이 많을 때 느림 → 8,592개 한 번 도는 것이라 문제 적음</td></tr>
+<tr><td><code>vocabHome()</code> 급수 카드 큰 것 1 + 2×2, 잠긴 급수 → 잠금 시트 + <code>iapButtons()</code></td><td>앱: N1 누르면 시트에 「정식 버전 열기」·「구매 복원」. 웹: 결제 단추 없음</td><td>30분</td><td>결제 성공 후 화면 새로 그림(<code>iapApply()</code> → <code>route()</code>)에서 시트가 닫혀야 함 → 시트가 <code>.vapp</code> 안이라 자동으로 닫힘</td></tr>
+<tr><td><code>end()</code> 완료 화면</td><td>N3 20개 끝까지 → 「1회독 완료」, 틀렸던 단어 목록, 「2회독 시작하기」</td><td>20분</td><td>—</td></tr>
+<tr><td>작은 화면 값(3-1) 적용 후 다시 재기</td><td>크롬 375×548, 375×647: 가장 긴 예문 단어(一戸建て 예문)에서 연상 타일 아래가 안 잘림</td><td>20분</td><td>줄여도 넘치면 → 「한자 3개 이상이면 훈 글자 숨김」 추가 적용</td></tr>
+</tbody></table></div>
+<h3>2단계 — 다듬기 (클로드 약 90분 + 빛나님 확인 15분)</h3>
+<div class="tw"><table><thead><tr><th>① 바꾸는 파일·함수</th><th>② 확인 방법</th><th>③ 시간</th><th>④ 위험</th></tr></thead><tbody>
+<tr><td>한자 시트(빛나님이 원하면) — <code>vstory()</code> 재사용</td><td>타일 탭 → 아래에서 시트, 「자세히」 → <code>#/k/{한자}</code></td><td>25분</td><td>시트 안 그림이 작아 안 보임 → 92px(시안 <code>.kj-img</code>)</td></tr>
+<tr><td>다음 카드 그림 미리 받기 1줄</td><td>크롬 F12 Network: 카드를 넘길 때 그림이 이미 받아져 있음</td><td>10분</td><td>데이터 조금 더 씀(다음 1장 분량)</td></tr>
+<tr><td>다크모드 대비 확인·조정, 어두운 <code>theme-color</code></td><td>아이폰 설정 → 다크 모드 → 모든 글자가 읽힘</td><td>20분</td><td>—</td></tr>
+<tr><td>글자 11px·누르는 칸 44px 최종 점검</td><td>크롬 F12에서 가장 작은 글자 검사</td><td>15분</td><td>머리줄이 좁아짐 → 「n번째」 줄 생략</td></tr>
+<tr><td>(결정 #3이 「가」면) <code>tools/build_static.py</code> 메뉴에 「단어 회독」 링크 + 정적 페이지 다시 만들기</td><td>아무 한자 정적 페이지(<code>/k/…</code>) 위 메뉴에 「단어 회독」</td><td>20분</td><td>정적 페이지 2,136장이 다시 올라감</td></tr>
+</tbody></table></div>
+<p><b>합계: 클로드 약 360분(6시간), 빛나님 확인 약 50분.</b> 단계마다 끝나면 빛나님 확인을 받고 다음으로 간다.</p>
+<hr>
+<h2>검수 기준 — 빛나님이 직접 확인할 것 (12개)</h2>
+<ol>
+<li><input type="checkbox"> <b>아이폰 사파리</b> <code>#/vocab/n3</code>: N3 무료 20개를 「알아요」 단추만 눌러 끝까지 → 「1회독 완료」 → 「2회독 시작하기」 → 머리줄이 「N3 · 2회독」.</li>
+<li><input type="checkbox"> 1회독에서 「몰라요」를 3개 누르고 끝까지 → 그 3개가 같은 회독 안에서 다시 나온다.</li>
+<li><input type="checkbox"> 2회독 시작 첫 카드들이 1회독에서 틀린 단어이고, 위에 「지난 회독 틀림」 배지가 있다.</li>
+<li><input type="checkbox"> 처음 보는 단어 뒷면은 「첫 만남」, 두 번째부터 「누적 n회 · ✓n ✗n」.</li>
+<li><input type="checkbox"> 카드를 넘기는 중간에 앱(또는 사파리 탭)을 닫고 다시 열면 → 같은 회독, 아직 답 안 한 카드부터.</li>
+<li><input type="checkbox"> 새로고침 후에도 요약 카드의 회독 수·누적 단어·정답률이 그대로.</li>
+<li><input type="checkbox"> <b>앱</b>에서 잠긴 N1을 누르면 시트에 「정식 버전 열기」와 「구매 복원」이 보인다.</li>
+<li><input type="checkbox"> <b>웹(사파리·크롬)</b>에서는 같은 시트에 결제 단추가 <b>없다</b>.</li>
+<li><input type="checkbox"> 카드 뒷면 한자 타일을 누르면 그 한자 상세(<code>#/k/{한자}</code>)로 가고, 뒤로가기 하면 단어 회독 같은 카드로 돌아온다.</li>
+<li><input type="checkbox"> 🔊 를 누르면 소리가 난다(단어·예문 각각). 인터넷을 끄고 앱에서 눌러도 나는지(앱에 음성을 넣었다면).</li>
+<li><input type="checkbox"> 아이폰 SE급(또는 크롬 F12 375×667)에서 긴 예문 카드 — 아래 한자 타일이 잘리지 않는다.</li>
+<li><input type="checkbox"> 다크 모드에서 첫 화면·카드·시트 글자가 다 읽히고, ⚙️ 에서 끈 설정이 새로고침 후에도 유지된다.</li>
+</ol>
+<hr>
+<h2>부록 — 이번에 하지 않은 것 / 확인하지 못한 것</h2>
+<ul>
+<li><code>app/</code>(Capacitor 설정)가 이 폴더에 없어 앱의 최소 iOS 버전, 웹뷰 여백 설정, 그림·음성을 앱에 넣었는지 보지 못했다.</li>
+<li>음성 개수가 제안서(19,697)와 이 폴더(18,492)에서 다르다 — 이 폴더가 최신 동기화본인지 확인 필요.</li>
+<li>실측은 윈도우 크롬(헤드리스)으로 했다. 실제 아이폰 사파리·앱에서의 값은 다를 수 있다. 375×548·390×664 는 사파리 주소창을 뺀 높이를 어림한 값이다.</li>
+<li>iOS 기능별 지원 버전, 애플 글자 크기 기준, 스토어 심사의 구매 복원 조항, 사파리 7일 삭제 정책은 공개 자료로 알고 있는 내용이며 이번에 원문을 다시 확인하지 않았다.</li>
+</ul>
+</main></body></html>
