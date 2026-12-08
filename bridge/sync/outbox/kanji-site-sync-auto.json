@@ -2,16 +2,16 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 2개 파일 (kanji_site dd30976)",
+  "title": "PC 폴더 자동 동기화 — 3개 파일 (kanji_site 23ff557)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "dd30976f3f57aa77da16ebac7a1318b5d51a840f",
-    "short": "dd30976",
-    "message": "첫 화면에서 JLPT 급수별 상용한자 카드 섹션 제거, 캐시 버전 갱신(20261209c)",
-    "date": "2026-12-08T14:48:37Z"
+    "sha": "23ff55744957660d2d64dffb27a90961f2b3513f",
+    "short": "23ff557",
+    "message": "단어 회독 UI를 클로드 PR #2 상태로 되돌리고 8,592단어 데이터 유지, 캐시 버전 갱신(20261209d)",
+    "date": "2026-12-08T15:12:01Z"
   },
   "written": [
     {
@@ -22,11 +22,16 @@
     {
       "rel": "app.js",
       "status": "updated",
-      "bytes": 67807
+      "bytes": 64695
+    },
+    {
+      "rel": "style.css",
+      "status": "updated",
+      "bytes": 46510
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-08T14:54:57.462Z",
-  "body": "**결과**: 2개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 22,774개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `dd30976` — 첫 화면에서 JLPT 급수별 상용한자 카드 섹션 제거, 캐시 버전 갱신(20261209c) (26. 12. 8. 오후 11:48)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `573c0a6`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.1초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.5KB |\n| 2 | `app.js` | 덮어씀 | 66.2KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261208-235457` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-08T15:14:55.651Z",
+  "body": "**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 22,773개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `23ff557` — 단어 회독 UI를 클로드 PR #2 상태로 되돌리고 8,592단어 데이터 유지, 캐시 버전 갱신(20261209d) (26. 12. 9. 오전 12:12)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `dd30976`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 3.3초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.5KB |\n| 2 | `app.js` | 덮어씀 | 63.2KB |\n| 3 | `style.css` | 덮어씀 | 45.4KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261209-001455` 에 남겨 두었습니다\n"
 }
