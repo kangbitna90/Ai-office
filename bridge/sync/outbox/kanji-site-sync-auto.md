@@ -1,87 +1,65 @@
-# PC 폴더 자동 동기화 — 817개 파일 (kanji_site 46f0d78)
+# PC 폴더 자동 동기화 — 43개 파일 (kanji_site 03438aa)
 
-**결과**: 817개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 22,752개).
+**결과**: 43개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,547개).
 
 - **대상 폴더**: `C:\클로드코드_\kanji_site`
-- **기준**: `46f0d78` — 단어 회독 새 단어 검수 반영: 뜻·번역 다듬기 9건(ソース·ライト·ざぶとん 등), ざぶとん 예문 음성 교체 (26. 12. 9. 오전 5:34)
-- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `cd4eb44`
-- **방식**: ZIP 하나로 받아 바뀐 파일만 반영
-- **걸린 시간**: 34.0초
+- **기준**: `03438aa` — N5 단어 21개를 기존 한자 표기와 겹치지 않는 새 단어로 교체(피망·레타스·콜로케 등), 음성 42개 추가·21개 정리 (26. 12. 9. 오전 5:38)
+- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `46f0d78`
+- **방식**: 바뀐 파일만 받기 (증분)
+- **걸린 시간**: 7.5초
 - **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`
 
 ## 바뀐 파일
 
 | # | 파일 | 상태 | 크기 |
 | --- | --- | --- | --- |
-| 1 | `audio/10/103ihenqhb5we.mp3` | 새로 받음 | 21.1KB |
-| 2 | `audio/10/106dmd62v72d3.mp3` | 새로 받음 | 21.4KB |
-| 3 | `audio/10/109qatiedbsxj.mp3` | 새로 받음 | 11.0KB |
-| 4 | `audio/10/109var6qa4190.mp3` | 새로 받음 | 11.0KB |
-| 5 | `audio/10/10kv5qj32an2c.mp3` | 새로 받음 | 21.1KB |
-| 6 | `audio/10/10lvc7447d2e.mp3` | 새로 받음 | 24.9KB |
-| 7 | `audio/10/10s2n3sf7si1e.mp3` | 새로 받음 | 17.7KB |
-| 8 | `audio/10/10zog36t8n081.mp3` | 새로 받음 | 21.4KB |
-| 9 | `audio/11/1145r4njaaopf.mp3` | 새로 받음 | 11.0KB |
-| 10 | `audio/11/11bogi3iiw2lx.mp3` | 새로 받음 | 15.5KB |
-| 11 | `audio/11/11hh6g54fct4o.mp3` | 새로 받음 | 11.0KB |
-| 12 | `audio/11/11j882lmeqkmb.mp3` | 새로 받음 | 20.1KB |
-| 13 | `audio/11/11v2asxmiu7j7.mp3` | 새로 받음 | 11.0KB |
-| 14 | `audio/12/125rsr9ijcb74.mp3` | 새로 받음 | 16.6KB |
-| 15 | `audio/12/12mqnssxx59p4.mp3` | 새로 받음 | 20.0KB |
-| 16 | `audio/12/12rglhactdoot.mp3` | 새로 받음 | 11.5KB |
-| 17 | `audio/12/12rx8ecnxzxz4.mp3` | 새로 받음 | 11.0KB |
-| 18 | `audio/12/12vwjcdpjrqje.mp3` | 새로 받음 | 18.6KB |
-| 19 | `audio/12/12w9by0ltilt6.mp3` | 새로 받음 | 11.0KB |
-| 20 | `audio/13/137vphuzwoadd.mp3` | 새로 받음 | 11.0KB |
-| 21 | `audio/13/13hbcacudlxnb.mp3` | 새로 받음 | 26.2KB |
-| 22 | `audio/13/13ltskimzyalr.mp3` | 덮어씀 | 11.0KB |
-| 23 | `audio/13/13rkrwobhm6gy.mp3` | 새로 받음 | 17.6KB |
-| 24 | `audio/13/13szmilaf5lkw.mp3` | 새로 받음 | 11.0KB |
-| 25 | `audio/14/143nxhp1ewymc.mp3` | 새로 받음 | 11.0KB |
-| 26 | `audio/14/14ctkvd80vk99.mp3` | 새로 받음 | 17.0KB |
-| 27 | `audio/14/14j0vltnmdhi2.mp3` | 새로 받음 | 20.8KB |
-| 28 | `audio/14/14jrwhe2mup6q.mp3` | 새로 받음 | 21.1KB |
-| 29 | `audio/14/14pqvsb2e2v1f.mp3` | 새로 받음 | 19.7KB |
-| 30 | `audio/14/14z8snzgb1iqf.mp3` | 새로 받음 | 21.4KB |
-| 31 | `audio/15/15cqac14qz08d.mp3` | 새로 받음 | 11.0KB |
-| 32 | `audio/15/15f5zgfcp1wok.mp3` | 새로 받음 | 18.8KB |
-| 33 | `audio/15/15p0om62392g3.mp3` | 새로 받음 | 22.4KB |
-| 34 | `audio/15/15sgzvslxb6k6.mp3` | 새로 받음 | 11.0KB |
-| 35 | `audio/15/15skwbnhsxd9z.mp3` | 새로 받음 | 22.1KB |
-| 36 | `audio/16/161w59sn56m5u.mp3` | 새로 받음 | 21.4KB |
-| 37 | `audio/16/16cxs48bvj6h3.mp3` | 새로 받음 | 21.0KB |
-| 38 | `audio/16/16s3qip8lhoq4.mp3` | 새로 받음 | 17.7KB |
-| 39 | `audio/16/16zdbrvfsshc3.mp3` | 덮어씀 | 11.0KB |
-| 40 | `audio/17/170s7zavtkb3c.mp3` | 새로 받음 | 18.6KB |
-| 41 | `audio/17/177tvwiwm6bgc.mp3` | 새로 받음 | 19.1KB |
-| 42 | `audio/17/17bcu0g83lnzf.mp3` | 새로 받음 | 19.4KB |
-| 43 | `audio/17/17kford5mfol5.mp3` | 새로 받음 | 19.0KB |
-| 44 | `audio/17/17rpdg62nsdaz.mp3` | 새로 받음 | 19.1KB |
-| 45 | `audio/17/17tqortz8ol8e.mp3` | 새로 받음 | 21.8KB |
-| 46 | `audio/18/18azynbqkvww7.mp3` | 새로 받음 | 19.5KB |
-| 47 | `audio/18/18ow2el6o9wh7.mp3` | 새로 받음 | 11.0KB |
-| 48 | `audio/18/18p2b5ri82uef.mp3` | 새로 받음 | 11.0KB |
-| 49 | `audio/18/18r9sp40l9mr8.mp3` | 새로 받음 | 19.8KB |
-| 50 | `audio/18/18tj6i0w6db4a.mp3` | 새로 받음 | 11.0KB |
-| 51 | `audio/18/18tjb6e74dzam.mp3` | 덮어씀 | 11.0KB |
-| 52 | `audio/19/192mf4sbaj7e.mp3` | 새로 받음 | 18.1KB |
-| 53 | `audio/19/198x5fft3s7vz.mp3` | 새로 받음 | 11.0KB |
-| 54 | `audio/19/19ahlwl43wpp2.mp3` | 새로 받음 | 11.0KB |
-| 55 | `audio/19/19atwekhpx6t1.mp3` | 새로 받음 | 11.0KB |
-| 56 | `audio/19/19c14s397d9wy.mp3` | 새로 받음 | 19.0KB |
-| 57 | `audio/19/19n1bpv7rdtv0.mp3` | 새로 받음 | 11.0KB |
-| 58 | `audio/19/19oa376lg2qg5.mp3` | 새로 받음 | 17.9KB |
-| 59 | `audio/19/19opls1duw01p.mp3` | 새로 받음 | 11.0KB |
-| 60 | `audio/19/19zvwq869lzfm.mp3` | 새로 받음 | 18.7KB |
-| … | 그 밖에 757개 | | |
+| 1 | `audio/14/14lz2p2g19p22.mp3` | 새로 받음 | 18.3KB |
+| 2 | `audio/17/17jgsxfgumalz.mp3` | 새로 받음 | 19.4KB |
+| 3 | `audio/14/14odabv56cqd7.mp3` | 새로 받음 | 11.0KB |
+| 4 | `audio/11/11pufy6y8bcx2.mp3` | 새로 받음 | 11.0KB |
+| 5 | `audio/1e/1e54mvu9ltzgf.mp3` | 새로 받음 | 17.4KB |
+| 6 | `audio/1t/1tikglv3zn02v.mp3` | 새로 받음 | 11.0KB |
+| 7 | `audio/1o/1o3jreh0vf4ap.mp3` | 새로 받음 | 18.6KB |
+| 8 | `audio/1v/1v6j5dc6ze5ua.mp3` | 새로 받음 | 11.0KB |
+| 9 | `audio/1v/1vhwfhp55l2pu.mp3` | 새로 받음 | 11.0KB |
+| 10 | `audio/1w/1wpt9nk5bjnse.mp3` | 새로 받음 | 21.9KB |
+| 11 | `audio/1w/1wwu907d9opl5.mp3` | 새로 받음 | 20.8KB |
+| 12 | `audio/1z/1zrdix4vzuuii.mp3` | 새로 받음 | 16.9KB |
+| 13 | `audio/22/2284wf80fpefn.mp3` | 새로 받음 | 11.0KB |
+| 14 | `audio/26/26d225tls7pal.mp3` | 새로 받음 | 17.3KB |
+| 15 | `audio/28/28orl2ot0k6x3.mp3` | 새로 받음 | 15.9KB |
+| 16 | `audio/2a/2afvtvbj431fq.mp3` | 새로 받음 | 11.0KB |
+| 17 | `audio/2b/2benn05tqxre.mp3` | 새로 받음 | 15.0KB |
+| 18 | `audio/2d/2drzv17ioz5fb.mp3` | 새로 받음 | 18.7KB |
+| 19 | `audio/2h/2hbvy1202g066.mp3` | 새로 받음 | 11.0KB |
+| 20 | `audio/2h/2hfhywqn357e.mp3` | 새로 받음 | 18.1KB |
+| 21 | `audio/2o/2o92qo0u8anbi.mp3` | 새로 받음 | 18.6KB |
+| 22 | `audio/2q/2qs51kknttixg.mp3` | 새로 받음 | 11.0KB |
+| 23 | `audio/2l/2l7znoyfrxjyo.mp3` | 새로 받음 | 11.0KB |
+| 24 | `audio/32/32gozr9fmynln.mp3` | 새로 받음 | 11.0KB |
+| 25 | `audio/36/361fc0z9puhao.mp3` | 새로 받음 | 20.7KB |
+| 26 | `audio/33/33iffxd9waava.mp3` | 새로 받음 | 18.6KB |
+| 27 | `audio/39/3938rgdcadc3e.mp3` | 새로 받음 | 21.9KB |
+| 28 | `audio/39/39pke0knnvn0y.mp3` | 새로 받음 | 11.0KB |
+| 29 | `audio/3i/3iskefe5orv6a.mp3` | 새로 받음 | 11.0KB |
+| 30 | `audio/3k/3ky77mf54y0en.mp3` | 새로 받음 | 11.0KB |
+| 31 | `audio/3h/3h11zepe4vdvc.mp3` | 새로 받음 | 16.6KB |
+| 32 | `audio/3r/3ri5r631x6x4s.mp3` | 새로 받음 | 11.0KB |
+| 33 | `audio/3u/3uwhqjj3vz028.mp3` | 새로 받음 | 11.0KB |
+| 34 | `audio/5v/5vfl8fkzee45.mp3` | 새로 받음 | 11.0KB |
+| 35 | `audio/8h/8h8zsjk7m1gw.mp3` | 새로 받음 | 20.0KB |
+| 36 | `audio/c3/c3hy3ayaz78t.mp3` | 새로 받음 | 19.7KB |
+| 37 | `audio/ib/ibpio2eu0r6x.mp3` | 새로 받음 | 11.0KB |
+| 38 | `audio/kr/krv53t298jeb.mp3` | 새로 받음 | 20.8KB |
+| 39 | `audio/og/ogcs551vvnzz.mp3` | 새로 받음 | 16.6KB |
+| 40 | `audio/jc/jc4c7jbpkll7.mp3` | 새로 받음 | 11.0KB |
+| 41 | `audio/qw/qw218na8e3wm.mp3` | 새로 받음 | 11.0KB |
+| 42 | `audio/rd/rdm7vsxnhxkj.mp3` | 새로 받음 | 11.0KB |
+| 43 | `data/vocab/n5.js` | 덮어씀 | 185.7KB |
 
 ## 지킨 것
 
 - PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`
 - 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)
-- GitHub 에서 지워진 파일이 없습니다
-- 덮어쓰기 전 원본은 `C:\클로드코드_\kanji_site\.kanji-sync-backup\20261209-053456` 에 남겨 두었습니다
-
-## 확인이 필요한 점
-
-- 바뀐 파일이 300개를 넘어 비교 목록이 잘렸습니다 — 크기가 달라진 파일만 받습니다
+- GitHub 에서 지워진 파일 21개는 PC 에서 지우지 않고 그대로 두었습니다: `audio/1b/1boe4lrq71a51.mp3` · `audio/1i/1iivy0z6wnn2u.mp3` · `audio/1o/1o5i5try6m76p.mp3` · `audio/1w/1wwgd2zea3k5u.mp3` · `audio/2o/2omikynh6yhnp.mp3` · `audio/2r/2rv14zas50qfz.mp3` · `audio/2u/2uojy6anw3qja.mp3` · `audio/35/35hnt8ggw0jmg.mp3` · `audio/37/37nnc8c6n0d3q.mp3` · `audio/3j/3juktmjhbs6q.mp3` …
+- 덮어쓰기 전 원본은 `C:\클로드코드_\kanji_site\.kanji-sync-backup\20261209-054456` 에 남겨 두었습니다
