@@ -1,25 +1,27 @@
-# PC 폴더 자동 동기화 — 3개 파일 (kanji_site 23ff557)
+# PC 폴더 자동 동기화 — 1개 파일 (kanji_site 6ea8af4)
 
-**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 22,773개).
+**결과**: 1개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 22,775개).
 
 - **대상 폴더**: `C:\클로드코드_\kanji_site`
-- **기준**: `23ff557` — 단어 회독 UI를 클로드 PR #2 상태로 되돌리고 8,592단어 데이터 유지, 캐시 버전 갱신(20261209d) (26. 12. 9. 오전 12:12)
-- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `dd30976`
+- **기준**: `6ea8af4` — Merge pull request #3 from kangbitna90/claude/project-thread-m9xwcw (26. 12. 9. 오전 12:44)
+- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `23ff557`
 - **방식**: 바뀐 파일만 받기 (증분)
-- **걸린 시간**: 3.3초
+- **걸린 시간**: 12.5초
 - **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`
 
 ## 바뀐 파일
 
 | # | 파일 | 상태 | 크기 |
 | --- | --- | --- | --- |
-| 1 | `index.html` | 덮어씀 | 3.5KB |
-| 2 | `app.js` | 덮어씀 | 63.2KB |
-| 3 | `style.css` | 덮어씀 | 45.4KB |
+| 1 | `index.html` | 덮어씀 | 3.4KB |
 
 ## 지킨 것
 
 - PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`
 - 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)
 - GitHub 에서 지워진 파일이 없습니다
-- 덮어쓰기 전 원본은 `C:\클로드코드_\kanji_site\.kanji-sync-backup\20261209-001455` 에 남겨 두었습니다
+- 덮어쓰기 전 원본은 `C:\클로드코드_\kanji_site\.kanji-sync-backup\20261209-004504` 에 남겨 두었습니다
+
+## 확인이 필요한 점
+
+- 바뀐 파일이 300개를 넘어 비교 목록이 잘렸습니다 — 크기가 달라진 파일만 받습니다
