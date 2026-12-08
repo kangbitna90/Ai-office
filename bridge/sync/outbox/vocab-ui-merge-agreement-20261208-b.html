@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>단어 회독 UI 통합 합의안 — 정정판(b): 「한 바퀴 = 1회독」 · 2026-12-08</title><style>body{font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.65;color:#1E293B;background:#FBF9F5;margin:0}
+main{max-width:980px;margin:0 auto;padding:24px 18px 60px}h1{font-size:1.6rem;border-bottom:3px solid #D97706;padding-bottom:.4rem}
+h2{margin-top:2.2rem;border-left:6px solid #D97706;padding-left:.6rem}h3{margin-top:1.6rem;color:#b45309}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:.6rem 0;background:#fff;font-size:.92rem}
+th,td{border:1px solid #e5dccb;padding:.45rem .55rem;vertical-align:top;text-align:left}th{background:#fff3df}
+tr:nth-child(even) td{background:#fffaf2}code{background:#f3eee4;border-radius:4px;padding:0 .25em;font-size:.88em;word-break:break-all}
+li{margin:.25rem 0}li.sub{list-style:circle;margin-left:1.6rem}input[type=checkbox]{transform:scale(1.25);margin-right:.4rem}
+hr{border:0;border-top:1px dashed #d6c9ae;margin:2rem 0}
+@media (prefers-color-scheme:dark){body{background:#17161a;color:#efeef2}table{background:#222127}th{background:#3a2f1c}tr:nth-child(even) td{background:#26242b}th,td{border-color:#35333b}code{background:#2c2720}h3{color:#F59E0B}}
+@media print{body{background:#fff}}</style></head><body><main>
+<h1>단어 회독 UI 통합 합의안 — 정정판(b): 「한 바퀴 = 1회독」 · 2026-12-08</h1>
+<ul>
+<li>작성: 클로드(PC, <code>C:\클로드코드_\kanji_site</code>) · 2026-12-08 20:40 KST 정정 지시 반영</li>
+<li>앞 문서: <code>vocab-ui-merge-agreement-20261208.md/.html</code>(이하 「A안」). <b>A안은 지우거나 덮어쓰지 않았다.</b> 이 문서는 A안의 회독 규칙만 정정한다. 회독 규칙 외의 내용(화면 디자인, 저장 9칸, 작은 화면 넘침, 결제, 접근성 등)은 A안 그대로 유효하다.</li>
+<li>이번 작업에서도 앱 코드(app.js·style.css·index.html)와 시안 파일은 <b>한 줄도 고치지 않았다.</b> 문서만 썼다.</li>
+<li>근거로 읽은 코드: <code>app.js</code> 601~724줄(지금 회독 엔진), 시안 <code>bridge/sync/assets/vocab-ui-preview-20261208.html</code>(GitHub main, 52,853바이트) 700~931줄.</li>
+</ul>
+<hr>
+<h2>3줄 요약</h2>
+<ul>
+<li style="list-style:none">1. <b>1회독 = 단어를 처음부터 끝까지 한 바퀴.</b> 「몰라요」를 눌러도 다음 단어로 넘어가고, 마지막 단어에 답하면 그 회독은 끝난다. 지금 앱의 「2차: 틀린 단어를 다 맞힐 때까지」(<code>phase 2</code>)는 <b>없앤다.</b></li>
+<li style="list-style:none">2. <b>완료 화면에 맞힌 수·틀린 수 + 두 갈래</b>: ①「틀린 단어만 복습하기」(회독 차수 그대로, 끝나면 완료 화면으로 돌아옴) ②「N+1회독 시작하기」(틀린 단어가 앞에, 「지난 회독 틀림」 배지).</li>
+<li style="list-style:none">3. **회독 차수(<code>vround</code>)는 마지막 단어에 답한 순간 올린다.** 진행 바·✓n ✗n 은 「이번 회독에서 판정한 단어 수 / 그중 맞힌 수」로 센다. 무료 N3 20개도 20개 한 바퀴 = 1회독.</li>
+</ul>
+<h2>A안에서 이 문서로 바뀌는 곳 (A안 쪽 문장은 무효)</h2>
+<div class="tw"><table><tr><th>A안 위치</th><th>A안 내용</th><th>정정</th></tr><tr><td>1-2 표 <code>vocab(l)</code> 행</td><td>「회독 순서 <code>plan()</code>… 뼈대는 유지」</td><td>뼈대(저장된 기록으로 순서를 매번 다시 계산)는 유지하되 <code>plan()</code>·<code>next()</code>·<code>answer()</code>·<code>end()</code>·<code>head()</code> 속을 바꾼다(아래 1장)</td></tr><tr><td>2-3 진행 링·바, 버튼 문구</td><td><code>vstat(급수).ok</code> 기준</td><td><b>판정한 단어 수</b> 기준(3장)</td></tr><tr><td>2-4 마지막 항목</td><td>「몰라요 → 맨 뒤로」와 phase 2 는 결과가 같고, 앱 방식 유지</td><td><b>둘 다 버린다.</b> 몰라요 단어는 같은 회독에서 다시 나오지 않는다</td></tr><tr><td>3-7 첫 항목</td><td>「20개를 다 맞히면 2회독」</td><td><b>20개를 다 판정하면(맞히든 틀리든) 2회독</b></td></tr><tr><td>4-1 완료 화면 행</td><td>「틀렸던 단어 목록 + 다음 회독」</td><td>맞힌 수·틀린 수 + 두 갈래(2장)</td></tr><tr><td>4-2 둘 다 동의 3번째</td><td>「몰라요 단어는 같은 회독 안에서 다시 나오고, 다 맞히면 다음 회독」</td><td><b>삭제.</b> 「몰라요는 다음 단어로 진행, 한 바퀴 = 1회독, 틀린 단어는 복습 또는 다음 회독 앞자리」로 교체</td></tr><tr><td>검수 기준 1·2번</td><td>「알아요만 눌러 끝까지」, 「몰라요 3개가 같은 회독 안에서 다시 나온다」</td><td>5장의 새 검수 기준으로 교체</td></tr></table></div>
+<hr>
+<h2>1. 회독 엔진 재설계 — <code>app.js</code> 함수별</h2>
+<h3>1-0. 저장 칸의 뜻 (A안 9칸 그대로, 뜻만 다시 못 박음)</h3>
+<p><code>localStorage.vocab</code> 단어 하나 = <code>[0 마지막 대답, 1 본 횟수, 2 마지막 본 시각, 3 급수, 4 판정한 회독, 5 맞힌 회독, 6 틀린 회독(=마지막 오답 회독), 7 ✓누계, 8 ✗누계]</code></p>
+<ul>
+<li>회독 모드에서는 한 단어를 한 회독에 <b>한 번만</b> 판정하므로, 새 기록에서는 <code>s[5] === r</code> 와 <code>s[6] === r</code> 가 동시에 참일 수 없다. (옛 phase 2 기록은 둘 다 참일 수 있다 → 1-6)</li>
+<li><code>vround = {급수: 지금 회독}</code> — 「지금 진행 중인(또는 다음에 시작할) 회독 번호」. 뜻은 그대로다.</li>
+</ul>
+<h3>1-1. <code>plan()</code> — 큐 만들기</h3>
+<div class="tw"><table><tr><th></th><th>지금 (653~660줄)</th><th>정정</th></tr><tr><td>1차</td><td><code>st(w)[4] !== r</code> 인 단어, 지난 회독 오답(<code>st(w)[6] === r-1</code>) 먼저</td><td><b>그대로</b></td></tr><tr><td>2차</td><td><code>phase = 2; queue = rows.filter(w =&gt; st(w)[5] !== r)</code></td><td><b>삭제.</b> 1차 큐가 비면 큐도 빈 채로 둔다 → <code>next()</code> 가 회독 끝으로 처리</td></tr></table></div>
+<pre><code>const plan = () =&gt; {
+  const left = rows.filter(w =&gt; st(w)[4] !== r);
+  queue = [...left.filter(w =&gt; st(w)[6] === r - 1), ...left.filter(w =&gt; st(w)[6] !== r - 1)];
+};</code></pre>
+<ul>
+<li>변수 <code>phase</code> 는 없애고, 대신 **<code>mode</code>(<code>&#x27;round&#x27;</code> / <code>&#x27;review&#x27;</code>)** 를 둔다(복습, 2장). <code>mode</code> 는 메모리에만 있다.</li>
+<li>순서가 저장된 기록만으로 다시 나오는 성질은 그대로 → 중간에 닫았다 열면 아직 판정 안 한 단어부터, 지난 회독 오답이 앞에.</li>
+</ul>
+<h3>1-2. <code>answer(ok)</code> — 판정</h3>
+<div class="tw"><table><tr><th></th><th>지금 (699~705줄)</th><th>정정</th></tr><tr><td>회독 모드 저장</td><td>7칸, 몰라요여도 회독 안에서 다시 나올 수 있음(phase 2)</td><td>A안 9칸: <code>[ok, s1+1, now, l, r, ok ? r : s[5], ok ? s[6] : r, s7+ok, s8+!ok]</code>. 이 단어는 이번 회독 큐에 <b>다시 넣지 않는다</b>(원래도 큐에서 꺼냈으니 추가 코드 없음)</td></tr><tr><td>복습 모드 저장</td><td>(없음)</td><td><b>누계만</b>: <code>s[0]=ok, s[1]+1, s[2]=now, s[7]/s[8] +1</code>. <code>s[4] s[5] s[6]</code> 은 <b>건드리지 않는다</b> → 회독 결과(완료 화면 숫자)와 「다음 회독 앞자리」가 복습 때문에 바뀌지 않는다</td></tr><tr><td>다음</td><td><code>cur = null; next()</code></td><td>같음</td></tr></table></div>
+<ul>
+<li>저장은 A안대로 날아가는 애니메이션(0.3초) <b>전에</b> 한다.</li>
+<li>결정(클로드): 복습에서의 ✓/✗ 도 단어별 누계(<code>s[7] s[8]</code>)와 요약 카드 정답률에 <b>넣는다</b> — 실제로 답한 기록이기 때문. 빼고 싶으면 복습 모드에서 <code>s[7] s[8]</code> 를 안 올리면 된다(한 줄). 빛나님이 다르게 원하면 바꾼다.</li>
+</ul>
+<h3>1-3. <code>next()</code> — 다음 카드 / 회독 끝</h3>
+<pre><code>const next = () =&gt; {
+  if (!queue.length &amp;&amp; mode === &#x27;round&#x27;) plan();
+  const h = head();
+  if (!queue.length) return mode === &#x27;review&#x27; ? end(r - 1) : finish();
+  cur = queue.shift(); ...카드 그리기...
+};
+const finish = () =&gt; { vSetRound(l, r + 1); r = r + 1; end(r - 1); }; // 한 바퀴를 마친 순간 올림</code></pre>
+<ul>
+<li>**<code>r</code> 은 <code>const</code> → <code>let</code> 으로 바꾼다.** 지금은 <code>end()</code> 에서 <code>vSetRound(l, r+1)</code> 을 하고 「다음 회독 시작」 단추가 <code>vocab(l)</code> 을 통째로 다시 불러 새 <code>r</code> 을 읽는다. 정정판에서는 회독을 올린 뒤에도 같은 화면에서 복습(=끝난 회독 <code>r-1</code> 의 오답)을 돌려야 하므로 <code>r</code> 을 화면 안에서 바꿔 쓴다.</li>
+<li>카드 위 배지(673줄): <code>phase === 2 ? &#x27;틀린 단어 다시&#x27;</code> 갈래 삭제. 복습 모드면 「복습」 배지, 회독 모드면 지금처럼 「지난 회독에서 틀림」/「새 단어」/「n번 봄」(A안 뒷면 「첫 만남」/「누적 n회 · ✓n ✗n」).</li>
+<li>진행 줄(674줄): <code>phase === 1 ? … : &#x27;다시 · 남은 n&#x27;</code> → 회독 모드 <code>판정수+1 / 전체</code>, 복습 모드 <code>복습 i / n</code>.</li>
+</ul>
+<h3>1-4. <code>end(rd)</code> — 완료 화면 (<code>rd</code> = 끝난 회독 번호)</h3>
+<p>**<code>end()</code> 는 이제 화면만 그린다. 회독을 올리는 일은 <code>finish()</code> 한 곳에서만 한다.** (지금은 <code>end()</code> 안 709줄에서 올림 → 완료 화면을 다시 그릴 때마다 회독이 또 오르는 일을 막기 위해 분리)</p>
+<p>계산은 전부 저장된 기록에서:</p>
+<pre><code>const done  = rows.filter(w =&gt; st(w)[4] === rd);
+const wrong = rows.filter(w =&gt; st(w)[6] === rd);
+const ok    = done.length - wrong.length;   // 옛 phase 2 기록도 &quot;처음에 틀림&quot;이면 틀림으로 셈(1-6)</code></pre>
+<p>화면:</p>
+<ul>
+<li>제목 「N3 rd회독 완료」, 숫자 칸 「맞힘 ok · 틀림 wrong · 정답률 ok/done」. 문구 「모두 맞혔어요」(711줄)는 <b>삭제</b> — 틀린 단어가 있어도 끝나는 회독이므로.</li>
+<li>틀린 단어 목록(지금처럼 최대 6개).</li>
+<li>단추 ① <b>「틀린 단어만 복습하기 (wrong개)」</b> — <code>wrong.length === 0</code> 이면 숨김.</li>
+<li>단추 ② <b>「(rd+1)회독 시작하기」</b> — 이미 <code>vround</code> 가 <code>rd+1</code> 이므로 <code>mode=&#x27;round&#x27;; queue=[]; next()</code> 만 한다(그러면 <code>plan()</code> 이 지난 회독 오답을 앞에 둔 큐를 만든다).</li>
+<li>무료면 아래에 A안 3-7 대로 「N3 나머지 1,788개는 정식 버전」 + <code>iapButtons()</code>.</li>
+<li>복습을 마치고 돌아온 경우 한 줄 더: 「복습 n개 중 m개 맞힘」(메모리 숫자, 저장 안 함).</li>
+</ul>
+<h3>1-5. 「틀린 단어만 복습하기」 흐름</h3>
+<pre><code>완료 화면(rd) ─[복습]→ mode=&#x27;review&#x27;, queue = wrong 목록(메모리), rv = {ok:0, no:0}
+   카드 판정 → answer(): 누계만 저장(1-2), rv 숫자 +1, 몰라요여도 다음 단어로
+   큐가 비면 → end(rd) 로 돌아옴 (「복습 n개 중 m개 맞힘」 표시)
+완료 화면(rd) ─[(rd+1)회독 시작]→ mode=&#x27;round&#x27;, plan()</code></pre>
+<ul>
+<li>복습은 회독 차수를 올리지 않는다(<code>vSetRound</code> 호출 없음). 몇 번이든 다시 누를 수 있다(복습 목록은 늘 <code>s[6] === rd</code> 로 다시 계산되고, 복습은 <code>s[6]</code> 을 안 바꾸므로 같은 목록).</li>
+<li>복습 큐는 <b>메모리에만</b> 둔다. 저장 이름을 새로 만들지 않는다.</li>
+</ul>
+<h3>1-6. <code>head()</code> — 머리줄 ✓n ✗n</h3>
+<div class="tw"><table><tr><th></th><th>지금 (661~666줄)</th><th>정정</th></tr><tr><td>✓</td><td><code>s[5] === r</code></td><td><code>s[5] === r &amp;&amp; s[6] !== r</code> (새 기록에서는 앞 조건만으로 같음. 옛 phase 2 기록 대비)</td></tr><tr><td>✗</td><td><code>seen - ok</code></td><td><code>s[6] === r</code></td></tr><tr><td>판정수</td><td><code>s[4] === r</code></td><td>같음</td></tr><tr><td>제목</td><td><code>r회독째</code></td><td>같음. 복습 모드면 <code>r-1회독 복습</code> 과 복습 숫자 <code>rv.ok / rv.no</code></td></tr></table></div>
+<h3>1-7. <code>phase 2</code> 를 없앨 때 지금 기록과 어긋나는 지점</h3>
+<div class="tw"><table><tr><th>상황</th><th>새 코드에서 일어나는 일</th><th>판단</th></tr><tr><td><b>회독 도중(1차) 앱을 닫음</b></td><td><code>plan()</code> 이 아직 판정 안 한 단어부터 다시 큐를 만든다. 지금과 같다</td><td>어긋남 없음</td></tr><tr><td><b>마지막 단어 판정 직후(0.3초 애니메이션 중) 앱이 꺼짐</b></td><td>다시 열면 남은 단어 0개 → <code>finish()</code> → 회독 올림 + 완료 화면</td><td>어긋남 없음(저장을 애니메이션 전에 하므로)</td></tr><tr><td><b>이미 phase 2 로 진행 중이던 기기</b>(모든 단어를 판정했고 틀린 단어를 다시 맞히는 중)</td><td>새 코드가 열리면 남은 단어 0개 → <b>곧바로 그 회독 완료 + 회독 +1.</b> 남아 있던 「다시 맞혀야 할 단어」는 다음 회독 맨 앞에 「지난 회독 틀림」으로 나온다</td><td>정정 규칙대로의 결과. 빛나님 기기에 phase 2 진행 중 기록이 있으면 업데이트 직후 한 번 완료 화면이 뜬다(정상)</td></tr><tr><td><b>phase 2 에서 틀렸다가 다시 맞힌 단어</b>(<code>s[5]===r</code> 이고 <code>s[6]===r</code>)</td><td>완료 화면·머리줄에서 <b>틀림</b>으로 센다(처음 판정 기준). 다음 회독 앞자리에도 온다</td><td>「처음 판정이 회독 결과」라는 정정 규칙과 맞음</td></tr><tr><td><b>완료 화면에서 앱을 닫음</b>(회독은 이미 올라감)</td><td>다시 열면 <code>r</code> 회독에 판정한 단어가 0개. 아무 처리를 안 하면 바로 <code>r</code> 회독 첫 카드가 나와 <b>완료 화면·복습 기회가 사라진다</b></td><td><b>처리:</b> <code>vocab(l)</code> 진입 때 <code>r &gt; 1</code> 이고 이번 회독 판정 0개면 <code>end(r-1)</code> 부터 보여 준다(복습·시작 두 갈래가 다시 보임). 단, 첫 화면 「N회독 시작하기」 단추로 들어온 경우는 바로 시작(메모리 표시 한 개 <code>vGo = true</code> 를 단추에서 켬)</td></tr><tr><td><b>복습 도중 앱을 닫음</b></td><td>복습 큐는 메모리라 사라진다. 이미 답한 복습은 누계(<code>s[7] s[8]</code>)에 남는다. 다시 열면 위 규칙으로 완료 화면(r-1) → 복습을 처음부터 다시 누를 수 있다</td><td>허용. 복습은 짧고(틀린 단어만) 회독 기록에 영향이 없음</td></tr><tr><td><b>옛 app.js 가 캐시에 남은 기기</b></td><td>옛 코드가 phase 2 를 다시 돌릴 수 있다</td><td><code>index.html</code> 의 <code>app.js?v=</code> 를 올려서 막는다(A안 1-4와 같은 방식)</td></tr><tr><td><b>7칸 옛 기록</b></td><td><code>s[7] s[8]</code> 없음 → <code>||0</code> 으로 읽음(A안 2-2)</td><td>어긋남 없음</td></tr></table></div>
+<hr>
+<h2>2. 완료 화면 두 갈래 (화면 기준 요약)</h2>
+<div class="tw"><table><tr><th>요소</th><th>내용</th></tr><tr><td>제목</td><td>「N3 1회독 완료」(✓ 원 86px, A안 4-1 시안 모양)</td></tr><tr><td>숫자 칸 3개</td><td><b>맞힘 n · 틀림 n · 정답률 n%</b> (이번 회독 기준). 시안의 「누적 회독」 칸은 요약 카드로 넘김</td></tr><tr><td>틀린 단어 목록</td><td>최대 6개 + 「외 n개」</td></tr><tr><td>단추 ①</td><td>「틀린 단어만 복습하기 (n개)」 — 틀린 단어 0개면 숨김. 회독 차수 그대로</td></tr><tr><td>단추 ②</td><td>「2회독 시작하기」 — 틀린 단어가 앞에, 배지 「지난 회독 틀림」</td></tr><tr><td>복습 후</td><td>같은 완료 화면 + 「복습 n개 중 m개 맞힘」 한 줄</td></tr><tr><td>무료</td><td>「N3 나머지 1,788개는 정식 버전」 + <code>iapButtons()</code> (A안 3-7)</td></tr><tr><td>문구</td><td>「모두 맞혔어요」 삭제. 틀림 0개일 때만 「한 번도 틀리지 않았어요!」</td></tr></table></div>
+<hr>
+<h2>3. 숫자 계산식 — 무엇이 달라지나</h2>
+<div class="tw"><table><tr><th>표시</th><th>A안(또는 지금 앱)</th><th>정정판</th></tr><tr><td>머리줄 ✓n</td><td>이번 회독에 맞힌 단어(<code>s[5]===r</code>)</td><td>같음(+옛 기록 대비 <code>s[6]!==r</code>)</td></tr><tr><td>머리줄 ✗n</td><td>판정 − 맞힘</td><td><code>s[6]===r</code> (판정 − 맞힘과 같음)</td></tr><tr><td>진행 바</td><td>지금 앱: 1차 <code>판정/전체</code>, 2차 <code>맞힘/전체</code>. 시안: <code>맞힘/전체</code></td><td>**<code>판정/전체</code>** 하나로. 몰라요를 눌러도 바가 찬다</td></tr><tr><td>위치 「n / 전체」</td><td>시안: <code>맞힘+1</code></td><td>**<code>판정+1</code>**</td></tr><tr><td>첫 화면 급수 카드 바·「r회독째 · n / 전체」(613~614줄 <code>vstat().ok</code>)</td><td>맞힌 수</td><td><b>판정한 수</b> — <code>vstat</code> 에 <code>seen</code>(<code>s[4]===r</code>) 을 더해 그걸 쓴다</td></tr><tr><td>요약 카드 진행 링 「n / 20」</td><td><code>vstat().ok</code></td><td><b>판정한 수</b></td></tr><tr><td>요약 카드 버튼 문구</td><td>A안: 본 단어 1개 이상 → 「이어서 회독하기」</td><td>같음(판정 수 기준). 판정 0개 &amp; r&gt;1 이면 「r회독 시작하기」</td></tr><tr><td>요약 카드 「n회독 완료」</td><td>Σ(<code>vround</code>−1)</td><td><b>같은 식.</b> 다만 뜻이 「다 맞힌 바퀴 수」 → 「끝까지 돈 바퀴 수」로 바뀐다(옛 기기의 숫자는 그대로 유효)</td></tr><tr><td>요약 카드 「누적 n단어」</td><td>서로 다른 단어 수</td><td>같음</td></tr><tr><td>요약 카드 정답률</td><td>Σ<code>s[7]</code> ÷ Σ(<code>s[7]+s[8]</code>)</td><td>같은 식. 복습 판정도 포함(1-2 결정)</td></tr><tr><td>완료 화면 정답률</td><td>(없음 / 시안은 누계 정답률)</td><td><b>이번 회독</b>: 맞힘 ÷ 판정</td></tr><tr><td>첫 화면 소개 문구(612줄)</td><td>「틀린 단어는 다 맞힐 때까지 다시 봅니다」</td><td>「급수 전체를 한 바퀴 보면 1회독. 틀린 단어는 복습하거나 다음 회독에서 먼저 봅니다」</td></tr></table></div>
+<hr>
+<h2>4. 시안 코드(<code>vocab-ui-preview-20261208.html</code>)에서 정정 규칙과 어긋나는 곳</h2>
+<p>시안 파일은 고치지 않았다. 고칠 곳만 적는다(줄 번호는 GitHub main 의 52,853바이트 판).</p>
+<div class="tw"><table><tr><th>위치</th><th>지금</th><th>어긋나는 점</th><th>고칠 방법</th></tr><tr><td><code>answer()</code> 886줄 <code>if (kind === &#x27;no&#x27;) S.queue.push(cur);</code></td><td>몰라요 단어를 이번 회독 큐 맨 뒤로</td><td><b>빛나님이 지적한 바로 그 줄.</b> 몰라요 단어가 다시 나와 회독이 안 끝난다</td><td>이 줄 삭제. 몰라요도 <code>shift()</code> 만 하고 다음 단어로</td></tr><tr><td><code>answer()</code> 890줄 <code>mainBar</code> 폭 <code>S.ok / TOTAL</code></td><td>맞힌 수 기준</td><td>몰라요를 누르면 바가 안 찬다</td><td><code>(S.ok + S.wrong) / TOTAL</code></td></tr><tr><td><code>answer()</code> 896~897줄</td><td>큐가 비면 <code>completeRound()</code></td><td>복습 중에도 회독을 올려 버림(복습 모드가 없음)</td><td>복습 표시(<code>S.review</code>)가 켜져 있으면 <code>completeRound()</code> 대신 완료 화면으로 돌아가기. 복습 중에는 <code>K_ANS</code> 와 <code>st.wr</code> 을 쓰지 않고 <code>st.ok / st.no</code> 만 올림</td></tr><tr><td><code>renderCard()</code> 777줄 <code>n = S.ok + 1</code></td><td>맞힌 수 기준 위치</td><td>몰라요 뒤에도 「01 / 20」 에 머묾</td><td><code>S.ok + S.wrong + 1</code></td></tr><tr><td><code>renderCard()</code> 787줄 <code>seen + 1</code> (카드가 뜰 때)</td><td>화면에 뜨면 +1</td><td>A안 의견 갈림 2번 그대로(답할 때 +1)</td><td><code>answer()</code> 로 옮김</td></tr><tr><td><code>startRound()</code> 924줄 <code>get(K_ANS(w)) !== &#x27;ok&#x27;</code></td><td>「아직 안 맞힌 단어」를 큐로</td><td>회독 중간에 나갔다 들어오면 <b>이미 몰라요 한 단어가 다시 나온다</b></td><td><code>!get(K_ANS(w))</code> — 아직 판정 안 한 단어만</td></tr><tr><td><code>startRound()</code> 925줄 <code>if (S.ok === 0)</code></td><td>맞힌 단어 0개일 때만 지난 회독 오답 먼저</td><td>판정은 했지만 다 틀린 경우에도 정렬됨 → 기준이 흐림</td><td>판정 0개(<code>S.ok + S.wrong === 0</code>)일 때 정렬. 사실 정렬은 늘 해도 무해</td></tr><tr><td><code>completeRound()</code> 904줄 <code>WORDS.forEach(w =&gt; del(K_ANS(w)))</code></td><td>완료 즉시 이번 회독 판정 기록을 지움</td><td>그 뒤에는 「이번 회독 틀린 단어」 목록을 만들 근거가 <code>st.wr</code> 밖에 없음</td><td>지워도 되지만 복습 목록은 <code>statOf(w).wr === finished</code> 로 만든다</td></tr><tr><td><code>completeRound()</code> 910줄 <code>doneSub</code> 「…모두 맞혔어요」</td><td>다 맞혀야 끝나는 전제</td><td>틀린 단어가 있어도 끝난다</td><td>「맞힘 n · 틀림 n」 문구로</td></tr><tr><td><code>completeRound()</code> 911~913줄 숫자 칸</td><td>틀림(<code>wrongRd</code>)·누적 회독·<b>누계</b> 정답률</td><td>이번 회독 결과가 아님</td><td>맞힘·틀림·<b>이번 회독</b> 정답률(<code>ok/(ok+wrong)</code>, <code>totals()</code> 를 부르기 전 <code>S.ok S.wrong</code> 사용)</td></tr><tr><td><code>doneScreen</code> 644~645줄 단추</td><td>「n회독 시작하기」 하나</td><td>두 갈래가 없음</td><td>「틀린 단어만 복습하기」 단추 추가 → <code>S.review = true; S.queue = 틀린 단어; renderCard()</code>. 끝나면 <code>show(&#x27;doneScreen&#x27;)</code></td></tr><tr><td><code>startRound()</code> 929줄 <code>if (!S.queue.length) { completeRound(); }</code></td><td>큐가 비면 회독 완료</td><td>정정 후에도 맞다(다 판정했으면 완료)</td><td>그대로</td></tr><tr><td>첫 화면 755~763줄 링·<code>resumeLabel</code> (<code>S.ok</code>)</td><td>맞힌 수</td><td>몰라요만 누르고 나가면 「바로 시작하기」로 보임</td><td><code>S.ok + S.wrong</code></td></tr></table></div>
+<hr>
+<h2>5. 검수 기준 — A안 1·2번을 이것으로 교체 (나머지 3~12번은 A안 그대로)</h2>
+<ul>
+<li style="list-style:none">1. <input type="checkbox"> 아이폰 사파리 <code>#/vocab/n3</code>: 「몰라요」를 3개 섞어 20개를 판정 → 20번째에서 바로 「1회독 완료」. <b>몰라요 단어가 같은 회독에서 다시 나오지 않는다.</b> 진행 바는 몰라요를 눌러도 찬다.</li>
+<li style="list-style:none">2. <input type="checkbox"> 완료 화면에 「맞힘 17 · 틀림 3」, 단추 「틀린 단어만 복습하기 (3개)」와 「2회독 시작하기」.</li>
+<li style="list-style:none">2-1. <input type="checkbox"> 「복습」 → 3개만 나오고 머리줄은 「1회독 복습」 → 끝나면 다시 「1회독 완료」 화면 + 「복습 3개 중 n개 맞힘」. 첫 화면 회독 수는 여전히 2회독째(복습으로 안 오름).</li>
+<li style="list-style:none">2-2. <input type="checkbox"> 「2회독 시작하기」 → 첫 3장이 그 3개이고 「지난 회독 틀림」 배지.</li>
+<li style="list-style:none">2-3. <input type="checkbox"> 완료 화면에서 앱을 닫고 다시 <code>#/vocab/n3</code> → 완료 화면이 다시 보인다(복습 기회 유지).</li>
+</ul>
+<hr>
+<h2>부록 — 이번에 하지 않은 것 / 확인하지 못한 것</h2>
+<ul>
+<li>코드는 고치지 않았으므로 위 함수 설계는 <b>실행해서 확인하지 않았다.</b> 구현할 때 A안 0단계 <code>answer()</code> 9칸 작업과 같이 넣는 것이 가장 작다(같은 함수).</li>
+<li>빛나님 기기에 phase 2 진행 중 기록이 실제로 있는지는 보지 못했다(기기 안 저장소).</li>
+<li>「복습 판정을 정답률에 넣을지」는 클로드가 「넣는다」로 정해 두었다(1-2). 바꾸려면 한 줄.</li>
+</ul>
+</main></body></html>
