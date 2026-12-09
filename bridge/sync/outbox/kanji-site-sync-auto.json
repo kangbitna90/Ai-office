@@ -2,258 +2,36 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 43개 파일 (kanji_site 03438aa)",
+  "title": "PC 폴더 자동 동기화 — 3개 파일 (kanji_site 62301fc)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "03438aaf814ac610c45ec7ad30ca51ff29c839c3",
-    "short": "03438aa",
-    "message": "N5 단어 21개를 기존 한자 표기와 겹치지 않는 새 단어로 교체(피망·레타스·콜로케 등), 음성 42개 추가·21개 정리",
-    "date": "2026-12-08T20:38:47Z"
+    "sha": "62301fc47de49dc144dbeeef98f65b817da13e30",
+    "short": "62301fc",
+    "message": "心 연상 그림을 진한 획(v3) 실제 심장 그림으로 교체, 설명·버전 갱신",
+    "date": "2026-12-09T03:56:38Z"
   },
   "written": [
     {
-      "rel": "audio/14/14lz2p2g19p22.mp3",
-      "status": "added",
-      "bytes": 18720
-    },
-    {
-      "rel": "audio/17/17jgsxfgumalz.mp3",
-      "status": "added",
-      "bytes": 19872
-    },
-    {
-      "rel": "audio/14/14odabv56cqd7.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/11/11pufy6y8bcx2.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/1e/1e54mvu9ltzgf.mp3",
-      "status": "added",
-      "bytes": 17856
-    },
-    {
-      "rel": "audio/1t/1tikglv3zn02v.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/1o/1o3jreh0vf4ap.mp3",
-      "status": "added",
-      "bytes": 19008
-    },
-    {
-      "rel": "audio/1v/1v6j5dc6ze5ua.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/1v/1vhwfhp55l2pu.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/1w/1wpt9nk5bjnse.mp3",
-      "status": "added",
-      "bytes": 22464
-    },
-    {
-      "rel": "audio/1w/1wwu907d9opl5.mp3",
-      "status": "added",
-      "bytes": 21312
-    },
-    {
-      "rel": "audio/1z/1zrdix4vzuuii.mp3",
-      "status": "added",
-      "bytes": 17280
-    },
-    {
-      "rel": "audio/22/2284wf80fpefn.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/26/26d225tls7pal.mp3",
-      "status": "added",
-      "bytes": 17712
-    },
-    {
-      "rel": "audio/28/28orl2ot0k6x3.mp3",
-      "status": "added",
-      "bytes": 16272
-    },
-    {
-      "rel": "audio/2a/2afvtvbj431fq.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/2b/2benn05tqxre.mp3",
-      "status": "added",
-      "bytes": 15408
-    },
-    {
-      "rel": "audio/2d/2drzv17ioz5fb.mp3",
-      "status": "added",
-      "bytes": 19152
-    },
-    {
-      "rel": "audio/2h/2hbvy1202g066.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/2h/2hfhywqn357e.mp3",
-      "status": "added",
-      "bytes": 18576
-    },
-    {
-      "rel": "audio/2o/2o92qo0u8anbi.mp3",
-      "status": "added",
-      "bytes": 19008
-    },
-    {
-      "rel": "audio/2q/2qs51kknttixg.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/2l/2l7znoyfrxjyo.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/32/32gozr9fmynln.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/36/361fc0z9puhao.mp3",
-      "status": "added",
-      "bytes": 21168
-    },
-    {
-      "rel": "audio/33/33iffxd9waava.mp3",
-      "status": "added",
-      "bytes": 19008
-    },
-    {
-      "rel": "audio/39/3938rgdcadc3e.mp3",
-      "status": "added",
-      "bytes": 22464
-    },
-    {
-      "rel": "audio/39/39pke0knnvn0y.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/3i/3iskefe5orv6a.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/3k/3ky77mf54y0en.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/3h/3h11zepe4vdvc.mp3",
-      "status": "added",
-      "bytes": 16992
-    },
-    {
-      "rel": "audio/3r/3ri5r631x6x4s.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/3u/3uwhqjj3vz028.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/5v/5vfl8fkzee45.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/8h/8h8zsjk7m1gw.mp3",
-      "status": "added",
-      "bytes": 20448
-    },
-    {
-      "rel": "audio/c3/c3hy3ayaz78t.mp3",
-      "status": "added",
-      "bytes": 20160
-    },
-    {
-      "rel": "audio/ib/ibpio2eu0r6x.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/kr/krv53t298jeb.mp3",
-      "status": "added",
-      "bytes": 21312
-    },
-    {
-      "rel": "audio/og/ogcs551vvnzz.mp3",
-      "status": "added",
-      "bytes": 16992
-    },
-    {
-      "rel": "audio/jc/jc4c7jbpkll7.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/qw/qw218na8e3wm.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "audio/rd/rdm7vsxnhxkj.mp3",
-      "status": "added",
-      "bytes": 11232
-    },
-    {
-      "rel": "data/vocab/n5.js",
+      "rel": "index.html",
       "status": "updated",
-      "bytes": 190180
+      "bytes": 3516
+    },
+    {
+      "rel": "img/5fc3.webp",
+      "status": "updated",
+      "bytes": 12860
+    },
+    {
+      "rel": "data/pics.js",
+      "status": "updated",
+      "bytes": 224728
     }
   ],
-  "removedUpstream": [
-    "audio/1b/1boe4lrq71a51.mp3",
-    "audio/1i/1iivy0z6wnn2u.mp3",
-    "audio/1o/1o5i5try6m76p.mp3",
-    "audio/1w/1wwgd2zea3k5u.mp3",
-    "audio/2o/2omikynh6yhnp.mp3",
-    "audio/2r/2rv14zas50qfz.mp3",
-    "audio/2u/2uojy6anw3qja.mp3",
-    "audio/35/35hnt8ggw0jmg.mp3",
-    "audio/37/37nnc8c6n0d3q.mp3",
-    "audio/3j/3juktmjhbs6q.mp3",
-    "audio/3o/3ox7rhdaapzzi.mp3",
-    "audio/73/73dj7zlz9tcu.mp3",
-    "audio/7x/7x4a3jjkmfst.mp3",
-    "audio/c2/c2xenla855lw.mp3",
-    "audio/cz/czisjls8sqs9.mp3",
-    "audio/g5/g5oh1917iqcp.mp3",
-    "audio/gj/gj8u20u344l2.mp3",
-    "audio/jf/jf3llp5x4881.mp3",
-    "audio/uh/uh4qpqvkbbvv.mp3",
-    "audio/ul/ul5pd2u64xfk.mp3",
-    "audio/ze/zejxjlv2ji19.mp3"
-  ],
+  "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-08T20:45:00.072Z",
-  "body": "**결과**: 43개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,547개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `03438aa` — N5 단어 21개를 기존 한자 표기와 겹치지 않는 새 단어로 교체(피망·레타스·콜로케 등), 음성 42개 추가·21개 정리 (26. 12. 9. 오전 5:38)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `46f0d78`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 7.5초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `audio/14/14lz2p2g19p22.mp3` | 새로 받음 | 18.3KB |\n| 2 | `audio/17/17jgsxfgumalz.mp3` | 새로 받음 | 19.4KB |\n| 3 | `audio/14/14odabv56cqd7.mp3` | 새로 받음 | 11.0KB |\n| 4 | `audio/11/11pufy6y8bcx2.mp3` | 새로 받음 | 11.0KB |\n| 5 | `audio/1e/1e54mvu9ltzgf.mp3` | 새로 받음 | 17.4KB |\n| 6 | `audio/1t/1tikglv3zn02v.mp3` | 새로 받음 | 11.0KB |\n| 7 | `audio/1o/1o3jreh0vf4ap.mp3` | 새로 받음 | 18.6KB |\n| 8 | `audio/1v/1v6j5dc6ze5ua.mp3` | 새로 받음 | 11.0KB |\n| 9 | `audio/1v/1vhwfhp55l2pu.mp3` | 새로 받음 | 11.0KB |\n| 10 | `audio/1w/1wpt9nk5bjnse.mp3` | 새로 받음 | 21.9KB |\n| 11 | `audio/1w/1wwu907d9opl5.mp3` | 새로 받음 | 20.8KB |\n| 12 | `audio/1z/1zrdix4vzuuii.mp3` | 새로 받음 | 16.9KB |\n| 13 | `audio/22/2284wf80fpefn.mp3` | 새로 받음 | 11.0KB |\n| 14 | `audio/26/26d225tls7pal.mp3` | 새로 받음 | 17.3KB |\n| 15 | `audio/28/28orl2ot0k6x3.mp3` | 새로 받음 | 15.9KB |\n| 16 | `audio/2a/2afvtvbj431fq.mp3` | 새로 받음 | 11.0KB |\n| 17 | `audio/2b/2benn05tqxre.mp3` | 새로 받음 | 15.0KB |\n| 18 | `audio/2d/2drzv17ioz5fb.mp3` | 새로 받음 | 18.7KB |\n| 19 | `audio/2h/2hbvy1202g066.mp3` | 새로 받음 | 11.0KB |\n| 20 | `audio/2h/2hfhywqn357e.mp3` | 새로 받음 | 18.1KB |\n| 21 | `audio/2o/2o92qo0u8anbi.mp3` | 새로 받음 | 18.6KB |\n| 22 | `audio/2q/2qs51kknttixg.mp3` | 새로 받음 | 11.0KB |\n| 23 | `audio/2l/2l7znoyfrxjyo.mp3` | 새로 받음 | 11.0KB |\n| 24 | `audio/32/32gozr9fmynln.mp3` | 새로 받음 | 11.0KB |\n| 25 | `audio/36/361fc0z9puhao.mp3` | 새로 받음 | 20.7KB |\n| 26 | `audio/33/33iffxd9waava.mp3` | 새로 받음 | 18.6KB |\n| 27 | `audio/39/3938rgdcadc3e.mp3` | 새로 받음 | 21.9KB |\n| 28 | `audio/39/39pke0knnvn0y.mp3` | 새로 받음 | 11.0KB |\n| 29 | `audio/3i/3iskefe5orv6a.mp3` | 새로 받음 | 11.0KB |\n| 30 | `audio/3k/3ky77mf54y0en.mp3` | 새로 받음 | 11.0KB |\n| 31 | `audio/3h/3h11zepe4vdvc.mp3` | 새로 받음 | 16.6KB |\n| 32 | `audio/3r/3ri5r631x6x4s.mp3` | 새로 받음 | 11.0KB |\n| 33 | `audio/3u/3uwhqjj3vz028.mp3` | 새로 받음 | 11.0KB |\n| 34 | `audio/5v/5vfl8fkzee45.mp3` | 새로 받음 | 11.0KB |\n| 35 | `audio/8h/8h8zsjk7m1gw.mp3` | 새로 받음 | 20.0KB |\n| 36 | `audio/c3/c3hy3ayaz78t.mp3` | 새로 받음 | 19.7KB |\n| 37 | `audio/ib/ibpio2eu0r6x.mp3` | 새로 받음 | 11.0KB |\n| 38 | `audio/kr/krv53t298jeb.mp3` | 새로 받음 | 20.8KB |\n| 39 | `audio/og/ogcs551vvnzz.mp3` | 새로 받음 | 16.6KB |\n| 40 | `audio/jc/jc4c7jbpkll7.mp3` | 새로 받음 | 11.0KB |\n| 41 | `audio/qw/qw218na8e3wm.mp3` | 새로 받음 | 11.0KB |\n| 42 | `audio/rd/rdm7vsxnhxkj.mp3` | 새로 받음 | 11.0KB |\n| 43 | `data/vocab/n5.js` | 덮어씀 | 185.7KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일 21개는 PC 에서 지우지 않고 그대로 두었습니다: `audio/1b/1boe4lrq71a51.mp3` · `audio/1i/1iivy0z6wnn2u.mp3` · `audio/1o/1o5i5try6m76p.mp3` · `audio/1w/1wwgd2zea3k5u.mp3` · `audio/2o/2omikynh6yhnp.mp3` · `audio/2r/2rv14zas50qfz.mp3` · `audio/2u/2uojy6anw3qja.mp3` · `audio/35/35hnt8ggw0jmg.mp3` · `audio/37/37nnc8c6n0d3q.mp3` · `audio/3j/3juktmjhbs6q.mp3` …\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261209-054456` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-09T04:04:57.733Z",
+  "body": "**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,587개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `62301fc` — 心 연상 그림을 진한 획(v3) 실제 심장 그림으로 교체, 설명·버전 갱신 (26. 12. 9. 오후 12:56)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `03438aa`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 3.4초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.4KB |\n| 2 | `img/5fc3.webp` | 덮어씀 | 12.6KB |\n| 3 | `data/pics.js` | 덮어씀 | 219.5KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261209-130457` 에 남겨 두었습니다\n"
 }
