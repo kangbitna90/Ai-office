@@ -1,0 +1,730 @@
+[
+  {
+    "char": "あ",
+    "ko": "아",
+    "ro": "a",
+    "hash": "16hd2n4ngo4wh",
+    "path": "audio/16/16hd2n4ngo4wh.mp3"
+  },
+  {
+    "char": "い",
+    "ko": "이",
+    "ro": "i",
+    "hash": "16hd3f6vac8xj",
+    "path": "audio/16/16hd3f6vac8xj.mp3"
+  },
+  {
+    "char": "う",
+    "ko": "우",
+    "ro": "u",
+    "hash": "16hd479340cyl",
+    "path": "audio/16/16hd479340cyl.mp3"
+  },
+  {
+    "char": "え",
+    "ko": "에",
+    "ro": "e",
+    "hash": "16hcyqtkcbkr7",
+    "path": "audio/16/16hcyqtkcbkr7.mp3"
+  },
+  {
+    "char": "お",
+    "ko": "오",
+    "ro": "o",
+    "hash": "16hczivs5zos9",
+    "path": "audio/16/16hczivs5zos9.mp3"
+  },
+  {
+    "char": "か",
+    "ko": "카",
+    "ro": "ka",
+    "hash": "16hcz4uo95mrq",
+    "path": "audio/16/16hcz4uo95mrq.mp3"
+  },
+  {
+    "char": "き",
+    "ko": "키",
+    "ro": "ki",
+    "hash": "16hczwww2tqss",
+    "path": "audio/16/16hczwww2tqss.mp3"
+  },
+  {
+    "char": "く",
+    "ko": "쿠",
+    "ro": "ku",
+    "hash": "16hd0oz3whutu",
+    "path": "audio/16/16hd0oz3whutu.mp3"
+  },
+  {
+    "char": "け",
+    "ko": "케",
+    "ro": "ke",
+    "hash": "16hd7pj2biv3c",
+    "path": "audio/16/16hd7pj2biv3c.mp3"
+  },
+  {
+    "char": "こ",
+    "ko": "코",
+    "ro": "ko",
+    "hash": "16hd8hla56z4e",
+    "path": "audio/16/16hd8hla56z4e.mp3"
+  },
+  {
+    "char": "さ",
+    "ko": "사",
+    "ro": "sa",
+    "hash": "16hd99nhyv35g",
+    "path": "audio/16/16hd99nhyv35g.mp3"
+  },
+  {
+    "char": "し",
+    "ko": "시",
+    "ro": "shi",
+    "hash": "16hda1ppsj76i",
+    "path": "audio/16/16hda1ppsj76i.mp3"
+  },
+  {
+    "char": "す",
+    "ko": "스",
+    "ro": "su",
+    "hash": "16hd4la70uez4",
+    "path": "audio/16/16hd4la70uez4.mp3"
+  },
+  {
+    "char": "せ",
+    "ko": "세",
+    "ro": "se",
+    "hash": "16hd5dceuij06",
+    "path": "audio/16/16hd5dceuij06.mp3"
+  },
+  {
+    "char": "そ",
+    "ko": "소",
+    "ro": "so",
+    "hash": "16hd65emo6n18",
+    "path": "audio/16/16hd65emo6n18.mp3"
+  },
+  {
+    "char": "た",
+    "ko": "타",
+    "ro": "ta",
+    "hash": "16hd6xguhur2a",
+    "path": "audio/16/16hd6xguhur2a.mp3"
+  },
+  {
+    "char": "ち",
+    "ko": "치",
+    "ro": "chi",
+    "hash": "16hcp01ujg6e0",
+    "path": "audio/16/16hcp01ujg6e0.mp3"
+  },
+  {
+    "char": "つ",
+    "ko": "츠",
+    "ro": "tsu",
+    "hash": "16hcqy7e3mggn",
+    "path": "audio/16/16hcqy7e3mggn.mp3"
+  },
+  {
+    "char": "て",
+    "ko": "테",
+    "ro": "te",
+    "hash": "16hcrq9lxakhp",
+    "path": "audio/16/16hcrq9lxakhp.mp3"
+  },
+  {
+    "char": "と",
+    "ko": "토",
+    "ro": "to",
+    "hash": "16hcm9u35lsab",
+    "path": "audio/16/16hcm9u35lsab.mp3"
+  },
+  {
+    "char": "な",
+    "ko": "나",
+    "ro": "na",
+    "hash": "16hcn1waz9wbd",
+    "path": "audio/16/16hcn1waz9wbd.mp3"
+  },
+  {
+    "char": "に",
+    "ko": "니",
+    "ro": "ni",
+    "hash": "16hcmnv72fuau",
+    "path": "audio/16/16hcmnv72fuau.mp3"
+  },
+  {
+    "char": "ぬ",
+    "ko": "누",
+    "ro": "nu",
+    "hash": "16hcntyisy0cf",
+    "path": "audio/16/16hcntyisy0cf.mp3"
+  },
+  {
+    "char": "ね",
+    "ko": "네",
+    "ro": "ne",
+    "hash": "16hcnfxew3ybw",
+    "path": "audio/16/16hcnfxew3ybw.mp3"
+  },
+  {
+    "char": "の",
+    "ko": "노",
+    "ro": "no",
+    "hash": "16hcom0qmm4dh",
+    "path": "audio/16/16hcom0qmm4dh.mp3"
+  },
+  {
+    "char": "は",
+    "ko": "하",
+    "ro": "ha",
+    "hash": "16hco7zmps2cy",
+    "path": "audio/16/16hco7zmps2cy.mp3"
+  },
+  {
+    "char": "ひ",
+    "ko": "히",
+    "ro": "hi",
+    "hash": "16hcwemwvb8o1",
+    "path": "audio/16/16hcwemwvb8o1.mp3"
+  },
+  {
+    "char": "ふ",
+    "ko": "후",
+    "ro": "fu",
+    "hash": "16hcwso0s5aok",
+    "path": "audio/16/16hcwso0s5aok.mp3"
+  },
+  {
+    "char": "へ",
+    "ko": "헤",
+    "ro": "he",
+    "hash": "16hcsibtqyoir",
+    "path": "audio/16/16hcsibtqyoir.mp3"
+  },
+  {
+    "char": "ほ",
+    "ko": "호",
+    "ro": "ho",
+    "hash": "16hcswcxnsqja",
+    "path": "audio/16/16hcswcxnsqja.mp3"
+  },
+  {
+    "char": "ま",
+    "ko": "마",
+    "ro": "ma",
+    "hash": "16hcuuih7z0lx",
+    "path": "audio/16/16hcuuih7z0lx.mp3"
+  },
+  {
+    "char": "み",
+    "ko": "미",
+    "ro": "mi",
+    "hash": "16hcughdb4yle",
+    "path": "audio/16/16hcughdb4yle.mp3"
+  },
+  {
+    "char": "む",
+    "ko": "무",
+    "ro": "mu",
+    "hash": "16gksmot4a4mo",
+    "path": "audio/16/16gksmot4a4mo.mp3"
+  },
+  {
+    "char": "め",
+    "ko": "메",
+    "ro": "me",
+    "hash": "16gkt0px146n7",
+    "path": "audio/16/16gkt0px146n7.mp3"
+  },
+  {
+    "char": "も",
+    "ko": "모",
+    "ro": "mo",
+    "hash": "16gkter0xy8nq",
+    "path": "audio/16/16gkter0xy8nq.mp3"
+  },
+  {
+    "char": "や",
+    "ko": "야",
+    "ro": "ya",
+    "hash": "16gku6t8rmcos",
+    "path": "audio/16/16gku6t8rmcos.mp3"
+  },
+  {
+    "char": "ゆ",
+    "ko": "유",
+    "ro": "yu",
+    "hash": "16gkuyvglagpu",
+    "path": "audio/16/16gkuyvglagpu.mp3"
+  },
+  {
+    "char": "よ",
+    "ko": "요",
+    "ro": "yo",
+    "hash": "16gkvqxoeykqw",
+    "path": "audio/16/16gkvqxoeykqw.mp3"
+  },
+  {
+    "char": "ら",
+    "ko": "라",
+    "ro": "ra",
+    "hash": "16gkw4ysbsmrf",
+    "path": "audio/16/16gkw4ysbsmrf.mp3"
+  },
+  {
+    "char": "り",
+    "ko": "리",
+    "ro": "ri",
+    "hash": "16gkwizw8mory",
+    "path": "audio/16/16gkwizw8mory.mp3"
+  },
+  {
+    "char": "る",
+    "ko": "루",
+    "ro": "ru",
+    "hash": "16gkwx105gqsh",
+    "path": "audio/16/16gkwx105gqsh.mp3"
+  },
+  {
+    "char": "れ",
+    "ko": "레",
+    "ro": "re",
+    "hash": "16gkxb242ast0",
+    "path": "audio/16/16gkxb242ast0.mp3"
+  },
+  {
+    "char": "ろ",
+    "ko": "로",
+    "ro": "ro",
+    "hash": "16gkxp37z4utj",
+    "path": "audio/16/16gkxp37z4utj.mp3"
+  },
+  {
+    "char": "わ",
+    "ko": "와",
+    "ro": "wa",
+    "hash": "16gkyh5fssyul",
+    "path": "audio/16/16gkyh5fssyul.mp3"
+  },
+  {
+    "char": "を",
+    "ko": "오",
+    "ro": "o (wo)",
+    "hash": "16gkn69aclcfa",
+    "path": "audio/16/16gkn69aclcfa.mp3"
+  },
+  {
+    "char": "ん",
+    "ko": "응",
+    "ro": "n",
+    "hash": "16gknkae9feft",
+    "path": "audio/16/16gknkae9feft.mp3"
+  },
+  {
+    "char": "が",
+    "ko": "가",
+    "ro": "ga",
+    "hash": "16hd0axzznstb",
+    "path": "audio/16/16hd0axzznstb.mp3"
+  },
+  {
+    "char": "ぎ",
+    "ko": "기",
+    "ro": "gi",
+    "hash": "16hd1307tbwud",
+    "path": "audio/16/16hd1307tbwud.mp3"
+  },
+  {
+    "char": "ぐ",
+    "ko": "구",
+    "ro": "gu",
+    "hash": "16hd83k68cx3v",
+    "path": "audio/16/16hd83k68cx3v.mp3"
+  },
+  {
+    "char": "げ",
+    "ko": "게",
+    "ro": "ge",
+    "hash": "16hd8vme2114x",
+    "path": "audio/16/16hd8vme2114x.mp3"
+  },
+  {
+    "char": "ご",
+    "ko": "고",
+    "ro": "go",
+    "hash": "16hd9nolvp55z",
+    "path": "audio/16/16hd9nolvp55z.mp3"
+  },
+  {
+    "char": "ざ",
+    "ko": "자",
+    "ro": "za",
+    "hash": "16hdafqtpd971",
+    "path": "audio/16/16hdafqtpd971.mp3"
+  },
+  {
+    "char": "じ",
+    "ko": "지",
+    "ro": "ji",
+    "hash": "16hd4zbaxogzn",
+    "path": "audio/16/16hd4zbaxogzn.mp3"
+  },
+  {
+    "char": "ず",
+    "ko": "즈",
+    "ro": "zu",
+    "hash": "16hd5rdircl0p",
+    "path": "audio/16/16hd5rdircl0p.mp3"
+  },
+  {
+    "char": "ぜ",
+    "ko": "제",
+    "ro": "ze",
+    "hash": "16hd6jfql0p1r",
+    "path": "audio/16/16hd6jfql0p1r.mp3"
+  },
+  {
+    "char": "ぞ",
+    "ko": "조",
+    "ro": "zo",
+    "hash": "16hd7bhyeot2t",
+    "path": "audio/16/16hd7bhyeot2t.mp3"
+  },
+  {
+    "char": "だ",
+    "ko": "다",
+    "ro": "da",
+    "hash": "16hcpe2yga8ej",
+    "path": "audio/16/16hcpe2yga8ej.mp3"
+  },
+  {
+    "char": "ぢ",
+    "ko": "지",
+    "ro": "ji (di)",
+    "hash": "16hcq6569ycfl",
+    "path": "audio/16/16hcq6569ycfl.mp3"
+  },
+  {
+    "char": "づ",
+    "ko": "즈",
+    "ro": "zu (du)",
+    "hash": "16hcqk6a6seg4",
+    "path": "audio/16/16hcqk6a6seg4.mp3"
+  },
+  {
+    "char": "で",
+    "ko": "데",
+    "ro": "de",
+    "hash": "16hcrc8i0gih6",
+    "path": "audio/16/16hcrc8i0gih6.mp3"
+  },
+  {
+    "char": "ど",
+    "ko": "도",
+    "ro": "do",
+    "hash": "16hclvsz8rq9s",
+    "path": "audio/16/16hclvsz8rq9s.mp3"
+  },
+  {
+    "char": "ば",
+    "ko": "바",
+    "ro": "ba",
+    "hash": "16hcvmkp1n4mz",
+    "path": "audio/16/16hcvmkp1n4mz.mp3"
+  },
+  {
+    "char": "び",
+    "ko": "비",
+    "ro": "bi",
+    "hash": "16hcw0lsyh6ni",
+    "path": "audio/16/16hcw0lsyh6ni.mp3"
+  },
+  {
+    "char": "ぶ",
+    "ko": "부",
+    "ro": "bu",
+    "hash": "16hcxyrcingq5",
+    "path": "audio/16/16hcxyrcingq5.mp3"
+  },
+  {
+    "char": "べ",
+    "ko": "베",
+    "ro": "be",
+    "hash": "16hcs4apu4mi8",
+    "path": "audio/16/16hcs4apu4mi8.mp3"
+  },
+  {
+    "char": "ぼ",
+    "ko": "보",
+    "ro": "bo",
+    "hash": "16hcu2g9eawkv",
+    "path": "audio/16/16hcu2g9eawkv.mp3"
+  },
+  {
+    "char": "ぱ",
+    "ko": "파",
+    "ro": "pa",
+    "hash": "16hcv8jl4t2mg",
+    "path": "audio/16/16hcv8jl4t2mg.mp3"
+  },
+  {
+    "char": "ぴ",
+    "ko": "피",
+    "ro": "pi",
+    "hash": "16hcx6p4ozcp3",
+    "path": "audio/16/16hcx6p4ozcp3.mp3"
+  },
+  {
+    "char": "ぷ",
+    "ko": "푸",
+    "ro": "pu",
+    "hash": "16hcxkq8ltepm",
+    "path": "audio/16/16hcxkq8ltepm.mp3"
+  },
+  {
+    "char": "ぺ",
+    "ko": "페",
+    "ro": "pe",
+    "hash": "16hctae1kmsjt",
+    "path": "audio/16/16hctae1kmsjt.mp3"
+  },
+  {
+    "char": "ぽ",
+    "ko": "포",
+    "ro": "po",
+    "hash": "16hctof5hgukc",
+    "path": "audio/16/16hctof5hgukc.mp3"
+  },
+  {
+    "char": "きゃ",
+    "ko": "캬",
+    "ro": "kya",
+    "hash": "1gzl7b45ev1my",
+    "path": "audio/1g/1gzl7b45ev1my.mp3"
+  },
+  {
+    "char": "きゅ",
+    "ko": "큐",
+    "ro": "kyu",
+    "hash": "1gzl4yxhxupjs",
+    "path": "audio/1g/1gzl4yxhxupjs.mp3"
+  },
+  {
+    "char": "きょ",
+    "ko": "쿄",
+    "ro": "kyo",
+    "hash": "1gzl5qzpritku",
+    "path": "audio/1g/1gzl5qzpritku.mp3"
+  },
+  {
+    "char": "しゃ",
+    "ko": "샤",
+    "ro": "sha",
+    "hash": "2iy9o7c0r4hk8",
+    "path": "audio/2i/2iy9o7c0r4hk8.mp3"
+  },
+  {
+    "char": "しゅ",
+    "ko": "슈",
+    "ro": "shu",
+    "hash": "2iy9qjio84tne",
+    "path": "audio/2i/2iy9qjio84tne.mp3"
+  },
+  {
+    "char": "しょ",
+    "ko": "쇼",
+    "ro": "sho",
+    "hash": "2iy9prggegpmc",
+    "path": "audio/2i/2iy9prggegpmc.mp3"
+  },
+  {
+    "char": "ちゃ",
+    "ko": "차",
+    "ro": "cha",
+    "hash": "2pclc133wlqlq",
+    "path": "audio/2p/2pclc133wlqlq.mp3"
+  },
+  {
+    "char": "ちゅ",
+    "ko": "추",
+    "ro": "chu",
+    "hash": "2pclct5bq9ums",
+    "path": "audio/2p/2pclct5bq9ums.mp3"
+  },
+  {
+    "char": "ちょ",
+    "ko": "초",
+    "ro": "cho",
+    "hash": "2pcldl7jjxynu",
+    "path": "audio/2p/2pcldl7jjxynu.mp3"
+  },
+  {
+    "char": "にゃ",
+    "ko": "냐",
+    "ro": "nya",
+    "hash": "3snjj5gptbg30",
+    "path": "audio/3s/3snjj5gptbg30.mp3"
+  },
+  {
+    "char": "にゅ",
+    "ko": "뉴",
+    "ro": "nyu",
+    "hash": "3snjidehznc1y",
+    "path": "audio/3s/3snjidehznc1y.mp3"
+  },
+  {
+    "char": "にょ",
+    "ko": "뇨",
+    "ro": "nyo",
+    "hash": "3snjhlca5z80w",
+    "path": "audio/3s/3snjhlca5z80w.mp3"
+  },
+  {
+    "char": "ひゃ",
+    "ko": "햐",
+    "ro": "hya",
+    "hash": "2dgpr1rryevx",
+    "path": "audio/2d/2dgpr1rryevx.mp3"
+  },
+  {
+    "char": "ひゅ",
+    "ko": "휴",
+    "ro": "hyu",
+    "hash": "2dgnev4ay2sr",
+    "path": "audio/2d/2dgnev4ay2sr.mp3"
+  },
+  {
+    "char": "ひょ",
+    "ko": "효",
+    "ro": "hyo",
+    "hash": "2dgo6xc4m6tt",
+    "path": "audio/2d/2dgo6xc4m6tt.mp3"
+  },
+  {
+    "char": "みゃ",
+    "ko": "먀",
+    "ro": "mya",
+    "hash": "1ucpyfty8j98g",
+    "path": "audio/1u/1ucpyfty8j98g.mp3"
+  },
+  {
+    "char": "みゅ",
+    "ko": "뮤",
+    "ro": "myu",
+    "hash": "1ucq0s0lpjlbm",
+    "path": "audio/1u/1ucq0s0lpjlbm.mp3"
+  },
+  {
+    "char": "みょ",
+    "ko": "묘",
+    "ro": "myo",
+    "hash": "1ucpzzydvvhak",
+    "path": "audio/1u/1ucpzzydvvhak.mp3"
+  },
+  {
+    "char": "りゃ",
+    "ko": "랴",
+    "ro": "rya",
+    "hash": "1tjn865c65qh0",
+    "path": "audio/1t/1tjn865c65qh0.mp3"
+  },
+  {
+    "char": "りゅ",
+    "ko": "류",
+    "ro": "ryu",
+    "hash": "1tjn7e34chmfy",
+    "path": "audio/1t/1tjn7e34chmfy.mp3"
+  },
+  {
+    "char": "りょ",
+    "ko": "료",
+    "ro": "ryo",
+    "hash": "1tjn6m0witiew",
+    "path": "audio/1t/1tjn6m0witiew.mp3"
+  },
+  {
+    "char": "ぎゃ",
+    "ko": "갸",
+    "ro": "gya",
+    "hash": "1aa4yaxjr6v6x",
+    "path": "audio/1a/1aa4yaxjr6v6x.mp3"
+  },
+  {
+    "char": "ぎゅ",
+    "ko": "규",
+    "ro": "gyu",
+    "hash": "1aa4z2zrkuz7z",
+    "path": "audio/1a/1aa4z2zrkuz7z.mp3"
+  },
+  {
+    "char": "ぎょ",
+    "ko": "교",
+    "ro": "gyo",
+    "hash": "1aa4zv1zej391",
+    "path": "audio/1a/1aa4zv1zej391.mp3"
+  },
+  {
+    "char": "じゃ",
+    "ko": "자",
+    "ro": "ja",
+    "hash": "1q9kaugx05fsv",
+    "path": "audio/1q/1q9kaugx05fsv.mp3"
+  },
+  {
+    "char": "じゅ",
+    "ko": "주",
+    "ro": "ju",
+    "hash": "1q9ka2ep6hbrt",
+    "path": "audio/1q/1q9ka2ep6hbrt.mp3"
+  },
+  {
+    "char": "じょ",
+    "ko": "조",
+    "ro": "jo",
+    "hash": "1q9k9achct7qr",
+    "path": "audio/1q/1q9k9achct7qr.mp3"
+  },
+  {
+    "char": "びゃ",
+    "ko": "뱌",
+    "ro": "bya",
+    "hash": "3v7tjptrof2v8",
+    "path": "audio/3v/3v7tjptrof2v8.mp3"
+  },
+  {
+    "char": "びゅ",
+    "ko": "뷰",
+    "ro": "byu",
+    "hash": "3v7tixrjuqyu6",
+    "path": "audio/3v/3v7tixrjuqyu6.mp3"
+  },
+  {
+    "char": "びょ",
+    "ko": "뵤",
+    "ro": "byo",
+    "hash": "3v7ti5pc12ut4",
+    "path": "audio/3v/3v7ti5pc12ut4.mp3"
+  },
+  {
+    "char": "ぴゃ",
+    "ko": "퍄",
+    "ro": "pya",
+    "hash": "3qfimyu19s1kb",
+    "path": "audio/3q/3qfimyu19s1kb.mp3"
+  },
+  {
+    "char": "ぴゅ",
+    "ko": "퓨",
+    "ro": "pyu",
+    "hash": "3qfipb0oqsdnh",
+    "path": "audio/3q/3qfipb0oqsdnh.mp3"
+  },
+  {
+    "char": "ぴょ",
+    "ko": "표",
+    "ro": "pyo",
+    "hash": "3qfioiygx49mf",
+    "path": "audio/3q/3qfioiygx49mf.mp3"
+  }
+]
