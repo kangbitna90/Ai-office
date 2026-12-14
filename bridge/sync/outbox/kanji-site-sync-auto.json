@@ -2,27 +2,22 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 5개 파일 (kanji_site f3314f7)",
+  "title": "PC 폴더 자동 동기화 — 3개 파일 (kanji_site 1848348)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "f3314f7b06d55b85c0bd1739edf761fc01cdc6ed",
-    "short": "f3314f7",
-    "message": "단어 회독 예문 후리가나 읽기 오류 19건 수정: お父さん·お母さん·中学生·改札口·この間·直に·何で/何でも/何とか·傾らか 등",
-    "date": "2026-12-14T17:24:44Z"
+    "sha": "18483481cb0c5d572f57c95ea83b085a2374f135",
+    "short": "1848348",
+    "message": "Merge pull request #23 from kangbitna90/claude/project-thread-c2ae0a",
+    "date": "2026-12-14T18:21:21Z"
   },
   "written": [
     {
-      "rel": "data/vocab/n4.js",
+      "rel": "data/vocab/n5.js",
       "status": "updated",
-      "bytes": 223289
-    },
-    {
-      "rel": "data/vocab/n3.js",
-      "status": "updated",
-      "bytes": 528656
+      "bytes": 190318
     },
     {
       "rel": "data/vocab/n2.js",
@@ -33,15 +28,10 @@
       "rel": "data/vocab/n1.js",
       "status": "updated",
       "bytes": 846241
-    },
-    {
-      "rel": "data/vocab/n5.js",
-      "status": "updated",
-      "bytes": 190315
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-14T17:34:03.494Z",
-  "body": "**결과**: 5개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,148개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `f3314f7` — 단어 회독 예문 후리가나 읽기 오류 19건 수정: お父さん·お母さん·中学生·改札口·この間·直に·何で/何でも/何とか·傾らか 등 (26. 12. 15. 오전 2:24)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `b2d76a9`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.4초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `data/vocab/n4.js` | 덮어씀 | 218.1KB |\n| 2 | `data/vocab/n3.js` | 덮어씀 | 516.3KB |\n| 3 | `data/vocab/n2.js` | 덮어씀 | 494.1KB |\n| 4 | `data/vocab/n1.js` | 덮어씀 | 826.4KB |\n| 5 | `data/vocab/n5.js` | 덮어씀 | 185.9KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261215-023402` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-14T18:24:03.488Z",
+  "body": "**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,150개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `1848348` — Merge pull request #23 from kangbitna90/claude/project-thread-c2ae0a (26. 12. 15. 오전 3:21)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `f3314f7`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.4초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `data/vocab/n5.js` | 덮어씀 | 185.9KB |\n| 2 | `data/vocab/n2.js` | 덮어씀 | 494.1KB |\n| 3 | `data/vocab/n1.js` | 덮어씀 | 826.4KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261215-032403` 에 남겨 두었습니다\n"
 }
