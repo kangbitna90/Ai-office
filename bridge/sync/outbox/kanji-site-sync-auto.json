@@ -2,36 +2,681 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 3개 파일 (kanji_site 1848348)",
+  "title": "PC 폴더 자동 동기화 — 132개 파일 (kanji_site 200cdc8)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "18483481cb0c5d572f57c95ea83b085a2374f135",
-    "short": "1848348",
-    "message": "Merge pull request #23 from kangbitna90/claude/project-thread-c2ae0a",
-    "date": "2026-12-14T18:21:21Z"
+    "sha": "200cdc811a3be062741256215af0155b0e88cf86",
+    "short": "200cdc8",
+    "message": "Merge pull request #24 from kangbitna90/fix/vocab-audio-kanji-readings-20261215",
+    "date": "2026-12-14T18:35:10Z"
   },
   "written": [
     {
-      "rel": "data/vocab/n5.js",
+      "rel": "audio/11/11ve36805jouo.mp3",
       "status": "updated",
-      "bytes": 190318
+      "bytes": 11180
     },
     {
-      "rel": "data/vocab/n2.js",
+      "rel": "audio/15/152xqtq14bjv2.mp3",
       "status": "updated",
-      "bytes": 505991
+      "bytes": 10988
     },
     {
-      "rel": "data/vocab/n1.js",
+      "rel": "audio/11/117vfyu4rew9i.mp3",
       "status": "updated",
-      "bytes": 846241
+      "bytes": 9068
+    },
+    {
+      "rel": "audio/10/10yl223kgkgst.mp3",
+      "status": "updated",
+      "bytes": 10028
+    },
+    {
+      "rel": "audio/15/1546pi9noiir7.mp3",
+      "status": "updated",
+      "bytes": 8876
+    },
+    {
+      "rel": "audio/15/1575e4ay6d8dh.mp3",
+      "status": "updated",
+      "bytes": 13484
+    },
+    {
+      "rel": "audio/18/187c89xlisc4w.mp3",
+      "status": "updated",
+      "bytes": 9836
+    },
+    {
+      "rel": "audio/18/18ewlq53g4zda.mp3",
+      "status": "updated",
+      "bytes": 13484
+    },
+    {
+      "rel": "audio/19/193fqzac9kf8l.mp3",
+      "status": "updated",
+      "bytes": 20204
+    },
+    {
+      "rel": "audio/19/192mf4sbaj7e.mp3",
+      "status": "updated",
+      "bytes": 9452
+    },
+    {
+      "rel": "audio/19/19h58ieib68d.mp3",
+      "status": "updated",
+      "bytes": 10412
+    },
+    {
+      "rel": "audio/18/18kekoykj6sy8.mp3",
+      "status": "updated",
+      "bytes": 17708
+    },
+    {
+      "rel": "audio/1e/1elam2t1sgo03.mp3",
+      "status": "updated",
+      "bytes": 12716
+    },
+    {
+      "rel": "audio/1a/1affhlao03c83.mp3",
+      "status": "updated",
+      "bytes": 13676
+    },
+    {
+      "rel": "audio/1c/1c3jrris8a60p.mp3",
+      "status": "updated",
+      "bytes": 13484
+    },
+    {
+      "rel": "audio/1f/1fablqm14it4e.mp3",
+      "status": "updated",
+      "bytes": 10028
+    },
+    {
+      "rel": "audio/1h/1hbirwheseirs.mp3",
+      "status": "updated",
+      "bytes": 6092
+    },
+    {
+      "rel": "audio/1i/1is3oemtlt3gs.mp3",
+      "status": "updated",
+      "bytes": 9356
+    },
+    {
+      "rel": "audio/1h/1hig5clfxboje.mp3",
+      "status": "updated",
+      "bytes": 7436
+    },
+    {
+      "rel": "audio/1i/1ivq1t505q2d4.mp3",
+      "status": "updated",
+      "bytes": 9452
+    },
+    {
+      "rel": "audio/1m/1mefc3pbvsra5.mp3",
+      "status": "updated",
+      "bytes": 16652
+    },
+    {
+      "rel": "audio/1j/1jpion483ad32.mp3",
+      "status": "updated",
+      "bytes": 14732
+    },
+    {
+      "rel": "audio/1k/1ky4o5gr1ifoc.mp3",
+      "status": "updated",
+      "bytes": 9068
+    },
+    {
+      "rel": "audio/1q/1q85tu1968v7e.mp3",
+      "status": "updated",
+      "bytes": 8396
+    },
+    {
+      "rel": "audio/1t/1tx02jeeioif8.mp3",
+      "status": "updated",
+      "bytes": 15116
+    },
+    {
+      "rel": "audio/1s/1sg9az8wqq0wr.mp3",
+      "status": "updated",
+      "bytes": 14540
+    },
+    {
+      "rel": "audio/1u/1u4wy8729z8eh.mp3",
+      "status": "updated",
+      "bytes": 10124
+    },
+    {
+      "rel": "audio/1v/1vnhu9vt4rnw7.mp3",
+      "status": "updated",
+      "bytes": 18380
+    },
+    {
+      "rel": "audio/1x/1x2pj159ot8bs.mp3",
+      "status": "updated",
+      "bytes": 12812
+    },
+    {
+      "rel": "audio/1x/1x9hqrepb3l1y.mp3",
+      "status": "updated",
+      "bytes": 13964
+    },
+    {
+      "rel": "audio/1y/1yso60nhkg7v4.mp3",
+      "status": "updated",
+      "bytes": 13580
+    },
+    {
+      "rel": "audio/1z/1zhv7htlid9fu.mp3",
+      "status": "updated",
+      "bytes": 16844
+    },
+    {
+      "rel": "audio/20/20l9t569oyshv.mp3",
+      "status": "updated",
+      "bytes": 6860
+    },
+    {
+      "rel": "audio/21/21tx3af3n90jj.mp3",
+      "status": "updated",
+      "bytes": 10892
+    },
+    {
+      "rel": "audio/23/23fvuamobpesp.mp3",
+      "status": "updated",
+      "bytes": 8972
+    },
+    {
+      "rel": "audio/23/2319v7oci84k1.mp3",
+      "status": "updated",
+      "bytes": 11276
+    },
+    {
+      "rel": "audio/24/24dundn5qqm1w.mp3",
+      "status": "updated",
+      "bytes": 14156
+    },
+    {
+      "rel": "audio/23/23l8ohdy0zz1v.mp3",
+      "status": "updated",
+      "bytes": 11660
+    },
+    {
+      "rel": "audio/28/281tsqtyq0vxi.mp3",
+      "status": "updated",
+      "bytes": 14924
+    },
+    {
+      "rel": "audio/27/27tch3ts7vebp.mp3",
+      "status": "updated",
+      "bytes": 12524
+    },
+    {
+      "rel": "audio/2a/2a2k85w3srws8.mp3",
+      "status": "updated",
+      "bytes": 14156
+    },
+    {
+      "rel": "audio/2a/2ah2ctlabcu72.mp3",
+      "status": "updated",
+      "bytes": 13868
+    },
+    {
+      "rel": "audio/2c/2c9nhyck8tfp5.mp3",
+      "status": "updated",
+      "bytes": 7436
+    },
+    {
+      "rel": "audio/2b/2b45vq0j8gbye.mp3",
+      "status": "updated",
+      "bytes": 15020
+    },
+    {
+      "rel": "audio/2c/2cggrr69smwi5.mp3",
+      "status": "updated",
+      "bytes": 8012
+    },
+    {
+      "rel": "audio/2d/2d9fyl7s7upsb.mp3",
+      "status": "updated",
+      "bytes": 15116
+    },
+    {
+      "rel": "audio/2e/2e5q1vp5uxs4j.mp3",
+      "status": "updated",
+      "bytes": 8876
+    },
+    {
+      "rel": "audio/2f/2fr9wasyoojiq.mp3",
+      "status": "updated",
+      "bytes": 13388
+    },
+    {
+      "rel": "audio/2g/2guqcpaktjmm5.mp3",
+      "status": "updated",
+      "bytes": 14540
+    },
+    {
+      "rel": "audio/2g/2gz8osozoam03.mp3",
+      "status": "updated",
+      "bytes": 8108
+    },
+    {
+      "rel": "audio/2i/2il88o18e3ikc.mp3",
+      "status": "updated",
+      "bytes": 18284
+    },
+    {
+      "rel": "audio/2j/2jdufmxnff4t8.mp3",
+      "status": "updated",
+      "bytes": 8204
+    },
+    {
+      "rel": "audio/2j/2jqddzneyne.mp3",
+      "status": "updated",
+      "bytes": 8300
+    },
+    {
+      "rel": "audio/2k/2kkzhjnz7vuqw.mp3",
+      "status": "updated",
+      "bytes": 18764
+    },
+    {
+      "rel": "audio/2l/2l1r21gy7m2uj.mp3",
+      "status": "updated",
+      "bytes": 8972
+    },
+    {
+      "rel": "audio/2l/2lm3q0kabd5v5.mp3",
+      "status": "updated",
+      "bytes": 14924
+    },
+    {
+      "rel": "audio/2m/2mk4sj6bv51pr.mp3",
+      "status": "updated",
+      "bytes": 17132
+    },
+    {
+      "rel": "audio/2o/2oehxmuyzthrm.mp3",
+      "status": "updated",
+      "bytes": 8780
+    },
+    {
+      "rel": "audio/2p/2prysm9ojffpk.mp3",
+      "status": "updated",
+      "bytes": 13676
+    },
+    {
+      "rel": "audio/2q/2qduy8wmaz4q6.mp3",
+      "status": "updated",
+      "bytes": 15692
+    },
+    {
+      "rel": "audio/2t/2t5koupvinu86.mp3",
+      "status": "updated",
+      "bytes": 10796
+    },
+    {
+      "rel": "audio/2t/2tfnpca3e2hrn.mp3",
+      "status": "updated",
+      "bytes": 7820
+    },
+    {
+      "rel": "audio/2x/2xqb7znb057et.mp3",
+      "status": "updated",
+      "bytes": 13868
+    },
+    {
+      "rel": "audio/2w/2wn5lk7r5t8i2.mp3",
+      "status": "updated",
+      "bytes": 14924
+    },
+    {
+      "rel": "audio/2y/2yzmwxiinpw8r.mp3",
+      "status": "updated",
+      "bytes": 12620
+    },
+    {
+      "rel": "audio/30/30mfmvb1uv4sy.mp3",
+      "status": "updated",
+      "bytes": 13676
+    },
+    {
+      "rel": "audio/31/31sqfzt1mas73.mp3",
+      "status": "updated",
+      "bytes": 7532
+    },
+    {
+      "rel": "audio/32/328j6rhcs7ko2.mp3",
+      "status": "updated",
+      "bytes": 13580
+    },
+    {
+      "rel": "audio/31/31wgrmd82l1de.mp3",
+      "status": "updated",
+      "bytes": 14828
+    },
+    {
+      "rel": "audio/32/32d41jccm6uc1.mp3",
+      "status": "updated",
+      "bytes": 11564
+    },
+    {
+      "rel": "audio/34/34wz5occu9prj.mp3",
+      "status": "updated",
+      "bytes": 10508
+    },
+    {
+      "rel": "audio/37/37xddcayqc56y.mp3",
+      "status": "updated",
+      "bytes": 9740
+    },
+    {
+      "rel": "audio/34/34e1f5oyy7msd.mp3",
+      "status": "updated",
+      "bytes": 14924
+    },
+    {
+      "rel": "audio/38/381fnk369m3zh.mp3",
+      "status": "updated",
+      "bytes": 15308
+    },
+    {
+      "rel": "audio/38/38uo1e2mvr3pn.mp3",
+      "status": "updated",
+      "bytes": 14924
+    },
+    {
+      "rel": "audio/38/389te420jxi6y.mp3",
+      "status": "updated",
+      "bytes": 10316
+    },
+    {
+      "rel": "audio/38/38x6ggx4xmt48.mp3",
+      "status": "updated",
+      "bytes": 11468
+    },
+    {
+      "rel": "audio/39/390c71fjdla35.mp3",
+      "status": "updated",
+      "bytes": 9932
+    },
+    {
+      "rel": "audio/3b/3b0ztkt7iejmn.mp3",
+      "status": "updated",
+      "bytes": 15020
+    },
+    {
+      "rel": "audio/3b/3b492nrvoulby.mp3",
+      "status": "updated",
+      "bytes": 8588
+    },
+    {
+      "rel": "audio/39/39olo150xhwxw.mp3",
+      "status": "updated",
+      "bytes": 16364
+    },
+    {
+      "rel": "audio/3b/3bmv3s6huc9ff.mp3",
+      "status": "updated",
+      "bytes": 14828
+    },
+    {
+      "rel": "audio/3b/3bosyvvggmfl6.mp3",
+      "status": "updated",
+      "bytes": 6956
+    },
+    {
+      "rel": "audio/3c/3comfnldsa491.mp3",
+      "status": "updated",
+      "bytes": 12620
+    },
+    {
+      "rel": "audio/3c/3c9xziayppcjf.mp3",
+      "status": "updated",
+      "bytes": 12620
+    },
+    {
+      "rel": "audio/3d/3dkqfjodtktym.mp3",
+      "status": "updated",
+      "bytes": 10316
+    },
+    {
+      "rel": "audio/3e/3e105ll12rgx1.mp3",
+      "status": "updated",
+      "bytes": 16748
+    },
+    {
+      "rel": "audio/3e/3ek2nw0p34csy.mp3",
+      "status": "updated",
+      "bytes": 15212
+    },
+    {
+      "rel": "audio/3e/3eniljx525doa.mp3",
+      "status": "updated",
+      "bytes": 16172
+    },
+    {
+      "rel": "audio/3i/3iavkdtodfozi.mp3",
+      "status": "updated",
+      "bytes": 12908
+    },
+    {
+      "rel": "audio/3j/3jtw5x3cyg4uq.mp3",
+      "status": "updated",
+      "bytes": 8108
+    },
+    {
+      "rel": "audio/3l/3lffsmdedt3in.mp3",
+      "status": "updated",
+      "bytes": 14636
+    },
+    {
+      "rel": "audio/3m/3ml2cjo2fbp0t.mp3",
+      "status": "updated",
+      "bytes": 21312
+    },
+    {
+      "rel": "audio/3n/3n3dkgali75hx.mp3",
+      "status": "updated",
+      "bytes": 12044
+    },
+    {
+      "rel": "audio/3o/3os9pf6d4tav4.mp3",
+      "status": "updated",
+      "bytes": 13388
+    },
+    {
+      "rel": "audio/3q/3q0h9ay9viebn.mp3",
+      "status": "updated",
+      "bytes": 9452
+    },
+    {
+      "rel": "audio/3q/3q1cc1fj7wkgo.mp3",
+      "status": "updated",
+      "bytes": 14732
+    },
+    {
+      "rel": "audio/3q/3q8ln9chxrfie.mp3",
+      "status": "updated",
+      "bytes": 20108
+    },
+    {
+      "rel": "audio/3s/3seetji6rf8ds.mp3",
+      "status": "updated",
+      "bytes": 13388
+    },
+    {
+      "rel": "audio/3u/3uqrl4r7a7bzr.mp3",
+      "status": "updated",
+      "bytes": 15020
+    },
+    {
+      "rel": "audio/3u/3uslj388b18uf.mp3",
+      "status": "updated",
+      "bytes": 15212
+    },
+    {
+      "rel": "audio/3v/3v8bo3o5wdu80.mp3",
+      "status": "updated",
+      "bytes": 14156
+    },
+    {
+      "rel": "audio/3v/3vemk5h8qhh0y.mp3",
+      "status": "updated",
+      "bytes": 16652
+    },
+    {
+      "rel": "audio/6b/6bcmn6v8ldjm.mp3",
+      "status": "updated",
+      "bytes": 16364
+    },
+    {
+      "rel": "audio/6h/6htqivus95pc.mp3",
+      "status": "updated",
+      "bytes": 12908
+    },
+    {
+      "rel": "audio/56/56hb1ln4ux3g.mp3",
+      "status": "updated",
+      "bytes": 14924
+    },
+    {
+      "rel": "audio/7i/7i3s862t19hl.mp3",
+      "status": "updated",
+      "bytes": 14348
+    },
+    {
+      "rel": "audio/8t/8tc4sr0rsb0r.mp3",
+      "status": "updated",
+      "bytes": 10700
+    },
+    {
+      "rel": "audio/7v/7v4arwbq7gza.mp3",
+      "status": "updated",
+      "bytes": 14444
+    },
+    {
+      "rel": "audio/7m/7mj0vqpxopwv.mp3",
+      "status": "updated",
+      "bytes": 9164
+    },
+    {
+      "rel": "audio/bv/bv5rk8x05rug.mp3",
+      "status": "updated",
+      "bytes": 15980
+    },
+    {
+      "rel": "audio/dg/dgtav9xi5hys.mp3",
+      "status": "updated",
+      "bytes": 9932
+    },
+    {
+      "rel": "audio/c1/c17oyrosddnk.mp3",
+      "status": "updated",
+      "bytes": 15980
+    },
+    {
+      "rel": "audio/gk/gk9cr2tcshdy.mp3",
+      "status": "updated",
+      "bytes": 7820
+    },
+    {
+      "rel": "audio/h4/h4exfaelxx9p.mp3",
+      "status": "updated",
+      "bytes": 14540
+    },
+    {
+      "rel": "audio/hn/hnqqhb6226s1.mp3",
+      "status": "updated",
+      "bytes": 12620
+    },
+    {
+      "rel": "audio/j4/j413alr7w9jw.mp3",
+      "status": "updated",
+      "bytes": 13772
+    },
+    {
+      "rel": "audio/jh/jh5wf96wn320.mp3",
+      "status": "updated",
+      "bytes": 12908
+    },
+    {
+      "rel": "audio/kg/kgh0bzlr9bpn.mp3",
+      "status": "updated",
+      "bytes": 12140
+    },
+    {
+      "rel": "audio/lp/lp02h43z72lm.mp3",
+      "status": "updated",
+      "bytes": 13964
+    },
+    {
+      "rel": "audio/nw/nwtvjf5jvlgm.mp3",
+      "status": "updated",
+      "bytes": 9932
+    },
+    {
+      "rel": "audio/pc/pcfnjbzc0yf9.mp3",
+      "status": "updated",
+      "bytes": 13964
+    },
+    {
+      "rel": "audio/r2/r2jtll6xooe9.mp3",
+      "status": "updated",
+      "bytes": 14636
+    },
+    {
+      "rel": "audio/rq/rqrcmmtvjhil.mp3",
+      "status": "updated",
+      "bytes": 8396
+    },
+    {
+      "rel": "audio/ts/tshc0v5kywpm.mp3",
+      "status": "updated",
+      "bytes": 14348
+    },
+    {
+      "rel": "audio/u9/u9e4adkoj1u8.mp3",
+      "status": "updated",
+      "bytes": 9260
+    },
+    {
+      "rel": "audio/wl/wlhwyflgt7ts.mp3",
+      "status": "updated",
+      "bytes": 9452
+    },
+    {
+      "rel": "audio/wx/wxdokajzrffy.mp3",
+      "status": "updated",
+      "bytes": 15596
+    },
+    {
+      "rel": "audio/x5/x5yz8dgimgsv.mp3",
+      "status": "updated",
+      "bytes": 15692
+    },
+    {
+      "rel": "audio/yr/yry2rpezspnt.mp3",
+      "status": "updated",
+      "bytes": 15788
+    },
+    {
+      "rel": "audio/zh/zhdfsbz3xgtz.mp3",
+      "status": "updated",
+      "bytes": 8876
+    },
+    {
+      "rel": "audio/zt/ztvux9bzzyks.mp3",
+      "status": "updated",
+      "bytes": 10892
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-14T18:24:03.488Z",
-  "body": "**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,150개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `1848348` — Merge pull request #23 from kangbitna90/claude/project-thread-c2ae0a (26. 12. 15. 오전 3:21)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `f3314f7`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.4초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `data/vocab/n5.js` | 덮어씀 | 185.9KB |\n| 2 | `data/vocab/n2.js` | 덮어씀 | 494.1KB |\n| 3 | `data/vocab/n1.js` | 덮어씀 | 826.4KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261215-032403` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-14T18:44:12.347Z",
+  "body": "**결과**: 132개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,021개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `200cdc8` — Merge pull request #24 from kangbitna90/fix/vocab-audio-kanji-readings-20261215 (26. 12. 15. 오전 3:35)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `1848348`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 14.2초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `audio/11/11ve36805jouo.mp3` | 덮어씀 | 10.9KB |\n| 2 | `audio/15/152xqtq14bjv2.mp3` | 덮어씀 | 10.7KB |\n| 3 | `audio/11/117vfyu4rew9i.mp3` | 덮어씀 | 8.9KB |\n| 4 | `audio/10/10yl223kgkgst.mp3` | 덮어씀 | 9.8KB |\n| 5 | `audio/15/1546pi9noiir7.mp3` | 덮어씀 | 8.7KB |\n| 6 | `audio/15/1575e4ay6d8dh.mp3` | 덮어씀 | 13.2KB |\n| 7 | `audio/18/187c89xlisc4w.mp3` | 덮어씀 | 9.6KB |\n| 8 | `audio/18/18ewlq53g4zda.mp3` | 덮어씀 | 13.2KB |\n| 9 | `audio/19/193fqzac9kf8l.mp3` | 덮어씀 | 19.7KB |\n| 10 | `audio/19/192mf4sbaj7e.mp3` | 덮어씀 | 9.2KB |\n| 11 | `audio/19/19h58ieib68d.mp3` | 덮어씀 | 10.2KB |\n| 12 | `audio/18/18kekoykj6sy8.mp3` | 덮어씀 | 17.3KB |\n| 13 | `audio/1e/1elam2t1sgo03.mp3` | 덮어씀 | 12.4KB |\n| 14 | `audio/1a/1affhlao03c83.mp3` | 덮어씀 | 13.4KB |\n| 15 | `audio/1c/1c3jrris8a60p.mp3` | 덮어씀 | 13.2KB |\n| 16 | `audio/1f/1fablqm14it4e.mp3` | 덮어씀 | 9.8KB |\n| 17 | `audio/1h/1hbirwheseirs.mp3` | 덮어씀 | 5.9KB |\n| 18 | `audio/1i/1is3oemtlt3gs.mp3` | 덮어씀 | 9.1KB |\n| 19 | `audio/1h/1hig5clfxboje.mp3` | 덮어씀 | 7.3KB |\n| 20 | `audio/1i/1ivq1t505q2d4.mp3` | 덮어씀 | 9.2KB |\n| 21 | `audio/1m/1mefc3pbvsra5.mp3` | 덮어씀 | 16.3KB |\n| 22 | `audio/1j/1jpion483ad32.mp3` | 덮어씀 | 14.4KB |\n| 23 | `audio/1k/1ky4o5gr1ifoc.mp3` | 덮어씀 | 8.9KB |\n| 24 | `audio/1q/1q85tu1968v7e.mp3` | 덮어씀 | 8.2KB |\n| 25 | `audio/1t/1tx02jeeioif8.mp3` | 덮어씀 | 14.8KB |\n| 26 | `audio/1s/1sg9az8wqq0wr.mp3` | 덮어씀 | 14.2KB |\n| 27 | `audio/1u/1u4wy8729z8eh.mp3` | 덮어씀 | 9.9KB |\n| 28 | `audio/1v/1vnhu9vt4rnw7.mp3` | 덮어씀 | 17.9KB |\n| 29 | `audio/1x/1x2pj159ot8bs.mp3` | 덮어씀 | 12.5KB |\n| 30 | `audio/1x/1x9hqrepb3l1y.mp3` | 덮어씀 | 13.6KB |\n| 31 | `audio/1y/1yso60nhkg7v4.mp3` | 덮어씀 | 13.3KB |\n| 32 | `audio/1z/1zhv7htlid9fu.mp3` | 덮어씀 | 16.4KB |\n| 33 | `audio/20/20l9t569oyshv.mp3` | 덮어씀 | 6.7KB |\n| 34 | `audio/21/21tx3af3n90jj.mp3` | 덮어씀 | 10.6KB |\n| 35 | `audio/23/23fvuamobpesp.mp3` | 덮어씀 | 8.8KB |\n| 36 | `audio/23/2319v7oci84k1.mp3` | 덮어씀 | 11.0KB |\n| 37 | `audio/24/24dundn5qqm1w.mp3` | 덮어씀 | 13.8KB |\n| 38 | `audio/23/23l8ohdy0zz1v.mp3` | 덮어씀 | 11.4KB |\n| 39 | `audio/28/281tsqtyq0vxi.mp3` | 덮어씀 | 14.6KB |\n| 40 | `audio/27/27tch3ts7vebp.mp3` | 덮어씀 | 12.2KB |\n| 41 | `audio/2a/2a2k85w3srws8.mp3` | 덮어씀 | 13.8KB |\n| 42 | `audio/2a/2ah2ctlabcu72.mp3` | 덮어씀 | 13.5KB |\n| 43 | `audio/2c/2c9nhyck8tfp5.mp3` | 덮어씀 | 7.3KB |\n| 44 | `audio/2b/2b45vq0j8gbye.mp3` | 덮어씀 | 14.7KB |\n| 45 | `audio/2c/2cggrr69smwi5.mp3` | 덮어씀 | 7.8KB |\n| 46 | `audio/2d/2d9fyl7s7upsb.mp3` | 덮어씀 | 14.8KB |\n| 47 | `audio/2e/2e5q1vp5uxs4j.mp3` | 덮어씀 | 8.7KB |\n| 48 | `audio/2f/2fr9wasyoojiq.mp3` | 덮어씀 | 13.1KB |\n| 49 | `audio/2g/2guqcpaktjmm5.mp3` | 덮어씀 | 14.2KB |\n| 50 | `audio/2g/2gz8osozoam03.mp3` | 덮어씀 | 7.9KB |\n| 51 | `audio/2i/2il88o18e3ikc.mp3` | 덮어씀 | 17.9KB |\n| 52 | `audio/2j/2jdufmxnff4t8.mp3` | 덮어씀 | 8.0KB |\n| 53 | `audio/2j/2jqddzneyne.mp3` | 덮어씀 | 8.1KB |\n| 54 | `audio/2k/2kkzhjnz7vuqw.mp3` | 덮어씀 | 18.3KB |\n| 55 | `audio/2l/2l1r21gy7m2uj.mp3` | 덮어씀 | 8.8KB |\n| 56 | `audio/2l/2lm3q0kabd5v5.mp3` | 덮어씀 | 14.6KB |\n| 57 | `audio/2m/2mk4sj6bv51pr.mp3` | 덮어씀 | 16.7KB |\n| 58 | `audio/2o/2oehxmuyzthrm.mp3` | 덮어씀 | 8.6KB |\n| 59 | `audio/2p/2prysm9ojffpk.mp3` | 덮어씀 | 13.4KB |\n| 60 | `audio/2q/2qduy8wmaz4q6.mp3` | 덮어씀 | 15.3KB |\n| … | 그 밖에 72개 | | |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261215-034402` 에 남겨 두었습니다\n"
 }
