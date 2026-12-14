@@ -1,0 +1,17 @@
+{
+  "id": "pikuri-blog-to-desktop-20261215",
+  "title": "📥 블로그 그림한자 13편을 PC 실제 바탕화면 폴더로 복사",
+  "mode": "claude-exec",
+  "activeAgents": ["claude"],
+  "agents": ["claude"],
+  "prompt": "빛나님 지시 — 블로그 그림한자 13편을 PC의 실제 바탕화면(`블로그-그림으로배우는한자`) 폴더로 바로 풀어서 복사한다.\n\n[1] 압축 파일 위치\n- `Ai-office` 저장소 `bridge/sync/assets/blog_kanji_series_20261215.zip` (64개 파일, 13개 편 폴더)\n\n[2] 실제 바탕화면 경로 확인 및 압축 해제\n- PowerShell에서 `[Environment]::GetFolderPath('Desktop')` 으로 실제 윈도우 바탕화면 경로를 확인한다.\n- `<바탕화면>\\블로그-그림으로배우는한자` 폴더를 만들고 `blog_kanji_series_20261215.zip` 을 그 안에 푼다(기존 파일이 있으면 최신본으로 덮어쓰기).\n- 만약 `C:\\Users\\user\\OneDrive\\바탕화면\\블로그-그림으로배우는한자` 와 경로가 다르면, 실제로 존재하는 바탕화면 쪽(`Desktop\\블로그-그림으로배우는한자`)에 반드시 풀고, 정확히 어느 폴더 경로에 들어갔는지 보고한다.\n\n[3] 검증\n- 풀린 13개 폴더와 총 파일 개수(64개)를 확인하고, 정확한 전체 폴더 경로를 보고한다.",
+  "exec": {
+    "cwd": "C:\\클로드코드_\\kanji_site",
+    "folder": "kanji_site",
+    "timeoutMs": 300000,
+    "permission": "skip"
+  },
+  "from": "피쿠리(폰)",
+  "createdAt": "2026-12-15T03:52:00+09:00",
+  "updatedAt": "2026-12-15T03:52:00+09:00"
+}
