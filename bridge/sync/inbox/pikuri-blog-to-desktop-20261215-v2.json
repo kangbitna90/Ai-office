@@ -1,0 +1,17 @@
+{
+  "id": "pikuri-blog-to-desktop-20261215-v2",
+  "title": "📥 블로그 그림한자 13편을 PC 실제 바탕화면 폴더로 복사 (직접 다운로드)",
+  "mode": "claude-exec",
+  "activeAgents": ["claude"],
+  "agents": ["claude"],
+  "prompt": "이전 작업이 C 드라이브 전체를 검색하다 5분 제한에 걸렸다. 검색하지 말고 아래 PowerShell 명령 그대로 실행해서 GitHub에서 zip을 바로 받아 바탕화면에 푼다.\n\n1. PowerShell에서 아래 실행:\n```powershell\n$desktop = [Environment]::GetFolderPath('Desktop')\n$dest = Join-Path $desktop '블로그-그림으로배우는한자'\nNew-Item -ItemType Directory -Force -Path $dest | Out-Null\n$zip = Join-Path $env:TEMP 'blog_kanji_series_20261215.zip'\n$url = 'https://raw.githubusercontent.com/kangbitna90/Ai-office/main/bridge/sync/assets/blog_kanji_series_20261215.zip'\ntry {\n  Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing\n} catch {\n  gh api repos/kangbitna90/Ai-office/contents/bridge/sync/assets/blog_kanji_series_20261215.zip -H 'Accept: application/vnd.github.raw' > $zip\n}\nExpand-Archive -Path $zip -DestinationPath $dest -Force\nRemove-Item $zip -Force -ErrorAction SilentlyContinue\nGet-ChildItem $dest -Directory | Measure-Object | Select-Object -ExpandProperty Count\n(Get-ChildItem $dest -Recurse -File).Count\nWrite-Output \"DEST=$dest\"\n```\n2. `gh api` 리다이렉션 시 바이너리가 깨질 수 있으므로, `Invoke-WebRequest` 실패 시 `curl.exe -sL -H \"Authorization: Bearer $(gh auth token)\" -H \"Accept: application/vnd.github.raw\" https://api.github.com/repos/kangbitna90/Ai-office/contents/bridge/sync/assets/blog_kanji_series_20261215.zip -o $zip` 로 받는다.\n3. 풀린 폴더 수(13개), 파일 수(64개), 그리고 정확한 `$dest` 경로를 보고한다.",
+  "exec": {
+    "cwd": "C:\\클로드코드_\\kanji_site",
+    "folder": "kanji_site",
+    "timeoutMs": 300000,
+    "permission": "skip"
+  },
+  "from": "피쿠리(폰)",
+  "createdAt": "2026-12-15T07:48:00+09:00",
+  "updatedAt": "2026-12-15T07:48:00+09:00"
+}
