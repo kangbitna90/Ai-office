@@ -2,36 +2,201 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 3개 파일 (kanji_site 3f9892d)",
+  "title": "PC 폴더 자동 동기화 — 36개 파일 (kanji_site 0e24f05)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "3f9892d402022c8c41b5627bf0305d0f92a22760",
-    "short": "3f9892d",
-    "message": "앱 대문 카드 3개(日·山·木)에 일본어 읽기(훈독·음독) 추가",
-    "date": "2026-12-15T09:51:40Z"
+    "sha": "0e24f05d0d635381ec7a4ff5d3121330cd094f8d",
+    "short": "0e24f05",
+    "message": "대문 다크 모드에서 글자가 사라지지 않게 밝은 테마 값 고정 (캐시 20261215x)",
+    "date": "2026-12-15T13:11:59Z"
   },
   "written": [
     {
-      "rel": "app.js",
+      "rel": "audio/1a/1aa4yaxjr6v6x.mp3",
       "status": "updated",
-      "bytes": 129183
+      "bytes": 6285
     },
     {
-      "rel": "style.css",
+      "rel": "audio/1a/1aa4zv1zej391.mp3",
       "status": "updated",
-      "bytes": 86318
+      "bytes": 5997
+    },
+    {
+      "rel": "audio/1a/1aa4z2zrkuz7z.mp3",
+      "status": "updated",
+      "bytes": 6429
+    },
+    {
+      "rel": "app.js",
+      "status": "updated",
+      "bytes": 130151
+    },
+    {
+      "rel": "audio/1g/1gzl5qzpritku.mp3",
+      "status": "updated",
+      "bytes": 6141
+    },
+    {
+      "rel": "audio/1g/1gzl7b45ev1my.mp3",
+      "status": "updated",
+      "bytes": 6285
+    },
+    {
+      "rel": "audio/1g/1gzl4yxhxupjs.mp3",
+      "status": "updated",
+      "bytes": 6285
+    },
+    {
+      "rel": "audio/1q/1q9k9achct7qr.mp3",
+      "status": "updated",
+      "bytes": 6141
+    },
+    {
+      "rel": "audio/1q/1q9ka2ep6hbrt.mp3",
+      "status": "updated",
+      "bytes": 6429
+    },
+    {
+      "rel": "audio/1q/1q9kaugx05fsv.mp3",
+      "status": "updated",
+      "bytes": 6285
+    },
+    {
+      "rel": "audio/1t/1tjn6m0witiew.mp3",
+      "status": "updated",
+      "bytes": 5853
+    },
+    {
+      "rel": "audio/1t/1tjn7e34chmfy.mp3",
+      "status": "updated",
+      "bytes": 6285
+    },
+    {
+      "rel": "audio/1t/1tjn865c65qh0.mp3",
+      "status": "updated",
+      "bytes": 6429
+    },
+    {
+      "rel": "audio/1u/1ucpzzydvvhak.mp3",
+      "status": "updated",
+      "bytes": 5997
+    },
+    {
+      "rel": "audio/1u/1ucpyfty8j98g.mp3",
+      "status": "updated",
+      "bytes": 6285
+    },
+    {
+      "rel": "audio/1u/1ucq0s0lpjlbm.mp3",
+      "status": "updated",
+      "bytes": 6285
+    },
+    {
+      "rel": "audio/2d/2dgnev4ay2sr.mp3",
+      "status": "updated",
+      "bytes": 6285
+    },
+    {
+      "rel": "audio/2d/2dgpr1rryevx.mp3",
+      "status": "updated",
+      "bytes": 6573
+    },
+    {
+      "rel": "audio/2d/2dgo6xc4m6tt.mp3",
+      "status": "updated",
+      "bytes": 6141
+    },
+    {
+      "rel": "audio/2i/2iy9o7c0r4hk8.mp3",
+      "status": "updated",
+      "bytes": 6717
+    },
+    {
+      "rel": "audio/2p/2pclc133wlqlq.mp3",
+      "status": "updated",
+      "bytes": 6429
+    },
+    {
+      "rel": "audio/2i/2iy9prggegpmc.mp3",
+      "status": "updated",
+      "bytes": 6429
+    },
+    {
+      "rel": "audio/2i/2iy9qjio84tne.mp3",
+      "status": "updated",
+      "bytes": 6861
+    },
+    {
+      "rel": "audio/2p/2pclct5bq9ums.mp3",
+      "status": "updated",
+      "bytes": 6573
+    },
+    {
+      "rel": "audio/3q/3qfimyu19s1kb.mp3",
+      "status": "updated",
+      "bytes": 6429
+    },
+    {
+      "rel": "audio/2p/2pcldl7jjxynu.mp3",
+      "status": "updated",
+      "bytes": 5997
+    },
+    {
+      "rel": "audio/3q/3qfioiygx49mf.mp3",
+      "status": "updated",
+      "bytes": 6141
+    },
+    {
+      "rel": "audio/3q/3qfipb0oqsdnh.mp3",
+      "status": "updated",
+      "bytes": 6429
+    },
+    {
+      "rel": "audio/3s/3snjhlca5z80w.mp3",
+      "status": "updated",
+      "bytes": 6141
+    },
+    {
+      "rel": "audio/3s/3snjidehznc1y.mp3",
+      "status": "updated",
+      "bytes": 7005
+    },
+    {
+      "rel": "audio/3s/3snjj5gptbg30.mp3",
+      "status": "updated",
+      "bytes": 6717
+    },
+    {
+      "rel": "audio/3v/3v7ti5pc12ut4.mp3",
+      "status": "updated",
+      "bytes": 5997
+    },
+    {
+      "rel": "audio/3v/3v7tixrjuqyu6.mp3",
+      "status": "updated",
+      "bytes": 6141
+    },
+    {
+      "rel": "audio/3v/3v7tjptrof2v8.mp3",
+      "status": "updated",
+      "bytes": 5997
     },
     {
       "rel": "index.html",
       "status": "updated",
       "bytes": 3397
+    },
+    {
+      "rel": "style.css",
+      "status": "updated",
+      "bytes": 88888
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-15T09:54:04.922Z",
-  "body": "**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,151개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `3f9892d` — 앱 대문 카드 3개(日·山·木)에 일본어 읽기(훈독·음독) 추가 (26. 12. 15. 오후 6:51)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `f4dc82a`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 3.2초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `app.js` | 덮어씀 | 126.2KB |\n| 2 | `style.css` | 덮어씀 | 84.3KB |\n| 3 | `index.html` | 덮어씀 | 3.3KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261215-185404` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-15T13:14:23.388Z",
+  "body": "**결과**: 36개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,118개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `0e24f05` — 대문 다크 모드에서 글자가 사라지지 않게 밝은 테마 값 고정 (캐시 20261215x) (26. 12. 15. 오후 10:11)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `3f9892d`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 21.5초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `audio/1a/1aa4yaxjr6v6x.mp3` | 덮어씀 | 6.1KB |\n| 2 | `audio/1a/1aa4zv1zej391.mp3` | 덮어씀 | 5.9KB |\n| 3 | `audio/1a/1aa4z2zrkuz7z.mp3` | 덮어씀 | 6.3KB |\n| 4 | `app.js` | 덮어씀 | 127.1KB |\n| 5 | `audio/1g/1gzl5qzpritku.mp3` | 덮어씀 | 6.0KB |\n| 6 | `audio/1g/1gzl7b45ev1my.mp3` | 덮어씀 | 6.1KB |\n| 7 | `audio/1g/1gzl4yxhxupjs.mp3` | 덮어씀 | 6.1KB |\n| 8 | `audio/1q/1q9k9achct7qr.mp3` | 덮어씀 | 6.0KB |\n| 9 | `audio/1q/1q9ka2ep6hbrt.mp3` | 덮어씀 | 6.3KB |\n| 10 | `audio/1q/1q9kaugx05fsv.mp3` | 덮어씀 | 6.1KB |\n| 11 | `audio/1t/1tjn6m0witiew.mp3` | 덮어씀 | 5.7KB |\n| 12 | `audio/1t/1tjn7e34chmfy.mp3` | 덮어씀 | 6.1KB |\n| 13 | `audio/1t/1tjn865c65qh0.mp3` | 덮어씀 | 6.3KB |\n| 14 | `audio/1u/1ucpzzydvvhak.mp3` | 덮어씀 | 5.9KB |\n| 15 | `audio/1u/1ucpyfty8j98g.mp3` | 덮어씀 | 6.1KB |\n| 16 | `audio/1u/1ucq0s0lpjlbm.mp3` | 덮어씀 | 6.1KB |\n| 17 | `audio/2d/2dgnev4ay2sr.mp3` | 덮어씀 | 6.1KB |\n| 18 | `audio/2d/2dgpr1rryevx.mp3` | 덮어씀 | 6.4KB |\n| 19 | `audio/2d/2dgo6xc4m6tt.mp3` | 덮어씀 | 6.0KB |\n| 20 | `audio/2i/2iy9o7c0r4hk8.mp3` | 덮어씀 | 6.6KB |\n| 21 | `audio/2p/2pclc133wlqlq.mp3` | 덮어씀 | 6.3KB |\n| 22 | `audio/2i/2iy9prggegpmc.mp3` | 덮어씀 | 6.3KB |\n| 23 | `audio/2i/2iy9qjio84tne.mp3` | 덮어씀 | 6.7KB |\n| 24 | `audio/2p/2pclct5bq9ums.mp3` | 덮어씀 | 6.4KB |\n| 25 | `audio/3q/3qfimyu19s1kb.mp3` | 덮어씀 | 6.3KB |\n| 26 | `audio/2p/2pcldl7jjxynu.mp3` | 덮어씀 | 5.9KB |\n| 27 | `audio/3q/3qfioiygx49mf.mp3` | 덮어씀 | 6.0KB |\n| 28 | `audio/3q/3qfipb0oqsdnh.mp3` | 덮어씀 | 6.3KB |\n| 29 | `audio/3s/3snjhlca5z80w.mp3` | 덮어씀 | 6.0KB |\n| 30 | `audio/3s/3snjidehznc1y.mp3` | 덮어씀 | 6.8KB |\n| 31 | `audio/3s/3snjj5gptbg30.mp3` | 덮어씀 | 6.6KB |\n| 32 | `audio/3v/3v7ti5pc12ut4.mp3` | 덮어씀 | 5.9KB |\n| 33 | `audio/3v/3v7tixrjuqyu6.mp3` | 덮어씀 | 6.0KB |\n| 34 | `audio/3v/3v7tjptrof2v8.mp3` | 덮어씀 | 5.9KB |\n| 35 | `index.html` | 덮어씀 | 3.3KB |\n| 36 | `style.css` | 덮어씀 | 86.8KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261215-221420` 에 남겨 두었습니다\n"
 }
