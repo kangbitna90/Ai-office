@@ -1,0 +1,7 @@
+{
+  "id": "pikuri-inspect-hana-ttf-20261216",
+  "from": "pikuri",
+  "to": "bridge",
+  "mode": "powershell",
+  "command": "\n$ErrorActionPreference = 'SilentlyContinue'\n$roots = @(\n  [Environment]::GetFolderPath('Desktop'),\n  [Environment]::GetFolderPath('MyDocuments'),\n  \"$env:USERPROFILE\",\n  \"$env:USERPROFILE\\OneDrive\",\n  \"$env:USERPROFILE\\OneDrive\\바탕화면\",\n  \"C:\\\"\n)\n$found = @()\nforeach ($r in $roots) {\n  if (Test-Path $r) {\n    Get-ChildItem -Path $r -Directory -Depth 2 -Filter \"*鼻*\" | ForEach-Object { $found += $_.FullName }\n    Get-ChildItem -Path $r -Directory -Depth 1 -Filter \"*클로드*\" | ForEach-Object {\n      Get-ChildItem -Path $_.FullName -Directory -Depth 2 -Filter \"*鼻*\" | ForEach-Object { $found += $_.FullName }\n    }\n  }\n}\n$found = $found | Select-Object -Unique\nWrite-Output (\"FOUND_DIRS=\" + ($found -join \" | \"))\nforeach ($d in $found) {\n  $ttf = Join-Path $d \"TTF\"\n  if (Test-Path $ttf) {\n    Write-Output (\"=== TTF IN: $ttf ===\")\n    Get-ChildItem -Path $ttf -Recurse | Select-Object FullName, Length, LastWriteTime | Format-Table -AutoSize | Out-String -Width 300\n  } else {\n    Write-Output (\"=== NO TTF IN: $d (SUBS) ===\")\n    Get-ChildItem -Path $d | Select-Object Name, Length, LastWriteTime | Format-Table -AutoSize | Out-String -Width 300\n  }\n}\n"
+}
