@@ -2,36 +2,76 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 3개 파일 (kanji_site 2faa615)",
+  "title": "PC 폴더 자동 동기화 — 11개 파일 (kanji_site f4dc82a)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "2faa6154a4c49a4207e0a9800e3f68bb138d1b35",
-    "short": "2faa615",
-    "message": "Merge pull request #28 from kangbitna90/claude/project-thread-k0pfbe",
-    "date": "2026-12-14T22:47:40Z"
+    "sha": "f4dc82a65fff46e0d15a0d47b294d25aba5011cf",
+    "short": "f4dc82a",
+    "message": "예문 루비 오류 수정: 気に入(はい→い) 5곳, 目覚まし時計(とけい→どけい) 5곳, 当らず→当たらず 2곳, 熱(ねつ) 뜻에서 '가열하다' 삭제",
+    "date": "2026-12-15T03:24:21Z"
   },
   "written": [
+    {
+      "rel": "data/k/67a0.js",
+      "status": "updated",
+      "bytes": 2391
+    },
+    {
+      "rel": "data/k/6a21.js",
+      "status": "updated",
+      "bytes": 2568
+    },
+    {
+      "rel": "audio/2a/2a0qjc3kwrm61.mp3",
+      "status": "added",
+      "bytes": 13344
+    },
+    {
+      "rel": "data/k/5f71.js",
+      "status": "updated",
+      "bytes": 3200
+    },
+    {
+      "rel": "data/k/71b1.js",
+      "status": "updated",
+      "bytes": 3201
+    },
+    {
+      "rel": "data/k/899a.js",
+      "status": "updated",
+      "bytes": 3030
+    },
+    {
+      "rel": "data/k/9cf4.js",
+      "status": "updated",
+      "bytes": 3005
+    },
+    {
+      "rel": "data/vocab/n3.js",
+      "status": "updated",
+      "bytes": 528647
+    },
+    {
+      "rel": "data/vocab/n4.js",
+      "status": "updated",
+      "bytes": 223275
+    },
     {
       "rel": "index.html",
       "status": "updated",
       "bytes": 3397
     },
     {
-      "rel": "app.js",
+      "rel": "data/vocab/n5.js",
       "status": "updated",
-      "bytes": 128493
-    },
-    {
-      "rel": "style.css",
-      "status": "updated",
-      "bytes": 85776
+      "bytes": 190318
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-14T22:54:20.601Z",
-  "body": "**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,150개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `2faa615` — Merge pull request #28 from kangbitna90/claude/project-thread-k0pfbe (26. 12. 15. 오전 7:47)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `0b1bdfc`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 20.9초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.3KB |\n| 2 | `app.js` | 덮어씀 | 125.5KB |\n| 3 | `style.css` | 덮어씀 | 83.8KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261215-075420` 에 남겨 두었습니다\n\n## 확인이 필요한 점\n\n- 바뀐 파일이 300개를 넘어 비교 목록이 잘렸습니다 — 크기가 달라진 파일만 받습니다\n"
+  "finishedAt": "2026-12-15T03:34:22.736Z",
+  "body": "**결과**: 11개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,143개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `f4dc82a` — 예문 루비 오류 수정: 気に入(はい→い) 5곳, 目覚まし時計(とけい→どけい) 5곳, 当らず→当たらず 2곳, 熱(ねつ) 뜻에서 '가열하다' 삭제 (26. 12. 15. 오후 12:24)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `2faa615`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 22.7초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `data/k/67a0.js` | 덮어씀 | 2.3KB |\n| 2 | `data/k/6a21.js` | 덮어씀 | 2.5KB |\n| 3 | `audio/2a/2a0qjc3kwrm61.mp3` | 새로 받음 | 13.0KB |\n| 4 | `data/k/5f71.js` | 덮어씀 | 3.1KB |\n| 5 | `data/k/71b1.js` | 덮어씀 | 3.1KB |\n| 6 | `data/k/899a.js` | 덮어씀 | 3.0KB |\n| 7 | `data/k/9cf4.js` | 덮어씀 | 2.9KB |\n| 8 | `data/vocab/n3.js` | 덮어씀 | 516.3KB |\n| 9 | `data/vocab/n4.js` | 덮어씀 | 218.0KB |\n| 10 | `index.html` | 덮어씀 | 3.3KB |\n| 11 | `data/vocab/n5.js` | 덮어씀 | 185.9KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261215-123421` 에 남겨 두었습니다\n"
 }
