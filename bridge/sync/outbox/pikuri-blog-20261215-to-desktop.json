@@ -1,7 +1,7 @@
 {
   "id": "pikuri-blog-20261215-to-desktop",
   "source": "github-mailbox",
-  "status": "running",
+  "status": "done",
   "title": "📥 오늘 블로그 2편(N5-05, N3-07) PC 바탕화면 폴더로 복사",
   "prompt": "오늘(12-15) 오전 9시에 보낸 2편(`N5-05-女母毎`, `N3-07-草薬葉`)을 PC 실제 바탕화면 `블로그-그림으로배우는한자` 폴더에 추가한다.\n\n1. 이 PC에는 `gh` CLI가 없으므로, git 저장소 인증 정보로 GitHub 토큰을 얻거나 로컬 `Ai-office` 폴더에서 `git pull`을 한 뒤 `bridge/sync/assets/blog_20261215.zip`을 사용한다.\n2. PowerShell 예시:\n```powershell\n$desktop = [Environment]::GetFolderPath('Desktop')\n$dest = Join-Path $desktop '블로그-그림으로배우는한자'\nNew-Item -ItemType Directory -Force -Path $dest | Out-Null\n$zip = Join-Path $env:TEMP 'blog_20261215.zip'\n$cred = \"protocol=https`nhost=github.com`n\" | git credential fill\n$tok = ($cred | Where-Object { $_ -like 'password=*' }) -replace '^password=',''\ncurl.exe -sL -H \"Authorization: Bearer $tok\" -H \"Accept: application/vnd.github.raw\" \"https://api.github.com/repos/kangbitna90/Ai-office/contents/bridge/sync/assets/blog_20261215.zip\" -o $zip\n(Get-Item $zip).Length\nExpand-Archive -Path $zip -DestinationPath $dest -Force\nRemove-Item $zip -Force -ErrorAction SilentlyContinue\nGet-ChildItem $dest -Directory | Select-Object -ExpandProperty Name\n```\n3. `N5-05-女母毎`, `N3-07-草薬葉` 폴더와 파일이 바탕화면 폴더에 들어갔는지 확인해 보고한다.",
   "mode": "claude-exec",
@@ -12,7 +12,10 @@
     "gemini",
     "gpt"
   ],
+  "warnings": [],
+  "createdAt": 1797324476268,
+  "finishedAt": 1797324509751,
   "taskId": "tmxogl5kc8b2d",
-  "receivedAt": "2026-12-15T08:47:56.337Z",
-  "bridgeVersion": "1.7.0"
+  "bridgeVersion": "1.7.0",
+  "body": "✅ 클로드 실행이 끝났습니다.\n\n- 작업 폴더: `C:\\클로드코드_\\kanji_site`\n- 걸린 시간: 약 33초 (제한 5분)\n- 종료 코드: 0\n- 안내: 실행이 중간에 종료되었습니다 (시간 초과 또는 창 닫힘). 폴더에 남은 파일부터 확인하세요.\n- 진행 로그: 이 PC의 `bridge/out/tmxogl5kc8b2d.claude.log`\n- 폴더를 찾은 방법: 지시서에 적힌 경로\n\n## 산출물\n- `output/` 에서 만든 파일을 찾지 못했습니다. 아래 클로드 보고를 확인하세요.\n\n## 클로드 마지막 보고\n두 편 모두 `C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자`에 들어갔습니다.\n\n| 폴더 | 들어간 파일 |\n|---|---|\n| `N5-05-女母毎` | 풀이 그림 3장(`01-女.png`, `02-母.png`, `03-毎.png`), 블로그 글 `N5-05-女母毎-블로그글.txt`, `원본webp\\` 안의 원본 그림 3장 |\n| `N3-07-草薬葉` | 풀이 그림 3장(`01-草.png`, `02-薬.png`, `03-葉.png`), 블로그 글 `N3-07-草薬葉-블로그글.txt`, `원본webp\\` 안의 원본 그림 3장 |\n\n알려 주신 PowerShell 예시 그대로는 안 됐습니다. Windows PowerShell 5.1에서 `git credential fill`이 \"protocol"
 }
