@@ -1,0 +1,18 @@
+{
+  "id": "pikuri-blog-to-desktop-20261215-v3",
+  "source": "github-mailbox",
+  "status": "running",
+  "title": "📥 블로그 그림한자 13편을 PC 실제 바탕화면 폴더로 복사 (curl 고속 다운로드)",
+  "prompt": "이전 작업은 PowerShell Invoke-WebRequest 진행률 표시 때문에 다운로드가 느려 5분 제한에 걸렸다. 이번에는 **반드시 `curl.exe`로 3초 안에** 받고 바로 압축을 푼다.\n\nPowerShell에서 아래 명령만 실행:\n```powershell\n$desktop = [Environment]::GetFolderPath('Desktop')\n$dest = Join-Path $desktop '블로그-그림으로배우는한자'\nNew-Item -ItemType Directory -Force -Path $dest | Out-Null\n$zip = Join-Path $env:TEMP 'blog_kanji_series_20261215.zip'\n$tok = (gh auth token).Trim()\ncurl.exe -sL -H \"Authorization: Bearer $tok\" -H \"Accept: application/vnd.github.raw\" \"https://api.github.com/repos/kangbitna90/Ai-office/contents/bridge/sync/assets/blog_kanji_series_20261215.zip\" -o $zip\n(Get-Item $zip).Length\nExpand-Archive -Path $zip -DestinationPath $dest -Force\nRemove-Item $zip -Force -ErrorAction SilentlyContinue\nWrite-Output \"DIRS=$((Get-ChildItem $dest -Directory).Count) FILES=$((Get-ChildItem $dest -Recurse -File).Count) DEST=$dest\"\n```\n결과 `DIRS`, `FILES`, `DEST`를 그대로 보고한다.",
+  "mode": "claude-exec",
+  "agents": [
+    "claude"
+  ],
+  "skippedAgents": [
+    "gemini",
+    "gpt"
+  ],
+  "taskId": "tmxo2tefhd176",
+  "receivedAt": "2026-12-15T02:22:26.427Z",
+  "bridgeVersion": "1.7.0"
+}
