@@ -2,76 +2,31 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 11개 파일 (kanji_site b1256da)",
+  "title": "PC 폴더 자동 동기화 — 2개 파일 (kanji_site 0b4f788)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "b1256da57bd13ec3ef5ed12309c61dd9437ffdf1",
-    "short": "b1256da",
-    "message": "Merge pull request #49 from kangbitna90/claude/project-thread-tu8q9k",
-    "date": "2026-12-16T21:01:51Z"
+    "sha": "0b4f788fd134a29636b4e054c9fd45bb9ea5c8aa",
+    "short": "0b4f788",
+    "message": "Merge pull request #50 from kangbitna90/claude/project-thread-tu8q9k",
+    "date": "2026-12-16T21:07:01Z"
   },
   "written": [
-    {
-      "rel": "data/k/5099.js",
-      "status": "updated",
-      "bytes": 2745
-    },
-    {
-      "rel": "data/k/5e25.js",
-      "status": "updated",
-      "bytes": 2461
-    },
-    {
-      "rel": "app.js",
-      "status": "updated",
-      "bytes": 138853
-    },
-    {
-      "rel": "data/k/5448.js",
-      "status": "updated",
-      "bytes": 2161
-    },
-    {
-      "rel": "data/k/6d25.js",
-      "status": "updated",
-      "bytes": 2580
-    },
-    {
-      "rel": "data/k/8a71.js",
-      "status": "updated",
-      "bytes": 3137
-    },
-    {
-      "rel": "data/k/62ec.js",
-      "status": "updated",
-      "bytes": 2578
-    },
-    {
-      "rel": "data/k/8aad.js",
-      "status": "updated",
-      "bytes": 3183
-    },
-    {
-      "rel": "data/k/8ffd.js",
-      "status": "updated",
-      "bytes": 2541
-    },
-    {
-      "rel": "style.css",
-      "status": "updated",
-      "bytes": 94215
-    },
     {
       "rel": "index.html",
       "status": "updated",
       "bytes": 3646
+    },
+    {
+      "rel": "style.css",
+      "status": "updated",
+      "bytes": 94310
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-16T21:02:01.516Z",
-  "body": "**결과**: 11개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,181개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `b1256da` — Merge pull request #49 from kangbitna90/claude/project-thread-tu8q9k (26. 12. 17. 오전 6:01)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `397d41d`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 6.0초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `data/k/5099.js` | 덮어씀 | 2.7KB |\n| 2 | `data/k/5e25.js` | 덮어씀 | 2.4KB |\n| 3 | `app.js` | 덮어씀 | 135.6KB |\n| 4 | `data/k/5448.js` | 덮어씀 | 2.1KB |\n| 5 | `data/k/6d25.js` | 덮어씀 | 2.5KB |\n| 6 | `data/k/8a71.js` | 덮어씀 | 3.1KB |\n| 7 | `data/k/62ec.js` | 덮어씀 | 2.5KB |\n| 8 | `data/k/8aad.js` | 덮어씀 | 3.1KB |\n| 9 | `data/k/8ffd.js` | 덮어씀 | 2.5KB |\n| 10 | `style.css` | 덮어씀 | 92.0KB |\n| 11 | `index.html` | 덮어씀 | 3.6KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261217-060200` 에 남겨 두었습니다\n\n## 확인이 필요한 점\n\n- 바뀐 파일이 300개를 넘어 비교 목록이 잘렸습니다 — 크기가 달라진 파일만 받습니다\n"
+  "finishedAt": "2026-12-16T21:12:00.609Z",
+  "body": "**결과**: 2개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,190개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `0b4f788` — Merge pull request #50 from kangbitna90/claude/project-thread-tu8q9k (26. 12. 17. 오전 6:07)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `b1256da`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.0초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.6KB |\n| 2 | `style.css` | 덮어씀 | 92.1KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261217-061200` 에 남겨 두었습니다\n\n## 확인이 필요한 점\n\n- 바뀐 파일이 300개를 넘어 비교 목록이 잘렸습니다 — 크기가 달라진 파일만 받습니다\n"
 }
