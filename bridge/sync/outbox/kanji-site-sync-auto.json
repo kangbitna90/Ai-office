@@ -2,36 +2,66 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 3개 파일 (kanji_site 4392efc)",
+  "title": "PC 폴더 자동 동기화 — 9개 파일 (kanji_site 55884e1)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "4392efc874c1582312b45d5db6dd81122876cfde",
-    "short": "4392efc",
-    "message": "Merge pull request #37 from kangbitna90/claude/project-thread-tu8q9k",
-    "date": "2026-12-16T14:38:01Z"
+    "sha": "55884e1895824f2635d72a305a2a428a8ab87921",
+    "short": "55884e1",
+    "message": "fix(img): 各(5404.webp) 새 심플 그림으로 교체 (#42)",
+    "date": "2026-12-16T15:01:06Z"
   },
   "written": [
+    {
+      "rel": "data/k/7aaf.js",
+      "status": "updated",
+      "bytes": 2828
+    },
+    {
+      "rel": "data/pics.js",
+      "status": "updated",
+      "bytes": 224782
+    },
+    {
+      "rel": "data/vocab/n2.js",
+      "status": "updated",
+      "bytes": 506113
+    },
+    {
+      "rel": "data/vocab/n1.js",
+      "status": "updated",
+      "bytes": 846748
+    },
+    {
+      "rel": "data/vocab/n4.js",
+      "status": "updated",
+      "bytes": 223252
+    },
+    {
+      "rel": "data/vocab/n3.js",
+      "status": "updated",
+      "bytes": 529125
+    },
+    {
+      "rel": "data/vocab/n5.js",
+      "status": "updated",
+      "bytes": 190320
+    },
+    {
+      "rel": "img/5404.webp",
+      "status": "updated",
+      "bytes": 29614
+    },
     {
       "rel": "index.html",
       "status": "updated",
       "bytes": 3397
-    },
-    {
-      "rel": "style.css",
-      "status": "updated",
-      "bytes": 93791
-    },
-    {
-      "rel": "app.js",
-      "status": "updated",
-      "bytes": 134895
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-16T14:41:59.191Z",
-  "body": "**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,154개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `4392efc` — Merge pull request #37 from kangbitna90/claude/project-thread-tu8q9k (26. 12. 16. 오후 11:38)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `32fd14a`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.3초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.3KB |\n| 2 | `style.css` | 덮어씀 | 91.6KB |\n| 3 | `app.js` | 덮어씀 | 131.7KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261216-234158` 에 남겨 두었습니다\n\n## 확인이 필요한 점\n\n- 바뀐 파일이 300개를 넘어 비교 목록이 잘렸습니다 — 크기가 달라진 파일만 받습니다\n"
+  "finishedAt": "2026-12-16T15:01:59.147Z",
+  "body": "**결과**: 9개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,148개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `55884e1` — fix(img): 各(5404.webp) 새 심플 그림으로 교체 (#42) (26. 12. 17. 오전 12:01)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `4392efc`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.3초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `data/k/7aaf.js` | 덮어씀 | 2.8KB |\n| 2 | `data/pics.js` | 덮어씀 | 219.5KB |\n| 3 | `data/vocab/n2.js` | 덮어씀 | 494.3KB |\n| 4 | `data/vocab/n1.js` | 덮어씀 | 826.9KB |\n| 5 | `data/vocab/n4.js` | 덮어씀 | 218.0KB |\n| 6 | `data/vocab/n3.js` | 덮어씀 | 516.7KB |\n| 7 | `data/vocab/n5.js` | 덮어씀 | 185.9KB |\n| 8 | `img/5404.webp` | 덮어씀 | 28.9KB |\n| 9 | `index.html` | 덮어씀 | 3.3KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261217-000158` 에 남겨 두었습니다\n"
 }
