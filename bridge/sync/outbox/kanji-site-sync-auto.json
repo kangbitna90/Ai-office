@@ -2,31 +2,636 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 2개 파일 (kanji_site 74ea6c3)",
+  "title": "PC 폴더 자동 동기화 — 123개 파일 (kanji_site 06d3d35)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "74ea6c31cf5546704d0afe6be3e27607ed653184",
-    "short": "74ea6c3",
-    "message": "fix(data): 活 조각 舌 이름을 '괄 (본래 𠯑)'로 (括·話와 같게)",
-    "date": "2026-12-16T21:58:27Z"
+    "sha": "06d3d3547e15373adfc68c736a9aec30fe79c472",
+    "short": "06d3d35",
+    "message": "Merge pull request #52 from kangbitna90/feat/kana-gojuon-90",
+    "date": "2026-12-16T23:17:44Z"
   },
   "written": [
+    {
+      "rel": "audio/19/19586o2h5u0ha.mp3",
+      "status": "added",
+      "bytes": 2976
+    },
+    {
+      "rel": "app.js",
+      "status": "updated",
+      "bytes": 140393
+    },
+    {
+      "rel": "audio/19/196y7mlxng833.mp3",
+      "status": "added",
+      "bytes": 3168
+    },
+    {
+      "rel": "audio/16/16z3uqxcqdkij.mp3",
+      "status": "added",
+      "bytes": 2784
+    },
+    {
+      "rel": "audio/1a/1aobk54vfy129.mp3",
+      "status": "added",
+      "bytes": 3456
+    },
+    {
+      "rel": "audio/1d/1dou25mtwlsz8.mp3",
+      "status": "added",
+      "bytes": 4032
+    },
+    {
+      "rel": "audio/1f/1fxqshwpfekkr.mp3",
+      "status": "updated",
+      "bytes": 11852
+    },
+    {
+      "rel": "audio/1d/1dv0af0eb4vll.mp3",
+      "status": "added",
+      "bytes": 4032
+    },
+    {
+      "rel": "audio/1i/1ir5z1g7o3fyl.mp3",
+      "status": "added",
+      "bytes": 3072
+    },
+    {
+      "rel": "audio/1m/1m29r4sex5vb4.mp3",
+      "status": "updated",
+      "bytes": 15116
+    },
+    {
+      "rel": "audio/23/230xljx868ktx.mp3",
+      "status": "added",
+      "bytes": 2976
+    },
+    {
+      "rel": "audio/1r/1r1wd4pejkshr.mp3",
+      "status": "updated",
+      "bytes": 12620
+    },
+    {
+      "rel": "audio/24/24d2dplafhk62.mp3",
+      "status": "added",
+      "bytes": 3936
+    },
+    {
+      "rel": "audio/25/25kaimpaugc0.mp3",
+      "status": "updated",
+      "bytes": 13292
+    },
+    {
+      "rel": "audio/2f/2fr9wasyoojiq.mp3",
+      "status": "updated",
+      "bytes": 15788
+    },
+    {
+      "rel": "audio/2d/2di1myfw5o5m5.mp3",
+      "status": "added",
+      "bytes": 3840
+    },
+    {
+      "rel": "audio/2j/2jtu8rpzm2fqc.mp3",
+      "status": "updated",
+      "bytes": 13964
+    },
+    {
+      "rel": "audio/2w/2w6eia0fqzga6.mp3",
+      "status": "added",
+      "bytes": 4512
+    },
+    {
+      "rel": "audio/3j/3jkp7w8qxey25.mp3",
+      "status": "added",
+      "bytes": 3552
+    },
+    {
+      "rel": "audio/39/39abzzkhrwr1e.mp3",
+      "status": "added",
+      "bytes": 2784
+    },
+    {
+      "rel": "audio/3r/3rkt8hx65jp8d.mp3",
+      "status": "added",
+      "bytes": 3072
+    },
+    {
+      "rel": "audio/3o/3o1mjln6mjiaa.mp3",
+      "status": "added",
+      "bytes": 4224
+    },
+    {
+      "rel": "audio/3l/3lddvbws0as4i.mp3",
+      "status": "added",
+      "bytes": 3840
+    },
+    {
+      "rel": "audio/56/56hb1ln4ux3g.mp3",
+      "status": "updated",
+      "bytes": 15404
+    },
+    {
+      "rel": "audio/84/8423hdddab2y.mp3",
+      "status": "added",
+      "bytes": 4320
+    },
+    {
+      "rel": "audio/7z/7zrluosdx80d.mp3",
+      "status": "added",
+      "bytes": 3360
+    },
+    {
+      "rel": "audio/cj/cjlmtyhdq52l.mp3",
+      "status": "added",
+      "bytes": 3456
+    },
+    {
+      "rel": "audio/jv/jvssui9giu1t.mp3",
+      "status": "added",
+      "bytes": 3456
+    },
+    {
+      "rel": "audio/xr/xrttqslz94x0.mp3",
+      "status": "added",
+      "bytes": 3552
+    },
+    {
+      "rel": "img/kana/h_a.webp",
+      "status": "added",
+      "bytes": 10700
+    },
+    {
+      "rel": "audio/y2/y20t943kc7sw.mp3",
+      "status": "added",
+      "bytes": 3168
+    },
+    {
+      "rel": "audio/lv/lv4l3pop3fyz.mp3",
+      "status": "added",
+      "bytes": 3552
+    },
+    {
+      "rel": "img/kana/h_chi.webp",
+      "status": "added",
+      "bytes": 17266
+    },
+    {
+      "rel": "img/kana/h_e.webp",
+      "status": "added",
+      "bytes": 9294
+    },
+    {
+      "rel": "img/kana/h_fu.webp",
+      "status": "added",
+      "bytes": 13256
+    },
+    {
+      "rel": "img/kana/h_ha.webp",
+      "status": "added",
+      "bytes": 7632
+    },
+    {
+      "rel": "img/kana/h_he.webp",
+      "status": "added",
+      "bytes": 15336
+    },
+    {
+      "rel": "img/kana/h_hi.webp",
+      "status": "added",
+      "bytes": 21558
+    },
+    {
+      "rel": "img/kana/h_ho.webp",
+      "status": "added",
+      "bytes": 12112
+    },
+    {
+      "rel": "img/kana/h_i.webp",
+      "status": "added",
+      "bytes": 12814
+    },
+    {
+      "rel": "img/kana/h_ka.webp",
+      "status": "added",
+      "bytes": 13076
+    },
+    {
+      "rel": "img/kana/h_ke.webp",
+      "status": "added",
+      "bytes": 14696
+    },
+    {
+      "rel": "img/kana/h_ki.webp",
+      "status": "added",
+      "bytes": 9324
+    },
+    {
+      "rel": "img/kana/h_ko.webp",
+      "status": "added",
+      "bytes": 16332
+    },
+    {
+      "rel": "img/kana/h_ku.webp",
+      "status": "added",
+      "bytes": 11634
+    },
+    {
+      "rel": "img/kana/h_ma.webp",
+      "status": "added",
+      "bytes": 17888
+    },
+    {
+      "rel": "img/kana/h_mi.webp",
+      "status": "added",
+      "bytes": 12720
+    },
+    {
+      "rel": "img/kana/h_me.webp",
+      "status": "added",
+      "bytes": 8018
+    },
+    {
+      "rel": "img/kana/h_mu.webp",
+      "status": "added",
+      "bytes": 17552
+    },
+    {
+      "rel": "img/kana/h_mo.webp",
+      "status": "added",
+      "bytes": 9698
+    },
+    {
+      "rel": "img/kana/h_na.webp",
+      "status": "added",
+      "bytes": 12966
+    },
+    {
+      "rel": "img/kana/h_n.webp",
+      "status": "added",
+      "bytes": 15440
+    },
+    {
+      "rel": "img/kana/h_ni.webp",
+      "status": "added",
+      "bytes": 16986
+    },
+    {
+      "rel": "img/kana/h_ne.webp",
+      "status": "added",
+      "bytes": 15942
+    },
+    {
+      "rel": "img/kana/h_no.webp",
+      "status": "added",
+      "bytes": 9620
+    },
+    {
+      "rel": "img/kana/h_nu.webp",
+      "status": "added",
+      "bytes": 16898
+    },
+    {
+      "rel": "img/kana/h_o.webp",
+      "status": "added",
+      "bytes": 14870
+    },
+    {
+      "rel": "img/kana/h_ra.webp",
+      "status": "added",
+      "bytes": 11730
+    },
+    {
+      "rel": "img/kana/h_re.webp",
+      "status": "added",
+      "bytes": 16638
+    },
+    {
+      "rel": "img/kana/h_ri.webp",
+      "status": "added",
+      "bytes": 13008
+    },
+    {
+      "rel": "img/kana/h_ru.webp",
+      "status": "added",
+      "bytes": 13006
+    },
+    {
+      "rel": "img/kana/h_ro.webp",
+      "status": "added",
+      "bytes": 11668
+    },
+    {
+      "rel": "img/kana/h_sa.webp",
+      "status": "added",
+      "bytes": 11832
+    },
+    {
+      "rel": "img/kana/h_se.webp",
+      "status": "added",
+      "bytes": 22896
+    },
+    {
+      "rel": "img/kana/h_shi.webp",
+      "status": "added",
+      "bytes": 10222
+    },
+    {
+      "rel": "img/kana/h_so.webp",
+      "status": "added",
+      "bytes": 15686
+    },
+    {
+      "rel": "img/kana/h_su.webp",
+      "status": "added",
+      "bytes": 15258
+    },
+    {
+      "rel": "img/kana/h_ta.webp",
+      "status": "added",
+      "bytes": 16604
+    },
+    {
+      "rel": "img/kana/h_to.webp",
+      "status": "added",
+      "bytes": 12728
+    },
+    {
+      "rel": "img/kana/h_te.webp",
+      "status": "added",
+      "bytes": 9830
+    },
+    {
+      "rel": "img/kana/h_tsu.webp",
+      "status": "added",
+      "bytes": 9394
+    },
+    {
+      "rel": "img/kana/h_u.webp",
+      "status": "added",
+      "bytes": 16998
+    },
+    {
+      "rel": "img/kana/h_wa.webp",
+      "status": "added",
+      "bytes": 13282
+    },
+    {
+      "rel": "img/kana/h_ya.webp",
+      "status": "added",
+      "bytes": 6408
+    },
+    {
+      "rel": "img/kana/h_yo.webp",
+      "status": "added",
+      "bytes": 10564
+    },
+    {
+      "rel": "img/kana/h_yu.webp",
+      "status": "added",
+      "bytes": 14972
+    },
+    {
+      "rel": "img/kana/k_e.webp",
+      "status": "added",
+      "bytes": 12162
+    },
+    {
+      "rel": "img/kana/k_chi.webp",
+      "status": "added",
+      "bytes": 16598
+    },
+    {
+      "rel": "img/kana/k_a.webp",
+      "status": "added",
+      "bytes": 16994
+    },
+    {
+      "rel": "img/kana/k_fu.webp",
+      "status": "added",
+      "bytes": 11660
+    },
+    {
+      "rel": "img/kana/k_he.webp",
+      "status": "added",
+      "bytes": 17062
+    },
+    {
+      "rel": "img/kana/k_ha.webp",
+      "status": "added",
+      "bytes": 18798
+    },
+    {
+      "rel": "img/kana/k_hi.webp",
+      "status": "added",
+      "bytes": 15002
+    },
+    {
+      "rel": "img/kana/k_ho.webp",
+      "status": "added",
+      "bytes": 19482
+    },
+    {
+      "rel": "img/kana/k_ka.webp",
+      "status": "added",
+      "bytes": 13768
+    },
+    {
+      "rel": "img/kana/k_i.webp",
+      "status": "added",
+      "bytes": 17816
+    },
+    {
+      "rel": "img/kana/k_ke.webp",
+      "status": "added",
+      "bytes": 20120
+    },
+    {
+      "rel": "img/kana/k_ki.webp",
+      "status": "added",
+      "bytes": 13280
+    },
+    {
+      "rel": "img/kana/k_ko.webp",
+      "status": "added",
+      "bytes": 12592
+    },
+    {
+      "rel": "img/kana/k_ku.webp",
+      "status": "added",
+      "bytes": 20228
+    },
+    {
+      "rel": "img/kana/k_ma.webp",
+      "status": "added",
+      "bytes": 13360
+    },
+    {
+      "rel": "img/kana/k_me.webp",
+      "status": "added",
+      "bytes": 17940
+    },
+    {
+      "rel": "img/kana/k_mo.webp",
+      "status": "added",
+      "bytes": 9536
+    },
+    {
+      "rel": "img/kana/k_mi.webp",
+      "status": "added",
+      "bytes": 11542
+    },
+    {
+      "rel": "img/kana/k_mu.webp",
+      "status": "added",
+      "bytes": 16756
+    },
+    {
+      "rel": "img/kana/k_n.webp",
+      "status": "added",
+      "bytes": 21582
+    },
+    {
+      "rel": "img/kana/k_ne.webp",
+      "status": "added",
+      "bytes": 6524
+    },
+    {
+      "rel": "img/kana/k_ni.webp",
+      "status": "added",
+      "bytes": 7366
+    },
+    {
+      "rel": "img/kana/k_na.webp",
+      "status": "added",
+      "bytes": 6894
+    },
+    {
+      "rel": "img/kana/k_no.webp",
+      "status": "added",
+      "bytes": 11752
+    },
+    {
+      "rel": "img/kana/k_o.webp",
+      "status": "added",
+      "bytes": 16202
+    },
+    {
+      "rel": "img/kana/k_nu.webp",
+      "status": "added",
+      "bytes": 14180
+    },
+    {
+      "rel": "img/kana/k_ra.webp",
+      "status": "added",
+      "bytes": 22056
+    },
+    {
+      "rel": "img/kana/k_re.webp",
+      "status": "added",
+      "bytes": 15066
+    },
+    {
+      "rel": "img/kana/k_ri.webp",
+      "status": "added",
+      "bytes": 15556
+    },
+    {
+      "rel": "img/kana/k_ro.webp",
+      "status": "added",
+      "bytes": 18390
+    },
+    {
+      "rel": "img/kana/k_ru.webp",
+      "status": "added",
+      "bytes": 13934
+    },
+    {
+      "rel": "img/kana/k_sa.webp",
+      "status": "added",
+      "bytes": 21134
+    },
+    {
+      "rel": "img/kana/k_se.webp",
+      "status": "added",
+      "bytes": 9224
+    },
+    {
+      "rel": "img/kana/k_shi.webp",
+      "status": "added",
+      "bytes": 13244
+    },
+    {
+      "rel": "img/kana/k_so.webp",
+      "status": "added",
+      "bytes": 13444
+    },
+    {
+      "rel": "img/kana/k_su.webp",
+      "status": "added",
+      "bytes": 9778
+    },
+    {
+      "rel": "img/kana/k_ta.webp",
+      "status": "added",
+      "bytes": 23436
+    },
+    {
+      "rel": "img/kana/k_te.webp",
+      "status": "added",
+      "bytes": 4696
+    },
+    {
+      "rel": "img/kana/k_to.webp",
+      "status": "added",
+      "bytes": 12970
+    },
+    {
+      "rel": "img/kana/k_tsu.webp",
+      "status": "added",
+      "bytes": 19490
+    },
+    {
+      "rel": "img/kana/k_u.webp",
+      "status": "added",
+      "bytes": 17300
+    },
+    {
+      "rel": "img/kana/k_wa.webp",
+      "status": "added",
+      "bytes": 10794
+    },
+    {
+      "rel": "img/kana/k_ya.webp",
+      "status": "added",
+      "bytes": 9916
+    },
+    {
+      "rel": "img/kana/k_yo.webp",
+      "status": "added",
+      "bytes": 16064
+    },
+    {
+      "rel": "img/kana/k_yu.webp",
+      "status": "added",
+      "bytes": 13440
+    },
     {
       "rel": "index.html",
       "status": "updated",
       "bytes": 3646
     },
     {
-      "rel": "data/k/6d3b.js",
+      "rel": "style.css",
       "status": "updated",
-      "bytes": 1868
+      "bytes": 94667
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-16T22:02:00.998Z",
-  "body": "**결과**: 2개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,190개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `74ea6c3` — fix(data): 活 조각 舌 이름을 '괄 (본래 𠯑)'로 (括·話와 같게) (26. 12. 17. 오전 6:58)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `0b4f788`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.4초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.6KB |\n| 2 | `data/k/6d3b.js` | 덮어씀 | 1.8KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261217-070200` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-16T23:22:08.347Z",
+  "body": "**결과**: 123개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,182개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `06d3d35` — Merge pull request #52 from kangbitna90/feat/kana-gojuon-90 (26. 12. 17. 오전 8:17)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `74ea6c3`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 12.7초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `audio/19/19586o2h5u0ha.mp3` | 새로 받음 | 2.9KB |\n| 2 | `app.js` | 덮어씀 | 137.1KB |\n| 3 | `audio/19/196y7mlxng833.mp3` | 새로 받음 | 3.1KB |\n| 4 | `audio/16/16z3uqxcqdkij.mp3` | 새로 받음 | 2.7KB |\n| 5 | `audio/1a/1aobk54vfy129.mp3` | 새로 받음 | 3.4KB |\n| 6 | `audio/1d/1dou25mtwlsz8.mp3` | 새로 받음 | 3.9KB |\n| 7 | `audio/1f/1fxqshwpfekkr.mp3` | 덮어씀 | 11.6KB |\n| 8 | `audio/1d/1dv0af0eb4vll.mp3` | 새로 받음 | 3.9KB |\n| 9 | `audio/1i/1ir5z1g7o3fyl.mp3` | 새로 받음 | 3.0KB |\n| 10 | `audio/1m/1m29r4sex5vb4.mp3` | 덮어씀 | 14.8KB |\n| 11 | `audio/23/230xljx868ktx.mp3` | 새로 받음 | 2.9KB |\n| 12 | `audio/1r/1r1wd4pejkshr.mp3` | 덮어씀 | 12.3KB |\n| 13 | `audio/24/24d2dplafhk62.mp3` | 새로 받음 | 3.8KB |\n| 14 | `audio/25/25kaimpaugc0.mp3` | 덮어씀 | 13.0KB |\n| 15 | `audio/2f/2fr9wasyoojiq.mp3` | 덮어씀 | 15.4KB |\n| 16 | `audio/2d/2di1myfw5o5m5.mp3` | 새로 받음 | 3.8KB |\n| 17 | `audio/2j/2jtu8rpzm2fqc.mp3` | 덮어씀 | 13.6KB |\n| 18 | `audio/2w/2w6eia0fqzga6.mp3` | 새로 받음 | 4.4KB |\n| 19 | `audio/3j/3jkp7w8qxey25.mp3` | 새로 받음 | 3.5KB |\n| 20 | `audio/39/39abzzkhrwr1e.mp3` | 새로 받음 | 2.7KB |\n| 21 | `audio/3r/3rkt8hx65jp8d.mp3` | 새로 받음 | 3.0KB |\n| 22 | `audio/3o/3o1mjln6mjiaa.mp3` | 새로 받음 | 4.1KB |\n| 23 | `audio/3l/3lddvbws0as4i.mp3` | 새로 받음 | 3.8KB |\n| 24 | `audio/56/56hb1ln4ux3g.mp3` | 덮어씀 | 15.0KB |\n| 25 | `audio/84/8423hdddab2y.mp3` | 새로 받음 | 4.2KB |\n| 26 | `audio/7z/7zrluosdx80d.mp3` | 새로 받음 | 3.3KB |\n| 27 | `audio/cj/cjlmtyhdq52l.mp3` | 새로 받음 | 3.4KB |\n| 28 | `audio/jv/jvssui9giu1t.mp3` | 새로 받음 | 3.4KB |\n| 29 | `audio/xr/xrttqslz94x0.mp3` | 새로 받음 | 3.5KB |\n| 30 | `img/kana/h_a.webp` | 새로 받음 | 10.4KB |\n| 31 | `audio/y2/y20t943kc7sw.mp3` | 새로 받음 | 3.1KB |\n| 32 | `audio/lv/lv4l3pop3fyz.mp3` | 새로 받음 | 3.5KB |\n| 33 | `img/kana/h_chi.webp` | 새로 받음 | 16.9KB |\n| 34 | `img/kana/h_e.webp` | 새로 받음 | 9.1KB |\n| 35 | `img/kana/h_fu.webp` | 새로 받음 | 12.9KB |\n| 36 | `img/kana/h_ha.webp` | 새로 받음 | 7.5KB |\n| 37 | `img/kana/h_he.webp` | 새로 받음 | 15.0KB |\n| 38 | `img/kana/h_hi.webp` | 새로 받음 | 21.1KB |\n| 39 | `img/kana/h_ho.webp` | 새로 받음 | 11.8KB |\n| 40 | `img/kana/h_i.webp` | 새로 받음 | 12.5KB |\n| 41 | `img/kana/h_ka.webp` | 새로 받음 | 12.8KB |\n| 42 | `img/kana/h_ke.webp` | 새로 받음 | 14.4KB |\n| 43 | `img/kana/h_ki.webp` | 새로 받음 | 9.1KB |\n| 44 | `img/kana/h_ko.webp` | 새로 받음 | 15.9KB |\n| 45 | `img/kana/h_ku.webp` | 새로 받음 | 11.4KB |\n| 46 | `img/kana/h_ma.webp` | 새로 받음 | 17.5KB |\n| 47 | `img/kana/h_mi.webp` | 새로 받음 | 12.4KB |\n| 48 | `img/kana/h_me.webp` | 새로 받음 | 7.8KB |\n| 49 | `img/kana/h_mu.webp` | 새로 받음 | 17.1KB |\n| 50 | `img/kana/h_mo.webp` | 새로 받음 | 9.5KB |\n| 51 | `img/kana/h_na.webp` | 새로 받음 | 12.7KB |\n| 52 | `img/kana/h_n.webp` | 새로 받음 | 15.1KB |\n| 53 | `img/kana/h_ni.webp` | 새로 받음 | 16.6KB |\n| 54 | `img/kana/h_ne.webp` | 새로 받음 | 15.6KB |\n| 55 | `img/kana/h_no.webp` | 새로 받음 | 9.4KB |\n| 56 | `img/kana/h_nu.webp` | 새로 받음 | 16.5KB |\n| 57 | `img/kana/h_o.webp` | 새로 받음 | 14.5KB |\n| 58 | `img/kana/h_ra.webp` | 새로 받음 | 11.5KB |\n| 59 | `img/kana/h_re.webp` | 새로 받음 | 16.2KB |\n| 60 | `img/kana/h_ri.webp` | 새로 받음 | 12.7KB |\n| … | 그 밖에 63개 | | |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261217-082159` 에 남겨 두었습니다\n"
 }
