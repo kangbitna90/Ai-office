@@ -1,0 +1,18 @@
+{
+  "id": "pikuri-blog-n203-gold-20261216",
+  "source": "github-mailbox",
+  "status": "running",
+  "title": "GitHub kangbitna90/Ai-office의 bri…",
+  "prompt": "GitHub kangbitna90/Ai-office의 bridge/sync/assets/blog_n203_gold_20261216.zip을 curl.exe 고속 다운로드로 받아서 사용자 바탕화면 `C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\\` 폴더에 덮어쓰기(-Force)로 압축을 풀고, N2-03-針鉄釜\\00-金.png 및 원본webp\\00-金.webp가 새 파일로 교체되었는지 확인해 간단히 보고하세요.",
+  "mode": "claude-exec",
+  "agents": [
+    "claude"
+  ],
+  "skippedAgents": [
+    "gemini",
+    "gpt"
+  ],
+  "taskId": "tmxq012c131a2",
+  "receivedAt": "2026-12-16T10:39:57.520Z",
+  "bridgeVersion": "1.7.0"
+}
