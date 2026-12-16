@@ -2,36 +2,861 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 3개 파일 (kanji_site 6e14eb4)",
+  "title": "PC 폴더 자동 동기화 — 168개 파일 (kanji_site 091510d)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "6e14eb48c1779b71cd297ea8357679460a2d3e39",
-    "short": "6e14eb4",
-    "message": "十分(십 분) 예문 소리 3개 재녹음: じゅうぶん → じゅっぷん",
-    "date": "2026-12-16T09:09:46Z"
+    "sha": "091510dba211bcce0db958e71d213a1d458032bf",
+    "short": "091510d",
+    "message": "Merge pull request #38 from kangbitna90/claude/project-thread-uki0fm",
+    "date": "2026-12-16T10:15:08Z"
   },
   "written": [
     {
-      "rel": "audio/2g/2g75pxzr59sw4.mp3",
+      "rel": "data/k/4e0e.js",
       "status": "updated",
-      "bytes": 8256
+      "bytes": 1981
     },
     {
-      "rel": "audio/zv/zvc8wpsk3tvl.mp3",
+      "rel": "data/index.js",
       "status": "updated",
-      "bytes": 10752
+      "bytes": 210533
     },
     {
-      "rel": "audio/33/33y2z347nl7rw.mp3",
+      "rel": "data/k/4e80.js",
       "status": "updated",
-      "bytes": 8736
+      "bytes": 2132
+    },
+    {
+      "rel": "data/k/4e03.js",
+      "status": "updated",
+      "bytes": 2101
+    },
+    {
+      "rel": "data/k/4e89.js",
+      "status": "updated",
+      "bytes": 2537
+    },
+    {
+      "rel": "data/k/4fee.js",
+      "status": "updated",
+      "bytes": 2381
+    },
+    {
+      "rel": "data/k/500b.js",
+      "status": "updated",
+      "bytes": 2168
+    },
+    {
+      "rel": "data/k/4f1a.js",
+      "status": "updated",
+      "bytes": 2382
+    },
+    {
+      "rel": "data/k/501f.js",
+      "status": "updated",
+      "bytes": 2517
+    },
+    {
+      "rel": "data/k/50d5.js",
+      "status": "updated",
+      "bytes": 2644
+    },
+    {
+      "rel": "data/k/511f.js",
+      "status": "updated",
+      "bytes": 3142
+    },
+    {
+      "rel": "data/k/5165.js",
+      "status": "updated",
+      "bytes": 1805
+    },
+    {
+      "rel": "data/k/5207.js",
+      "status": "updated",
+      "bytes": 2124
+    },
+    {
+      "rel": "data/k/5199.js",
+      "status": "updated",
+      "bytes": 2497
+    },
+    {
+      "rel": "data/k/5247.js",
+      "status": "updated",
+      "bytes": 2247
+    },
+    {
+      "rel": "data/k/52a0.js",
+      "status": "updated",
+      "bytes": 2262
+    },
+    {
+      "rel": "data/k/52b1.js",
+      "status": "updated",
+      "bytes": 2822
+    },
+    {
+      "rel": "data/k/52c3.js",
+      "status": "updated",
+      "bytes": 2181
+    },
+    {
+      "rel": "data/k/5351.js",
+      "status": "updated",
+      "bytes": 2693
+    },
+    {
+      "rel": "data/k/539a.js",
+      "status": "updated",
+      "bytes": 2979
+    },
+    {
+      "rel": "data/k/53bb.js",
+      "status": "updated",
+      "bytes": 2417
+    },
+    {
+      "rel": "data/k/53c2.js",
+      "status": "updated",
+      "bytes": 2581
+    },
+    {
+      "rel": "data/k/53ca.js",
+      "status": "updated",
+      "bytes": 2463
+    },
+    {
+      "rel": "data/k/53e3.js",
+      "status": "updated",
+      "bytes": 1838
+    },
+    {
+      "rel": "data/k/547c.js",
+      "status": "updated",
+      "bytes": 2073
+    },
+    {
+      "rel": "data/k/570f.js",
+      "status": "updated",
+      "bytes": 2434
+    },
+    {
+      "rel": "data/k/54fa.js",
+      "status": "updated",
+      "bytes": 2037
+    },
+    {
+      "rel": "data/k/5747.js",
+      "status": "updated",
+      "bytes": 2081
+    },
+    {
+      "rel": "data/k/57df.js",
+      "status": "updated",
+      "bytes": 2063
+    },
+    {
+      "rel": "data/k/58eb.js",
+      "status": "updated",
+      "bytes": 1555
+    },
+    {
+      "rel": "data/k/5857.js",
+      "status": "updated",
+      "bytes": 3056
+    },
+    {
+      "rel": "data/k/590f.js",
+      "status": "updated",
+      "bytes": 3010
+    },
+    {
+      "rel": "data/k/5915.js",
+      "status": "updated",
+      "bytes": 1613
+    },
+    {
+      "rel": "data/k/5916.js",
+      "status": "updated",
+      "bytes": 2217
+    },
+    {
+      "rel": "data/k/5965.js",
+      "status": "updated",
+      "bytes": 2593
+    },
+    {
+      "rel": "data/k/59c9.js",
+      "status": "updated",
+      "bytes": 2407
+    },
+    {
+      "rel": "data/k/5974.js",
+      "status": "updated",
+      "bytes": 2134
+    },
+    {
+      "rel": "data/k/5bdb.js",
+      "status": "updated",
+      "bytes": 2947
+    },
+    {
+      "rel": "data/k/5be1.js",
+      "status": "updated",
+      "bytes": 2767
+    },
+    {
+      "rel": "data/k/5c0b.js",
+      "status": "updated",
+      "bytes": 2859
+    },
+    {
+      "rel": "data/k/5c3a.js",
+      "status": "updated",
+      "bytes": 1647
+    },
+    {
+      "rel": "data/k/5ca9.js",
+      "status": "updated",
+      "bytes": 2572
+    },
+    {
+      "rel": "data/k/5dfb.js",
+      "status": "updated",
+      "bytes": 3169
+    },
+    {
+      "rel": "data/k/5e45.js",
+      "status": "updated",
+      "bytes": 2516
+    },
+    {
+      "rel": "data/k/5e3d.js",
+      "status": "updated",
+      "bytes": 2398
+    },
+    {
+      "rel": "data/k/5e73.js",
+      "status": "updated",
+      "bytes": 1852
+    },
+    {
+      "rel": "data/k/5f15.js",
+      "status": "updated",
+      "bytes": 2438
+    },
+    {
+      "rel": "data/k/5f1f.js",
+      "status": "updated",
+      "bytes": 2430
+    },
+    {
+      "rel": "data/k/5f31.js",
+      "status": "updated",
+      "bytes": 2953
+    },
+    {
+      "rel": "data/k/5f35.js",
+      "status": "updated",
+      "bytes": 3046
+    },
+    {
+      "rel": "data/k/5f81.js",
+      "status": "updated",
+      "bytes": 2079
+    },
+    {
+      "rel": "data/k/5f8b.js",
+      "status": "updated",
+      "bytes": 2324
+    },
+    {
+      "rel": "data/k/5fc3.js",
+      "status": "updated",
+      "bytes": 1733
+    },
+    {
+      "rel": "data/k/5f7c.js",
+      "status": "updated",
+      "bytes": 2063
+    },
+    {
+      "rel": "data/k/5fc5.js",
+      "status": "updated",
+      "bytes": 2253
+    },
+    {
+      "rel": "data/k/601d.js",
+      "status": "updated",
+      "bytes": 2839
+    },
+    {
+      "rel": "data/k/609f.js",
+      "status": "updated",
+      "bytes": 2535
+    },
+    {
+      "rel": "data/k/60b2.js",
+      "status": "updated",
+      "bytes": 2890
+    },
+    {
+      "rel": "data/k/60e7.js",
+      "status": "updated",
+      "bytes": 2214
+    },
+    {
+      "rel": "data/k/611a.js",
+      "status": "updated",
+      "bytes": 2523
+    },
+    {
+      "rel": "data/k/6211.js",
+      "status": "updated",
+      "bytes": 2808
+    },
+    {
+      "rel": "data/k/618e.js",
+      "status": "updated",
+      "bytes": 3045
+    },
+    {
+      "rel": "data/k/6240.js",
+      "status": "updated",
+      "bytes": 2641
+    },
+    {
+      "rel": "data/k/63e1.js",
+      "status": "updated",
+      "bytes": 2679
+    },
+    {
+      "rel": "data/k/6551.js",
+      "status": "updated",
+      "bytes": 2807
+    },
+    {
+      "rel": "data/k/654f.js",
+      "status": "updated",
+      "bytes": 2469
+    },
+    {
+      "rel": "data/k/6597.js",
+      "status": "updated",
+      "bytes": 1591
+    },
+    {
+      "rel": "data/k/65ad.js",
+      "status": "updated",
+      "bytes": 2527
+    },
+    {
+      "rel": "data/k/6613.js",
+      "status": "updated",
+      "bytes": 2375
+    },
+    {
+      "rel": "data/k/65b9.js",
+      "status": "updated",
+      "bytes": 2344
+    },
+    {
+      "rel": "data/k/666e.js",
+      "status": "updated",
+      "bytes": 2359
+    },
+    {
+      "rel": "data/k/66a6.js",
+      "status": "updated",
+      "bytes": 2899
+    },
+    {
+      "rel": "data/k/672a.js",
+      "status": "updated",
+      "bytes": 1815
+    },
+    {
+      "rel": "data/k/6734.js",
+      "status": "updated",
+      "bytes": 1967
+    },
+    {
+      "rel": "data/k/67d3.js",
+      "status": "updated",
+      "bytes": 2855
+    },
+    {
+      "rel": "data/k/679c.js",
+      "status": "updated",
+      "bytes": 2437
+    },
+    {
+      "rel": "data/k/67d4.js",
+      "status": "updated",
+      "bytes": 2937
+    },
+    {
+      "rel": "data/k/697d.js",
+      "status": "updated",
+      "bytes": 2705
+    },
+    {
+      "rel": "data/k/6b53.js",
+      "status": "updated",
+      "bytes": 2620
+    },
+    {
+      "rel": "data/k/6a19.js",
+      "status": "updated",
+      "bytes": 2550
+    },
+    {
+      "rel": "data/k/6b62.js",
+      "status": "updated",
+      "bytes": 2016
+    },
+    {
+      "rel": "data/k/6b69.js",
+      "status": "updated",
+      "bytes": 2473
+    },
+    {
+      "rel": "data/k/6bba.js",
+      "status": "updated",
+      "bytes": 2637
+    },
+    {
+      "rel": "data/k/6c99.js",
+      "status": "updated",
+      "bytes": 1714
+    },
+    {
+      "rel": "data/k/6ce8.js",
+      "status": "updated",
+      "bytes": 2102
+    },
+    {
+      "rel": "data/k/6cf3.js",
+      "status": "updated",
+      "bytes": 2595
+    },
+    {
+      "rel": "data/k/6d45.js",
+      "status": "updated",
+      "bytes": 1979
+    },
+    {
+      "rel": "data/k/6e07.js",
+      "status": "updated",
+      "bytes": 2882
+    },
+    {
+      "rel": "data/k/6e80.js",
+      "status": "updated",
+      "bytes": 2962
+    },
+    {
+      "rel": "data/k/725b.js",
+      "status": "updated",
+      "bytes": 1978
+    },
+    {
+      "rel": "data/k/6e08.js",
+      "status": "updated",
+      "bytes": 2317
+    },
+    {
+      "rel": "data/k/73cd.js",
+      "status": "updated",
+      "bytes": 2132
+    },
+    {
+      "rel": "data/k/7528.js",
+      "status": "updated",
+      "bytes": 1806
+    },
+    {
+      "rel": "data/k/753b.js",
+      "status": "updated",
+      "bytes": 2141
+    },
+    {
+      "rel": "data/k/7554.js",
+      "status": "updated",
+      "bytes": 2176
+    },
+    {
+      "rel": "data/k/7570.js",
+      "status": "updated",
+      "bytes": 2585
+    },
+    {
+      "rel": "data/k/76db.js",
+      "status": "updated",
+      "bytes": 2988
+    },
+    {
+      "rel": "data/k/7720.js",
+      "status": "updated",
+      "bytes": 2563
+    },
+    {
+      "rel": "data/k/7761.js",
+      "status": "updated",
+      "bytes": 2459
+    },
+    {
+      "rel": "data/k/77ed.js",
+      "status": "updated",
+      "bytes": 2776
+    },
+    {
+      "rel": "data/k/796d.js",
+      "status": "updated",
+      "bytes": 3101
+    },
+    {
+      "rel": "data/k/7981.js",
+      "status": "updated",
+      "bytes": 2223
+    },
+    {
+      "rel": "data/k/7a3d.js",
+      "status": "updated",
+      "bytes": 3254
+    },
+    {
+      "rel": "data/k/7a40.js",
+      "status": "updated",
+      "bytes": 2601
+    },
+    {
+      "rel": "data/k/7a81.js",
+      "status": "updated",
+      "bytes": 2548
+    },
+    {
+      "rel": "data/k/7ae5.js",
+      "status": "updated",
+      "bytes": 2944
+    },
+    {
+      "rel": "data/k/7aef.js",
+      "status": "updated",
+      "bytes": 3158
+    },
+    {
+      "rel": "data/k/7b49.js",
+      "status": "updated",
+      "bytes": 3115
+    },
+    {
+      "rel": "data/k/7b4b.js",
+      "status": "updated",
+      "bytes": 3259
+    },
+    {
+      "rel": "data/k/7b54.js",
+      "status": "updated",
+      "bytes": 2856
+    },
+    {
+      "rel": "data/k/7b87.js",
+      "status": "updated",
+      "bytes": 2556
+    },
+    {
+      "rel": "data/k/7bb8.js",
+      "status": "updated",
+      "bytes": 2320
+    },
+    {
+      "rel": "data/k/7d30.js",
+      "status": "updated",
+      "bytes": 2791
+    },
+    {
+      "rel": "data/k/7e26.js",
+      "status": "updated",
+      "bytes": 3426
+    },
+    {
+      "rel": "data/k/7f6e.js",
+      "status": "updated",
+      "bytes": 3026
+    },
+    {
+      "rel": "data/k/7fa4.js",
+      "status": "updated",
+      "bytes": 3064
+    },
+    {
+      "rel": "data/k/7fd2.js",
+      "status": "updated",
+      "bytes": 2755
+    },
+    {
+      "rel": "data/k/8089.js",
+      "status": "updated",
+      "bytes": 1542
+    },
+    {
+      "rel": "data/k/809d.js",
+      "status": "updated",
+      "bytes": 2732
+    },
+    {
+      "rel": "data/k/80b2.js",
+      "status": "updated",
+      "bytes": 2601
+    },
+    {
+      "rel": "data/k/8102.js",
+      "status": "updated",
+      "bytes": 2790
+    },
+    {
+      "rel": "data/k/8155.js",
+      "status": "updated",
+      "bytes": 3018
+    },
+    {
+      "rel": "data/k/81c6.js",
+      "status": "updated",
+      "bytes": 2695
+    },
+    {
+      "rel": "data/k/81e3.js",
+      "status": "updated",
+      "bytes": 1923
+    },
+    {
+      "rel": "data/k/8217.js",
+      "status": "updated",
+      "bytes": 3163
+    },
+    {
+      "rel": "data/k/8239.js",
+      "status": "updated",
+      "bytes": 2779
+    },
+    {
+      "rel": "data/k/82e6.js",
+      "status": "updated",
+      "bytes": 2473
+    },
+    {
+      "rel": "data/k/8a00.js",
+      "status": "updated",
+      "bytes": 2589
+    },
+    {
+      "rel": "data/k/866b.js",
+      "status": "updated",
+      "bytes": 2304
+    },
+    {
+      "rel": "data/k/8aa4.js",
+      "status": "updated",
+      "bytes": 3231
+    },
+    {
+      "rel": "data/k/8ab2.js",
+      "status": "updated",
+      "bytes": 2483
+    },
+    {
+      "rel": "data/k/8ac7.js",
+      "status": "updated",
+      "bytes": 2264
+    },
+    {
+      "rel": "data/k/8c37.js",
+      "status": "updated",
+      "bytes": 2255
+    },
+    {
+      "rel": "data/k/8c5a.js",
+      "status": "updated",
+      "bytes": 2843
+    },
+    {
+      "rel": "data/k/8d74.js",
+      "status": "updated",
+      "bytes": 2585
+    },
+    {
+      "rel": "data/k/8d70.js",
+      "status": "updated",
+      "bytes": 2658
+    },
+    {
+      "rel": "data/k/8e0a.js",
+      "status": "updated",
+      "bytes": 2747
+    },
+    {
+      "rel": "data/k/8efd.js",
+      "status": "updated",
+      "bytes": 3002
+    },
+    {
+      "rel": "data/k/8f38.js",
+      "status": "updated",
+      "bytes": 2681
+    },
+    {
+      "rel": "data/k/8eab.js",
+      "status": "updated",
+      "bytes": 2210
+    },
+    {
+      "rel": "data/k/8f9b.js",
+      "status": "updated",
+      "bytes": 2586
+    },
+    {
+      "rel": "data/k/8fce.js",
+      "status": "updated",
+      "bytes": 2632
+    },
+    {
+      "rel": "data/k/901a.js",
+      "status": "updated",
+      "bytes": 2696
+    },
+    {
+      "rel": "data/k/9053.js",
+      "status": "updated",
+      "bytes": 2882
+    },
+    {
+      "rel": "data/k/90e1.js",
+      "status": "updated",
+      "bytes": 2414
+    },
+    {
+      "rel": "data/k/90fd.js",
+      "status": "updated",
+      "bytes": 2545
+    },
+    {
+      "rel": "data/k/9152.js",
+      "status": "updated",
+      "bytes": 2590
+    },
+    {
+      "rel": "data/k/91cf.js",
+      "status": "updated",
+      "bytes": 3183
+    },
+    {
+      "rel": "data/k/925b.js",
+      "status": "updated",
+      "bytes": 2458
+    },
+    {
+      "rel": "data/k/92ad.js",
+      "status": "updated",
+      "bytes": 2777
+    },
+    {
+      "rel": "data/k/9320.js",
+      "status": "updated",
+      "bytes": 2479
+    },
+    {
+      "rel": "data/k/932f.js",
+      "status": "updated",
+      "bytes": 2759
+    },
+    {
+      "rel": "data/k/93ae.js",
+      "status": "updated",
+      "bytes": 3309
+    },
+    {
+      "rel": "data/k/95a2.js",
+      "status": "updated",
+      "bytes": 2770
+    },
+    {
+      "rel": "data/k/963b.js",
+      "status": "updated",
+      "bytes": 2306
+    },
+    {
+      "rel": "data/k/96ea.js",
+      "status": "updated",
+      "bytes": 3146
+    },
+    {
+      "rel": "data/k/9769.js",
+      "status": "updated",
+      "bytes": 2520
+    },
+    {
+      "rel": "data/k/97f3.js",
+      "status": "updated",
+      "bytes": 2360
+    },
+    {
+      "rel": "data/k/984e.js",
+      "status": "updated",
+      "bytes": 2815
+    },
+    {
+      "rel": "data/k/9858.js",
+      "status": "updated",
+      "bytes": 3393
+    },
+    {
+      "rel": "data/k/98fc.js",
+      "status": "updated",
+      "bytes": 3155
+    },
+    {
+      "rel": "data/k/985e.js",
+      "status": "updated",
+      "bytes": 2648
+    },
+    {
+      "rel": "data/k/99d0.js",
+      "status": "updated",
+      "bytes": 2564
+    },
+    {
+      "rel": "data/k/9ad8.js",
+      "status": "updated",
+      "bytes": 2559
+    },
+    {
+      "rel": "data/k/9d8f.js",
+      "status": "updated",
+      "bytes": 3236
+    },
+    {
+      "rel": "data/k/9e7f.js",
+      "status": "updated",
+      "bytes": 2099
+    },
+    {
+      "rel": "data/k/9ebb.js",
+      "status": "updated",
+      "bytes": 2832
+    },
+    {
+      "rel": "index.html",
+      "status": "updated",
+      "bytes": 3397
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-16T09:14:11.256Z",
-  "body": "**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,154개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `6e14eb4` — 十分(십 분) 예문 소리 3개 재녹음: じゅうぶん → じゅっぷん (26. 12. 16. 오후 6:09)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `2610b09`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.7초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `audio/2g/2g75pxzr59sw4.mp3` | 덮어씀 | 8.1KB |\n| 2 | `audio/zv/zvc8wpsk3tvl.mp3` | 덮어씀 | 10.5KB |\n| 3 | `audio/33/33y2z347nl7rw.mp3` | 덮어씀 | 8.5KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261216-181410` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-16T10:22:17.104Z",
+  "body": "**결과**: 168개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,989개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `091510d` — Merge pull request #38 from kangbitna90/claude/project-thread-uki0fm (26. 12. 16. 오후 7:15)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `6e14eb4`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 23.3초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `data/k/4e0e.js` | 덮어씀 | 1.9KB |\n| 2 | `data/index.js` | 덮어씀 | 205.6KB |\n| 3 | `data/k/4e80.js` | 덮어씀 | 2.1KB |\n| 4 | `data/k/4e03.js` | 덮어씀 | 2.1KB |\n| 5 | `data/k/4e89.js` | 덮어씀 | 2.5KB |\n| 6 | `data/k/4fee.js` | 덮어씀 | 2.3KB |\n| 7 | `data/k/500b.js` | 덮어씀 | 2.1KB |\n| 8 | `data/k/4f1a.js` | 덮어씀 | 2.3KB |\n| 9 | `data/k/501f.js` | 덮어씀 | 2.5KB |\n| 10 | `data/k/50d5.js` | 덮어씀 | 2.6KB |\n| 11 | `data/k/511f.js` | 덮어씀 | 3.1KB |\n| 12 | `data/k/5165.js` | 덮어씀 | 1.8KB |\n| 13 | `data/k/5207.js` | 덮어씀 | 2.1KB |\n| 14 | `data/k/5199.js` | 덮어씀 | 2.4KB |\n| 15 | `data/k/5247.js` | 덮어씀 | 2.2KB |\n| 16 | `data/k/52a0.js` | 덮어씀 | 2.2KB |\n| 17 | `data/k/52b1.js` | 덮어씀 | 2.8KB |\n| 18 | `data/k/52c3.js` | 덮어씀 | 2.1KB |\n| 19 | `data/k/5351.js` | 덮어씀 | 2.6KB |\n| 20 | `data/k/539a.js` | 덮어씀 | 2.9KB |\n| 21 | `data/k/53bb.js` | 덮어씀 | 2.4KB |\n| 22 | `data/k/53c2.js` | 덮어씀 | 2.5KB |\n| 23 | `data/k/53ca.js` | 덮어씀 | 2.4KB |\n| 24 | `data/k/53e3.js` | 덮어씀 | 1.8KB |\n| 25 | `data/k/547c.js` | 덮어씀 | 2.0KB |\n| 26 | `data/k/570f.js` | 덮어씀 | 2.4KB |\n| 27 | `data/k/54fa.js` | 덮어씀 | 2.0KB |\n| 28 | `data/k/5747.js` | 덮어씀 | 2.0KB |\n| 29 | `data/k/57df.js` | 덮어씀 | 2.0KB |\n| 30 | `data/k/58eb.js` | 덮어씀 | 1.5KB |\n| 31 | `data/k/5857.js` | 덮어씀 | 3.0KB |\n| 32 | `data/k/590f.js` | 덮어씀 | 2.9KB |\n| 33 | `data/k/5915.js` | 덮어씀 | 1.6KB |\n| 34 | `data/k/5916.js` | 덮어씀 | 2.2KB |\n| 35 | `data/k/5965.js` | 덮어씀 | 2.5KB |\n| 36 | `data/k/59c9.js` | 덮어씀 | 2.4KB |\n| 37 | `data/k/5974.js` | 덮어씀 | 2.1KB |\n| 38 | `data/k/5bdb.js` | 덮어씀 | 2.9KB |\n| 39 | `data/k/5be1.js` | 덮어씀 | 2.7KB |\n| 40 | `data/k/5c0b.js` | 덮어씀 | 2.8KB |\n| 41 | `data/k/5c3a.js` | 덮어씀 | 1.6KB |\n| 42 | `data/k/5ca9.js` | 덮어씀 | 2.5KB |\n| 43 | `data/k/5dfb.js` | 덮어씀 | 3.1KB |\n| 44 | `data/k/5e45.js` | 덮어씀 | 2.5KB |\n| 45 | `data/k/5e3d.js` | 덮어씀 | 2.3KB |\n| 46 | `data/k/5e73.js` | 덮어씀 | 1.8KB |\n| 47 | `data/k/5f15.js` | 덮어씀 | 2.4KB |\n| 48 | `data/k/5f1f.js` | 덮어씀 | 2.4KB |\n| 49 | `data/k/5f31.js` | 덮어씀 | 2.9KB |\n| 50 | `data/k/5f35.js` | 덮어씀 | 3.0KB |\n| 51 | `data/k/5f81.js` | 덮어씀 | 2.0KB |\n| 52 | `data/k/5f8b.js` | 덮어씀 | 2.3KB |\n| 53 | `data/k/5fc3.js` | 덮어씀 | 1.7KB |\n| 54 | `data/k/5f7c.js` | 덮어씀 | 2.0KB |\n| 55 | `data/k/5fc5.js` | 덮어씀 | 2.2KB |\n| 56 | `data/k/601d.js` | 덮어씀 | 2.8KB |\n| 57 | `data/k/609f.js` | 덮어씀 | 2.5KB |\n| 58 | `data/k/60b2.js` | 덮어씀 | 2.8KB |\n| 59 | `data/k/60e7.js` | 덮어씀 | 2.2KB |\n| 60 | `data/k/611a.js` | 덮어씀 | 2.5KB |\n| … | 그 밖에 108개 | | |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261216-192203` 에 남겨 두었습니다\n\n## 확인이 필요한 점\n\n- 바뀐 파일이 300개를 넘어 비교 목록이 잘렸습니다 — 크기가 달라진 파일만 받습니다\n"
 }
