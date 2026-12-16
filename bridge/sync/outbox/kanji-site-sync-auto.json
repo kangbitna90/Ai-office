@@ -2,31 +2,126 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 2개 파일 (kanji_site 4444cc0)",
+  "title": "PC 폴더 자동 동기화 — 21개 파일 (kanji_site 6d28cbc)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "4444cc026a1c29064729fd9b75e21a2507478d3e",
-    "short": "4444cc0",
-    "message": "fix(data): 枠 훈음 '틀 곽' → '테두리' (일본 국자, 한국 음 없음)",
-    "date": "2026-12-16T17:53:50Z"
+    "sha": "6d28cbc883ac9fc21e187c2eeed4657132e21de1",
+    "short": "6d28cbc",
+    "message": "fix(audio): は·へ 를 わ·え 로 읽던 읽기·단어 소리 19개 재녹음",
+    "date": "2026-12-16T18:34:17Z"
   },
   "written": [
+    {
+      "rel": "audio/1e/1emiug9znom4i.mp3",
+      "status": "updated",
+      "bytes": 4800
+    },
+    {
+      "rel": "audio/13/13kfxs9h5ojg1.mp3",
+      "status": "updated",
+      "bytes": 3648
+    },
+    {
+      "rel": "audio/1x/1xzl84fn4r86k.mp3",
+      "status": "updated",
+      "bytes": 5472
+    },
+    {
+      "rel": "app.js",
+      "status": "updated",
+      "bytes": 136031
+    },
+    {
+      "rel": "audio/1y/1yljtmij6kabc.mp3",
+      "status": "updated",
+      "bytes": 4224
+    },
+    {
+      "rel": "audio/2w/2wsn4ftisb2vx.mp3",
+      "status": "updated",
+      "bytes": 4128
+    },
+    {
+      "rel": "audio/2y/2y463b0xh2lwq.mp3",
+      "status": "updated",
+      "bytes": 3744
+    },
+    {
+      "rel": "audio/2y/2yc7u9y3s1fj.mp3",
+      "status": "updated",
+      "bytes": 5664
+    },
+    {
+      "rel": "audio/31/31f0e3ovpotdx.mp3",
+      "status": "updated",
+      "bytes": 3552
+    },
+    {
+      "rel": "audio/30/30sclc2o831q9.mp3",
+      "status": "updated",
+      "bytes": 5664
+    },
+    {
+      "rel": "audio/3m/3mznodr63jb4p.mp3",
+      "status": "updated",
+      "bytes": 6336
+    },
+    {
+      "rel": "audio/38/38lgivk23d8g9.mp3",
+      "status": "updated",
+      "bytes": 5664
+    },
+    {
+      "rel": "audio/3n/3nb9pgwz55he3.mp3",
+      "status": "updated",
+      "bytes": 4320
+    },
+    {
+      "rel": "audio/58/58cc60rciryo.mp3",
+      "status": "updated",
+      "bytes": 5856
+    },
+    {
+      "rel": "audio/aq/aq1d0noorygl.mp3",
+      "status": "updated",
+      "bytes": 4512
+    },
+    {
+      "rel": "audio/eu/eu1hdp888x00.mp3",
+      "status": "updated",
+      "bytes": 3648
+    },
+    {
+      "rel": "audio/hm/hmz9ciqg85ew.mp3",
+      "status": "updated",
+      "bytes": 5088
+    },
+    {
+      "rel": "audio/hz/hzdi0k82uohd.mp3",
+      "status": "updated",
+      "bytes": 4896
+    },
+    {
+      "rel": "audio/sp/spph9582kd0d.mp3",
+      "status": "updated",
+      "bytes": 4704
+    },
+    {
+      "rel": "audio/zm/zmb6ob4auvxa.mp3",
+      "status": "updated",
+      "bytes": 4704
+    },
     {
       "rel": "index.html",
       "status": "updated",
       "bytes": 3397
-    },
-    {
-      "rel": "data/index.js",
-      "status": "updated",
-      "bytes": 210535
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-16T18:02:05.522Z",
-  "body": "**결과**: 2개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,188개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `4444cc0` — fix(data): 枠 훈음 '틀 곽' → '테두리' (일본 국자, 한국 음 없음) (26. 12. 17. 오전 2:53)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `ac17f81`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 11.5초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.3KB |\n| 2 | `data/index.js` | 덮어씀 | 205.6KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261217-030205` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-16T18:42:03.115Z",
+  "body": "**결과**: 21개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,169개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `6d28cbc` — fix(audio): は·へ 를 わ·え 로 읽던 읽기·단어 소리 19개 재녹음 (26. 12. 17. 오전 3:34)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `4444cc0`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 9.1초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `audio/1e/1emiug9znom4i.mp3` | 덮어씀 | 4.7KB |\n| 2 | `audio/13/13kfxs9h5ojg1.mp3` | 덮어씀 | 3.6KB |\n| 3 | `audio/1x/1xzl84fn4r86k.mp3` | 덮어씀 | 5.3KB |\n| 4 | `app.js` | 덮어씀 | 132.8KB |\n| 5 | `audio/1y/1yljtmij6kabc.mp3` | 덮어씀 | 4.1KB |\n| 6 | `audio/2w/2wsn4ftisb2vx.mp3` | 덮어씀 | 4.0KB |\n| 7 | `audio/2y/2y463b0xh2lwq.mp3` | 덮어씀 | 3.7KB |\n| 8 | `audio/2y/2yc7u9y3s1fj.mp3` | 덮어씀 | 5.5KB |\n| 9 | `audio/31/31f0e3ovpotdx.mp3` | 덮어씀 | 3.5KB |\n| 10 | `audio/30/30sclc2o831q9.mp3` | 덮어씀 | 5.5KB |\n| 11 | `audio/3m/3mznodr63jb4p.mp3` | 덮어씀 | 6.2KB |\n| 12 | `audio/38/38lgivk23d8g9.mp3` | 덮어씀 | 5.5KB |\n| 13 | `audio/3n/3nb9pgwz55he3.mp3` | 덮어씀 | 4.2KB |\n| 14 | `audio/58/58cc60rciryo.mp3` | 덮어씀 | 5.7KB |\n| 15 | `audio/aq/aq1d0noorygl.mp3` | 덮어씀 | 4.4KB |\n| 16 | `audio/eu/eu1hdp888x00.mp3` | 덮어씀 | 3.6KB |\n| 17 | `audio/hm/hmz9ciqg85ew.mp3` | 덮어씀 | 5.0KB |\n| 18 | `audio/hz/hzdi0k82uohd.mp3` | 덮어씀 | 4.8KB |\n| 19 | `audio/sp/spph9582kd0d.mp3` | 덮어씀 | 4.6KB |\n| 20 | `audio/zm/zmb6ob4auvxa.mp3` | 덮어씀 | 4.6KB |\n| 21 | `index.html` | 덮어씀 | 3.3KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261217-034201` 에 남겨 두었습니다\n"
 }
