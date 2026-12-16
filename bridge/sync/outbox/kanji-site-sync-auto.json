@@ -2,16 +2,16 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 2개 파일 (kanji_site 32fd14a)",
+  "title": "PC 폴더 자동 동기화 — 3개 파일 (kanji_site 4392efc)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "32fd14aab7201be29a33121a7d928f22ac44e8eb",
-    "short": "32fd14a",
-    "message": "土(571f) 연상 그림을 새 그림으로 교체, 캐시 버전 갱신 (#41)",
-    "date": "2026-12-16T14:25:15Z"
+    "sha": "4392efc874c1582312b45d5db6dd81122876cfde",
+    "short": "4392efc",
+    "message": "Merge pull request #37 from kangbitna90/claude/project-thread-tu8q9k",
+    "date": "2026-12-16T14:38:01Z"
   },
   "written": [
     {
@@ -20,13 +20,18 @@
       "bytes": 3397
     },
     {
-      "rel": "img/571f.webp",
+      "rel": "style.css",
       "status": "updated",
-      "bytes": 34800
+      "bytes": 93791
+    },
+    {
+      "rel": "app.js",
+      "status": "updated",
+      "bytes": 134895
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-16T14:31:58.631Z",
-  "body": "**결과**: 2개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,155개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `32fd14a` — 土(571f) 연상 그림을 새 그림으로 교체, 캐시 버전 갱신 (#41) (26. 12. 16. 오후 11:25)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `92653e0`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 4.8초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.3KB |\n| 2 | `img/571f.webp` | 덮어씀 | 34.0KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261216-233158` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-16T14:41:59.191Z",
+  "body": "**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,154개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `4392efc` — Merge pull request #37 from kangbitna90/claude/project-thread-tu8q9k (26. 12. 16. 오후 11:38)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `32fd14a`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.3초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.3KB |\n| 2 | `style.css` | 덮어씀 | 91.6KB |\n| 3 | `app.js` | 덮어씀 | 131.7KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261216-234158` 에 남겨 두었습니다\n\n## 확인이 필요한 점\n\n- 바뀐 파일이 300개를 넘어 비교 목록이 잘렸습니다 — 크기가 달라진 파일만 받습니다\n"
 }
