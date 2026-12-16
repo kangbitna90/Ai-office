@@ -2,96 +2,71 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 15개 파일 (kanji_site a0fbf74)",
+  "title": "PC 폴더 자동 동기화 — 10개 파일 (kanji_site b28a40a)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "a0fbf740f03bcad46ec39f58d85b475732f27e77",
-    "short": "a0fbf74",
-    "message": "보류 항목 재검수: 예문 소리 15개 재녹음",
-    "date": "2026-12-15T20:29:35Z"
+    "sha": "b28a40a774ff072e7aa28736cf74f26cdb3d4be8",
+    "short": "b28a40a",
+    "message": "Merge pull request #35 from kangbitna90/fix/audit-24-sentences-20261216",
+    "date": "2026-12-16T07:18:06Z"
   },
   "written": [
     {
-      "rel": "audio/1b/1bqty93366tjo.mp3",
+      "rel": "data/k/632f.js",
       "status": "updated",
-      "bytes": 9408
+      "bytes": 2901
     },
     {
-      "rel": "audio/15/15p0om62392g3.mp3",
+      "rel": "data/k/5841.js",
       "status": "updated",
-      "bytes": 12288
+      "bytes": 2355
     },
     {
-      "rel": "audio/13/13cxjqi0vx356.mp3",
+      "rel": "audio/3l/3lf97v8jftyg3.mp3",
       "status": "updated",
-      "bytes": 12576
+      "bytes": 17900
     },
     {
-      "rel": "audio/15/15ch4xiof70ya.mp3",
+      "rel": "audio/1w/1wvmfhn02wb6m.mp3",
       "status": "updated",
-      "bytes": 14112
+      "bytes": 13868
     },
     {
-      "rel": "audio/1h/1hp93h82aesb3.mp3",
+      "rel": "data/k/80cc.js",
       "status": "updated",
-      "bytes": 11136
+      "bytes": 2765
     },
     {
-      "rel": "audio/1i/1iik6y51ho301.mp3",
+      "rel": "data/vocab/n3.js",
       "status": "updated",
-      "bytes": 15360
+      "bytes": 528754
     },
     {
-      "rel": "audio/1r/1rwfm87c6e4dl.mp3",
+      "rel": "data/vocab/n4.js",
       "status": "updated",
-      "bytes": 14784
+      "bytes": 223275
     },
     {
-      "rel": "audio/1k/1kdnnybzfbg7h.mp3",
+      "rel": "data/vocab/n1.js",
       "status": "updated",
-      "bytes": 11328
+      "bytes": 846253
     },
     {
-      "rel": "audio/1y/1y9k893jkpley.mp3",
+      "rel": "data/vocab/n5.js",
       "status": "updated",
-      "bytes": 9984
+      "bytes": 190309
     },
     {
-      "rel": "audio/2f/2f80bmrjygh6d.mp3",
+      "rel": "index.html",
       "status": "updated",
-      "bytes": 16032
-    },
-    {
-      "rel": "audio/2p/2p4xeoq8z9pr9.mp3",
-      "status": "updated",
-      "bytes": 13248
-    },
-    {
-      "rel": "audio/3a/3audthx5xuro8.mp3",
-      "status": "updated",
-      "bytes": 16608
-    },
-    {
-      "rel": "audio/3g/3gaerly1460hk.mp3",
-      "status": "updated",
-      "bytes": 12288
-    },
-    {
-      "rel": "audio/3m/3meyxzugzvg1.mp3",
-      "status": "updated",
-      "bytes": 16128
-    },
-    {
-      "rel": "audio/hz/hz8sdf21tjr6.mp3",
-      "status": "updated",
-      "bytes": 14784
+      "bytes": 3397
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-15T20:34:09.725Z",
-  "body": "**결과**: 15개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,142개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `a0fbf74` — 보류 항목 재검수: 예문 소리 15개 재녹음 (26. 12. 16. 오전 5:29)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `c3a971c`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 6.1초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `audio/1b/1bqty93366tjo.mp3` | 덮어씀 | 9.2KB |\n| 2 | `audio/15/15p0om62392g3.mp3` | 덮어씀 | 12.0KB |\n| 3 | `audio/13/13cxjqi0vx356.mp3` | 덮어씀 | 12.3KB |\n| 4 | `audio/15/15ch4xiof70ya.mp3` | 덮어씀 | 13.8KB |\n| 5 | `audio/1h/1hp93h82aesb3.mp3` | 덮어씀 | 10.9KB |\n| 6 | `audio/1i/1iik6y51ho301.mp3` | 덮어씀 | 15.0KB |\n| 7 | `audio/1r/1rwfm87c6e4dl.mp3` | 덮어씀 | 14.4KB |\n| 8 | `audio/1k/1kdnnybzfbg7h.mp3` | 덮어씀 | 11.1KB |\n| 9 | `audio/1y/1y9k893jkpley.mp3` | 덮어씀 | 9.8KB |\n| 10 | `audio/2f/2f80bmrjygh6d.mp3` | 덮어씀 | 15.7KB |\n| 11 | `audio/2p/2p4xeoq8z9pr9.mp3` | 덮어씀 | 12.9KB |\n| 12 | `audio/3a/3audthx5xuro8.mp3` | 덮어씀 | 16.2KB |\n| 13 | `audio/3g/3gaerly1460hk.mp3` | 덮어씀 | 12.0KB |\n| 14 | `audio/3m/3meyxzugzvg1.mp3` | 덮어씀 | 15.8KB |\n| 15 | `audio/hz/hz8sdf21tjr6.mp3` | 덮어씀 | 14.4KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261216-053408` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-16T07:24:10.619Z",
+  "body": "**결과**: 10개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,147개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `b28a40a` — Merge pull request #35 from kangbitna90/fix/audit-24-sentences-20261216 (26. 12. 16. 오후 4:18)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `a0fbf74`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.1초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `data/k/632f.js` | 덮어씀 | 2.8KB |\n| 2 | `data/k/5841.js` | 덮어씀 | 2.3KB |\n| 3 | `audio/3l/3lf97v8jftyg3.mp3` | 덮어씀 | 17.5KB |\n| 4 | `audio/1w/1wvmfhn02wb6m.mp3` | 덮어씀 | 13.5KB |\n| 5 | `data/k/80cc.js` | 덮어씀 | 2.7KB |\n| 6 | `data/vocab/n3.js` | 덮어씀 | 516.4KB |\n| 7 | `data/vocab/n4.js` | 덮어씀 | 218.0KB |\n| 8 | `data/vocab/n1.js` | 덮어씀 | 826.4KB |\n| 9 | `data/vocab/n5.js` | 덮어씀 | 185.8KB |\n| 10 | `index.html` | 덮어씀 | 3.3KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261216-162409` 에 남겨 두었습니다\n"
 }
