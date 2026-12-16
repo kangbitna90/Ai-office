@@ -1,7 +1,7 @@
 {
   "id": "pikuri-read-pr44-reply-20261217b",
   "source": "github-mailbox",
-  "status": "running",
+  "status": "error",
   "title": "작업 폴더 C:\\클로드코드_\\kanji_site 안에서 `a…",
   "prompt": "작업 폴더 C:\\클로드코드_\\kanji_site 안에서 `audit/피클_전달_PR44_답변_20261217.md` 파일을 읽어 전체 내용을 수정 없이 그대로 출력해 주세요.",
   "mode": "claude-exec",
@@ -12,7 +12,10 @@
     "gemini",
     "gpt"
   ],
+  "warnings": [],
+  "createdAt": 1797447162518,
+  "finishedAt": null,
   "taskId": "tmxqhmqvqfd97",
-  "receivedAt": "2026-12-16T18:52:42.524Z",
-  "bridgeVersion": "1.7.0"
+  "bridgeVersion": "1.7.0",
+  "body": "❌ PC 클로드 실행을 시작하지 못했습니다.\n\n작업 폴더를 찾지 못했습니다 — 확인한 곳: C:\\클로드코드_\\두자춘 / D:\\클로드코드_\\두자춘 / E:\\클로드코드_\\두자춘 / F:\\클로드코드_\\두자춘 / G:\\클로드코드_\\두자춘 / H:\\클로드코드_\\두자춘 / I:\\클로드코드_\\두자춘 / J:\\클로드코드_\\두자춘 / K:\\클로드코드_\\두자춘 / L:\\클로드코드_\\두자춘 / M:\\클로드코드_\\두자춘 / N:\\클로드코드_\\두자춘 / O:\\클로드코드_\\두자춘 / P:\\클로드코드_\\두자춘 / 클로드코드_ 안 폴더: C:\\클로드코드_\\.claude, C:\\클로드코드_\\.tmp.drivedownload, C:\\클로드코드_\\.tmp.driveupload, C:\\클로드코드_\\Ai-office-main, C:\\클로드코드_\\audio_candidates, C:\\클로드코드_\\env.example, C:\\클로드코드_\\film.lnk, C:\\클로드코드_\\font, C:\\클로드코드_\\kanji_site, C:\\클로드코드_\\kirakiranihongo_repo, C:\\클로드코드_\\override.txt, C:\\클로드코드_\\pipeline.py, C:\\클로드코드_\\ra-row-check, C:\\클로드코드_\\settalk, C:\\클로드코드_\\shorts_pipeline, C:\\클로드코드_\\subtitle-spec.md, C:\\클로드코드_\\subtitle-spec.md.bak_20261211, C:\\클로드코드_\\tools, C:\\클로드코드_\\やまなし, C:\\클로드코드_\\鼻"
 }
