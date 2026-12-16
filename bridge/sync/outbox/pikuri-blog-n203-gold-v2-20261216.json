@@ -1,0 +1,18 @@
+{
+  "id": "pikuri-blog-n203-gold-v2-20261216",
+  "source": "github-mailbox",
+  "status": "running",
+  "title": "N2-03 00-金 v2 PC 바탕화면 교체",
+  "prompt": "빛나님 PC 바탕화면의 블로그 그림 파일 두 개를 새 확정본으로 덮어써 주세요. 다른 파일은 절대 건드리지 마세요.\n\n1) GitHub 공개 저장소에서 압축 파일 하나를 curl.exe 고속 다운로드로 받습니다.\n   주소: https://raw.githubusercontent.com/kangbitna90/Ai-office/main/bridge/sync/assets/blog_n203_gold_v2_20261216.zip\n   저장 위치: $env:TEMP\\blog_n203_gold_v2_20261216.zip\n   예: curl.exe -L --fail --retry 3 -o \"$env:TEMP\\blog_n203_gold_v2_20261216.zip\" \"https://raw.githubusercontent.com/kangbitna90/Ai-office/main/bridge/sync/assets/blog_n203_gold_v2_20261216.zip\"\n\n2) 그 압축 파일을 바탕화면 폴더 `C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\\` 에 덮어쓰기로 풉니다.\n   예: Expand-Archive -LiteralPath \"$env:TEMP\\blog_n203_gold_v2_20261216.zip\" -DestinationPath \"C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\" -Force\n   압축 안에는 아래 두 개만 들어 있고, 경로도 그 폴더 기준으로 들어 있습니다.\n   - N2-03-針鉄釜\\00-金.png\n   - N2-03-針鉄釜\\원본webp\\00-金.webp\n\n3) 풀린 뒤 아래 값과 맞는지 확인해 주세요 (크기와 SHA256).\n   - N2-03-針鉄釜\\00-金.png → 484,082바이트, SHA256 fd19406dd71a486363a351f744ac250a28092ae32d554b05880e4f6ac1e500a0\n   - N2-03-針鉄釜\\원본webp\\00-金.webp → 67,250바이트, SHA256 80f63519d9f0fa1256a430c10c139c1e71a528323847a012019fde2cbea441cf\n   확인 명령 예: Get-FileHash -Algorithm SHA256 -LiteralPath \"C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\\N2-03-針鉄釜\\00-金.png\"\n\n4) 확인이 끝나면 받은 압축 파일($env:TEMP\\blog_n203_gold_v2_20261216.zip)을 지웁니다.\n\n보고에는 두 파일의 바뀌기 전 크기·시각과 바뀐 뒤 크기·시각, SHA256 일치 여부, 압축 파일 삭제 여부를 표로 적어 주세요. 값이 맞지 않으면 덮어쓴 내용을 그대로 두고 무엇이 달랐는지 먼저 보고하세요.",
+  "mode": "claude-exec",
+  "agents": [
+    "claude"
+  ],
+  "skippedAgents": [
+    "gemini",
+    "gpt"
+  ],
+  "taskId": "tmxq83j6w0adf",
+  "receivedAt": "2026-12-16T14:25:49.561Z",
+  "bridgeVersion": "1.7.0"
+}
