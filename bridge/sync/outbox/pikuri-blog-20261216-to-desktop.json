@@ -1,0 +1,18 @@
+{
+  "id": "pikuri-blog-20261216-to-desktop",
+  "source": "github-mailbox",
+  "status": "running",
+  "title": "GitHub kangbitna90/Ai-office의 bri…",
+  "prompt": "GitHub kangbitna90/Ai-office의 bridge/sync/assets/blog_20261216.zip을 curl.exe 고속 다운로드로 받아서(git 인증 토큰 또는 raw URL 사용) 사용자 바탕화면 `C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\\` 폴더에 압축을 풀어 N2-04-胸腕腰, N4-02-思界町 두 폴더가 정상 복사되었는지 확인하고 결과만 간단히 보고하세요.",
+  "mode": "claude-exec",
+  "agents": [
+    "claude"
+  ],
+  "skippedAgents": [
+    "gemini",
+    "gpt"
+  ],
+  "taskId": "tmxpd9ixnf3b7",
+  "receivedAt": "2026-12-16T00:02:41.065Z",
+  "bridgeVersion": "1.7.0"
+}
