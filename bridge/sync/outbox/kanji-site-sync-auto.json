@@ -2,66 +2,36 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 9개 파일 (kanji_site 3181dcd)",
+  "title": "PC 폴더 자동 동기화 — 3개 파일 (kanji_site 397d41d)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "3181dcdc790bbcd4b9388503f7e941711904fbc9",
-    "short": "3181dcd",
-    "message": "Merge pull request #48 from kangbitna90/fix/waku-pic-v1-20261217",
-    "date": "2026-12-16T20:39:09Z"
+    "sha": "397d41d51faa0e56ce331d2bcf8f6280fa8549d5",
+    "short": "397d41d",
+    "message": "fix: 郭 페이지의 '枠 틀 곽' 제거, 発電 예문 음성 재녹음, 소개 페이지 음성 수 19,815",
+    "date": "2026-12-16T20:43:35Z"
   },
   "written": [
-    {
-      "rel": "audio/19/19swqtt9k9xb0.mp3",
-      "status": "updated",
-      "bytes": 3648
-    },
-    {
-      "rel": "audio/1f/1fev6q86pyrmb.mp3",
-      "status": "updated",
-      "bytes": 3360
-    },
-    {
-      "rel": "app.js",
-      "status": "updated",
-      "bytes": 138471
-    },
-    {
-      "rel": "audio/16/16hclvsz8rq9s.mp3",
-      "status": "updated",
-      "bytes": 2304
-    },
-    {
-      "rel": "audio/2z/2zomagzvj04on.mp3",
-      "status": "updated",
-      "bytes": 2976
-    },
-    {
-      "rel": "audio/33/3329byr3rag76.mp3",
-      "status": "updated",
-      "bytes": 3936
-    },
-    {
-      "rel": "img/67a0.webp",
-      "status": "updated",
-      "bytes": 18112
-    },
-    {
-      "rel": "audio/48/48i3fra5wv96.mp3",
-      "status": "updated",
-      "bytes": 3072
-    },
     {
       "rel": "index.html",
       "status": "updated",
       "bytes": 3397
+    },
+    {
+      "rel": "audio/2s/2sgnfd33weo3e.mp3",
+      "status": "updated",
+      "bytes": 10080
+    },
+    {
+      "rel": "app.js",
+      "status": "updated",
+      "bytes": 138582
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-16T20:42:00.559Z",
-  "body": "**결과**: 9개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,183개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `3181dcd` — Merge pull request #48 from kangbitna90/fix/waku-pic-v1-20261217 (26. 12. 17. 오전 5:39)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `59e1e22`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.0초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `audio/19/19swqtt9k9xb0.mp3` | 덮어씀 | 3.6KB |\n| 2 | `audio/1f/1fev6q86pyrmb.mp3` | 덮어씀 | 3.3KB |\n| 3 | `app.js` | 덮어씀 | 135.2KB |\n| 4 | `audio/16/16hclvsz8rq9s.mp3` | 덮어씀 | 2.3KB |\n| 5 | `audio/2z/2zomagzvj04on.mp3` | 덮어씀 | 2.9KB |\n| 6 | `audio/33/3329byr3rag76.mp3` | 덮어씀 | 3.8KB |\n| 7 | `img/67a0.webp` | 덮어씀 | 17.7KB |\n| 8 | `audio/48/48i3fra5wv96.mp3` | 덮어씀 | 3.0KB |\n| 9 | `index.html` | 덮어씀 | 3.3KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261217-054159` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-16T20:52:00.178Z",
+  "body": "**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 24,189개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `397d41d` — fix: 郭 페이지의 '枠 틀 곽' 제거, 発電 예문 음성 재녹음, 소개 페이지 음성 수 19,815 (26. 12. 17. 오전 5:43)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `3181dcd`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 4.6초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.3KB |\n| 2 | `audio/2s/2sgnfd33weo3e.mp3` | 덮어씀 | 9.8KB |\n| 3 | `app.js` | 덮어씀 | 135.3KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261217-055159` 에 남겨 두었습니다\n"
 }
