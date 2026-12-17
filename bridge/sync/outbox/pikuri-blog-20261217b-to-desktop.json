@@ -1,0 +1,18 @@
+{
+  "id": "pikuri-blog-20261217b-to-desktop",
+  "source": "github-mailbox",
+  "status": "running",
+  "title": "PowerShell로 https://raw.githubuse…",
+  "prompt": "PowerShell로 https://raw.githubusercontent.com/kangbitna90/Ai-office/main/bridge/sync/assets/blog_20261217.zip 을 curl.exe로 다운로드해서 C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\\ 아래에 압축 해제하세요. 기존 폴더가 있으면 덮어쓰고, 최종적으로 N5-06-上下天(5개 파일)과 N1-02-看睡眉(5개 파일) 개수를 확인해 보고하세요.",
+  "mode": "claude-exec",
+  "agents": [
+    "claude"
+  ],
+  "skippedAgents": [
+    "gemini",
+    "gpt"
+  ],
+  "taskId": "tmxqt0wgq47a4",
+  "receivedAt": "2026-12-17T00:11:38.744Z",
+  "bridgeVersion": "1.7.0"
+}
