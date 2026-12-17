@@ -2,36 +2,56 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 3개 파일 (kanji_site 81ae261)",
+  "title": "PC 폴더 자동 동기화 — 7개 파일 (kanji_site 8268c61)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "81ae26155ce834aee2fb775f6cab5055754d0629",
-    "short": "81ae261",
-    "message": "fix(kana): 카드 예시 단어(パンツ 등)가 긴 뜻 옆에서 세로로 꺾이지 않게 한 줄로 (style.css 20261217w, 정적 페이지 표기 동기화)",
-    "date": "2026-12-17T04:08:10Z"
+    "sha": "8268c61ded34202e09ead5e97da6fd95b6ca58d4",
+    "short": "8268c61",
+    "message": "Merge pull request #58 from kangbitna90/fix/kana-4-pics-20261217",
+    "date": "2026-12-17T04:21:06Z"
   },
   "written": [
     {
-      "rel": "app.js",
+      "rel": "img/kana/h_sa.webp",
       "status": "updated",
-      "bytes": 141924
+      "bytes": 23284
     },
     {
-      "rel": "style.css",
+      "rel": "app.js",
       "status": "updated",
-      "bytes": 94803
+      "bytes": 143540
+    },
+    {
+      "rel": "img/kana/h_mo.webp",
+      "status": "updated",
+      "bytes": 13350
+    },
+    {
+      "rel": "img/kana/h_no.webp",
+      "status": "updated",
+      "bytes": 15402
     },
     {
       "rel": "index.html",
       "status": "updated",
       "bytes": 3646
+    },
+    {
+      "rel": "img/kana/k_tsu.webp",
+      "status": "updated",
+      "bytes": 26752
+    },
+    {
+      "rel": "style.css",
+      "status": "updated",
+      "bytes": 101701
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-17T04:12:00.660Z",
-  "body": "**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,676개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `81ae261` — fix(kana): 카드 예시 단어(パンツ 등)가 긴 뜻 옆에서 세로로 꺾이지 않게 한 줄로 (style.css 20261217w, 정적 페이지 표기 동기화) (26. 12. 17. 오후 1:08)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `80b4cd4`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 4.8초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `app.js` | 덮어씀 | 138.6KB |\n| 2 | `style.css` | 덮어씀 | 92.6KB |\n| 3 | `index.html` | 덮어씀 | 3.6KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261217-131200` 에 남겨 두었습니다\n\n## 확인이 필요한 점\n\n- 바뀐 파일이 300개를 넘어 비교 목록이 잘렸습니다 — 크기가 달라진 파일만 받습니다\n"
+  "finishedAt": "2026-12-17T04:22:02.443Z",
+  "body": "**결과**: 7개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,672개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `8268c61` — Merge pull request #58 from kangbitna90/fix/kana-4-pics-20261217 (26. 12. 17. 오후 1:21)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `81ae261`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.2초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `img/kana/h_sa.webp` | 덮어씀 | 22.7KB |\n| 2 | `app.js` | 덮어씀 | 140.2KB |\n| 3 | `img/kana/h_mo.webp` | 덮어씀 | 13.0KB |\n| 4 | `img/kana/h_no.webp` | 덮어씀 | 15.0KB |\n| 5 | `index.html` | 덮어씀 | 3.6KB |\n| 6 | `img/kana/k_tsu.webp` | 덮어씀 | 26.1KB |\n| 7 | `style.css` | 덮어씀 | 99.3KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261217-132201` 에 남겨 두었습니다\n\n## 확인이 필요한 점\n\n- 바뀐 파일이 300개를 넘어 비교 목록이 잘렸습니다 — 크기가 달라진 파일만 받습니다\n"
 }
