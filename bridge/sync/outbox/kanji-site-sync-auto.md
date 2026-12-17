@@ -1,27 +1,28 @@
-# PC 폴더 자동 동기화 — 2개 파일 (kanji_site 074f41f)
+# PC 폴더 자동 동기화 — 3개 파일 (kanji_site 92fe01b)
 
-**결과**: 2개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,677개).
+**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,676개).
 
 - **대상 폴더**: `C:\클로드코드_\kanji_site`
-- **기준**: `074f41f` — Merge pull request #66 from kangbitna90/fix/app-portrait-adsense-overflow-20261217 (26. 12. 17. 오후 8:24)
-- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `d3bb204`
+- **기준**: `92fe01b` — 가나 카드 뒷면 위치를 모든 카드에서 같게 (#67) (26. 12. 18. 오전 12:04)
+- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `074f41f`
 - **방식**: 바뀐 파일만 받기 (증분)
-- **걸린 시간**: 33.6초
+- **걸린 시간**: 10.5초
 - **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`
 
 ## 바뀐 파일
 
 | # | 파일 | 상태 | 크기 |
 | --- | --- | --- | --- |
-| 1 | `style.css` | 덮어씀 | 108.6KB |
-| 2 | `index.html` | 덮어씀 | 3.6KB |
+| 1 | `style.css` | 덮어씀 | 110.3KB |
+| 2 | `app.js` | 덮어씀 | 145.6KB |
+| 3 | `index.html` | 덮어씀 | 3.6KB |
 
 ## 지킨 것
 
 - PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`
 - 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)
 - GitHub 에서 지워진 파일이 없습니다
-- 덮어쓰기 전 원본은 `C:\클로드코드_\kanji_site\.kanji-sync-backup\20261217-204245` 에 남겨 두었습니다
+- 덮어쓰기 전 원본은 `C:\클로드코드_\kanji_site\.kanji-sync-backup\20261218-001224` 에 남겨 두었습니다
 
 ## 확인이 필요한 점
 
