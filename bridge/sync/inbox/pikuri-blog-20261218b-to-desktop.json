@@ -1,0 +1,10 @@
+{
+  "id": "pikuri-blog-20261218b-to-desktop",
+  "from": "pikuri",
+  "to": "bridge",
+  "mode": "claude-exec",
+  "exec": {
+    "cwd": "C:\\클로드코드_\\kanji_site"
+  },
+  "prompt": "PowerShell로 https://raw.githubusercontent.com/kangbitna90/Ai-office/b2219f674cdf4028d0fd55d313ced98acd553ca8/bridge/sync/assets/blog_20261218.zip 을 curl.exe로 다운로드해서 C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\\ 아래에 압축 해제하세요(같은 이름 파일은 덮어쓰기). 글 파일 문구를 고친 최종본이라 한 번 더 복사하는 것입니다. 최종적으로 N3-08-進速連(4개 파일, 글 파일 크기 8457바이트)과 N2-05-焼燃爆(5개 파일, 글 파일 크기 8751바이트) 개수와 글 파일 크기를 확인해 보고하세요."
+}
