@@ -1,0 +1,18 @@
+{
+  "id": "pikuri-blog-20261219-to-desktop",
+  "source": "github-mailbox",
+  "status": "running",
+  "title": "PowerShell로 https://raw.githubuse…",
+  "prompt": "PowerShell로 https://raw.githubusercontent.com/kangbitna90/Ai-office/main/bridge/sync/assets/blog_20261219.zip 을 curl.exe -sL 로 다운로드해서 C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\\ 아래에 압축 해제하세요. 기존 폴더가 있으면 덮어쓰고, 최종적으로 N4-03-品問味(5개 파일: 00-口.png, 01-品.png, 02-問.png, 03-味.png, N4-03-品問味-블로그글.txt)과 N1-03-張弾弦(5개 파일: 00-弓.png, 01-張.png, 02-弾.png, 03-弦.png, N1-03-張弾弦-블로그글.txt) 개수를 확인해 보고하세요.",
+  "mode": "claude-exec",
+  "agents": [
+    "claude"
+  ],
+  "skippedAgents": [
+    "gemini",
+    "gpt"
+  ],
+  "taskId": "tmxtn404l89a0",
+  "receivedAt": "2026-12-18T23:49:24.305Z",
+  "bridgeVersion": "1.7.0"
+}
