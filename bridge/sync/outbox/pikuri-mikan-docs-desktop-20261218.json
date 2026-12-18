@@ -1,7 +1,7 @@
 {
   "id": "pikuri-mikan-docs-desktop-20261218",
   "source": "github-mailbox",
-  "status": "running",
+  "status": "done",
   "title": "『蜜柑(귤)』 대본·단어장·시트 목록 3개 파일을 원드라이브…",
   "prompt": "『蜜柑(귤)』 대본·단어장·시트 목록 3개 파일을 원드라이브 폴더에서 빛나님 PC의 실제 바탕화면 폴더로 복사하는 일입니다. 파일 내용을 새로 만들거나 고치지 말고, 아래 복사와 확인만 하세요.\n\n[1] 원본 — PC 안의 원드라이브 동기화 폴더\n  $env:OneDrive 아래 '바탕화면\\귤-캐릭터시트' (예: C:\\Users\\user\\OneDrive\\바탕화면\\귤-캐릭터시트)\n  이 폴더에 아래 3개 파일이 있어야 합니다.\n    귤_대본_20261218.txt — 46,900바이트\n    귤_단어장_축약본_20261218.txt — 2,209바이트\n    귤_시트목록_20261218.md — 8,312바이트\n  폴더가 아직 안 보이면 원드라이브 동기화가 늦은 것이니 15초씩 기다리며 최대 3분까지 다시 확인하세요. '바탕 화면'(띄어쓰기) 폴더명이 다르거나 $env:USERPROFILE\\OneDrive\\바탕화면 아래일 수 있으니, 안 보이면 $env:OneDrive 전체에서 '귤_대본_20261218.txt' 파일을 찾아도 됩니다.\n\n[2] 대상 — 컴퓨터의 실제 바탕화면\n  C:\\Users\\user\\Desktop\\귤-캐릭터시트\n  없으면 새로 만드세요. 폴더 안의 다른 파일은 지우지 말고, 같은 이름의 3개 파일만 덮어쓰세요.\n  (원드라이브 클라우드 폴더가 아니라 Desktop 경로입니다. [Environment]::GetFolderPath('Desktop')이 다른 곳을 가리키면 그 실제 바탕화면 아래 '귤-캐릭터시트'에 넣으세요.)\n\n[3] 복사 — 세 파일을 PowerShell의 Copy-Item -LiteralPath <원본> -Destination <대상폴더> -Force 로 복사하세요. 경로에 한글이 있으니 꼭 -LiteralPath 를 쓰세요.\n\n[4] 확인 — 대상 폴더에서 세 파일의 이름·바이트 크기·SHA256(Get-FileHash -Algorithm SHA256)을 출력해 아래와 맞춰 보세요.\n  귤_대본_20261218.txt — 46,900 — e8c9e42d7f5bd169ac32c9510850b08523a267843779ced99b1956887dcae771\n  귤_단어장_축약본_20261218.txt — 2,209 — 4c7edd226b3c07a3066c387f10cde5e944f65699839500df75a93952913b75e9\n  귤_시트목록_20261218.md — 8,312 — 941ec7d4db56c1cd80a0217095dacd12cdf244cce0d6bc7ba0020293dc1f14a2\n\n[5] 원드라이브 폴더가 3분이 지나도 없거나 파일이 덜 왔을 때만 쓰는 대체 경로 — 같은 3개 파일이 든 zip입니다.\n  PowerShell에서:\n    curl.exe -sL -o \"$env:TEMP\\mikan_docs_20261218.zip\" \"https://raw.githubusercontent.com/kangbitna90/Ai-office/main/bridge/sync/assets/mikan_docs_20261218.zip\"\n  받은 zip을 Python(zipfile, 파일 이름은 UTF-8로 들어 있음)으로 풀어 위 [2] 대상 폴더에 같은 이름으로 덮어쓰고, [4]처럼 크기와 SHA256을 확인하세요. zip 크기는 23,777바이트입니다.\n\n[6] 보고 (우체통은 400자만 전달되니 짧게)\n  (a) 원본으로 쓴 원드라이브 폴더 전체 경로\n  (b) 복사한 대상 폴더 전체 경로\n  (c) 3개 파일 각각 이름=바이트=일치 여부와 SHA256 앞 8자\n  (d) 빠졌거나 크기가 다른 파일 이름(없으면 '없음')",
   "mode": "claude-exec",
@@ -12,7 +12,10 @@
     "gemini",
     "gpt"
   ],
+  "warnings": [],
+  "createdAt": 1797594859581,
+  "finishedAt": 1797595070090,
   "taskId": "tmxsxkenu85cc",
-  "receivedAt": "2026-12-18T11:54:19.617Z",
-  "bridgeVersion": "1.7.0"
+  "bridgeVersion": "1.7.0",
+  "body": "✅ 클로드 실행이 끝났습니다.\n\n- 작업 폴더: `C:\\클로드코드_\\kanji_site`\n- 걸린 시간: 약 4분 (제한 5분)\n- 종료 코드: 0\n- 안내: 실행이 중간에 종료되었습니다 (시간 초과 또는 창 닫힘). 폴더에 남은 파일부터 확인하세요.\n- 진행 로그: 이 PC의 `bridge/out/tmxsxkenu85cc.claude.log`\n- 폴더를 찾은 방법: 지시서에 적힌 경로\n\n## 산출물\n- `output/` 에서 만든 파일을 찾지 못했습니다. 아래 클로드 보고를 확인하세요.\n\n## 클로드 마지막 보고\n세 파일 모두 바탕화면 폴더에 들어갔고, 크기와 SHA256이 전부 일치합니다. 다만 원드라이브 폴더에서 복사하지는 못했습니다. 3분 동안 15초마다 다시 찾아봤지만 OneDrive 전체에서 `귤_대본_20261218.txt`가 끝내 나오지 않았습니다(OneDrive 아래에는 `동영상`·`문서`·`바탕화면` 폴더만 있었음). 그래서 [5] 대체 경로대로 zip(23,777바이트)을 받아 Python으로 풀었고, Copy-Item 복사는 하지 않았습니다.\n\n보고 (400자 이내):\n(a) 원본: 원드라이브 C:\\Users\\user\\OneDrive에서 3분간 못 찾음. GitHub zip(mikan_docs_20261218.zip, 23,777B) 사용\n(b) 대상: C:\\Users\\user\\Desktop\\귤-"
 }
