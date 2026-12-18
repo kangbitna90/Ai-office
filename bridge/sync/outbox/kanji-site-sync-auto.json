@@ -2,31 +2,36 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 2개 파일 (kanji_site 0d3615c)",
+  "title": "PC 폴더 자동 동기화 — 3개 파일 (kanji_site 614635e)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "0d3615cd286b908678a9c5d688c51a6f12df71c1",
-    "short": "0d3615c",
-    "message": "앱 화면 여백 두 번 눌러 확대 막기 (touch-action:manipulation, 앱만) + style.css 캐시 20261219f",
-    "date": "2026-12-18T08:59:45Z"
+    "sha": "614635e3b768ac5c8b1e356b60b965e326a4765b",
+    "short": "614635e",
+    "message": "가나 リョ 예시 단어 뜻: 마트료시카 인형 → 마트료시카 (사용자 요청) + app.js 캐시 20261219g",
+    "date": "2026-12-18T09:09:09Z"
   },
   "written": [
+    {
+      "rel": "style.css",
+      "status": "updated",
+      "bytes": 115293
+    },
     {
       "rel": "index.html",
       "status": "updated",
       "bytes": 3646
     },
     {
-      "rel": "style.css",
+      "rel": "app.js",
       "status": "updated",
-      "bytes": 115232
+      "bytes": 156080
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-18T09:02:26.373Z",
-  "body": "**결과**: 2개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,867개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `0d3615c` — 앱 화면 여백 두 번 눌러 확대 막기 (touch-action:manipulation, 앱만) + style.css 캐시 20261219f (26. 12. 18. 오후 5:59)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `236a084`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.7초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.6KB |\n| 2 | `style.css` | 덮어씀 | 112.5KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261218-180226` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-18T09:12:25.054Z",
+  "body": "**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,866개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `614635e` — 가나 リョ 예시 단어 뜻: 마트료시카 인형 → 마트료시카 (사용자 요청) + app.js 캐시 20261219g (26. 12. 18. 오후 6:09)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `0d3615c`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 4.4초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `style.css` | 덮어씀 | 112.6KB |\n| 2 | `index.html` | 덮어씀 | 3.6KB |\n| 3 | `app.js` | 덮어씀 | 152.4KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261218-181224` 에 남겨 두었습니다\n"
 }
