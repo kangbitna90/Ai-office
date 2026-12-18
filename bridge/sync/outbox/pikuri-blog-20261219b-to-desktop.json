@@ -1,0 +1,18 @@
+{
+  "id": "pikuri-blog-20261219b-to-desktop",
+  "source": "github-mailbox",
+  "status": "running",
+  "title": "PowerShell로 https://raw.githubuse…",
+  "prompt": "PowerShell로 https://raw.githubusercontent.com/kangbitna90/Ai-office/main/bridge/sync/assets/blog_20261219.zip 을 curl.exe -sL 로 다시 다운로드해서 C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\\ 아래에 압축 해제하세요(기존 파일 덮어쓰기). 글 파일 두 개(N4-03-品問味-블로그글.txt, N1-03-張弾弦-블로그글.txt)의 문구가 수정되었으니 이번에는 반드시 새 글 파일로 덮어쓰고, 두 폴더 각각 5개 파일과 글 파일 크기(N4 9304바이트, N1 9542바이트)를 확인해 보고하세요.",
+  "mode": "claude-exec",
+  "agents": [
+    "claude"
+  ],
+  "skippedAgents": [
+    "gemini",
+    "gpt"
+  ],
+  "taskId": "tmxtn696lc364",
+  "receivedAt": "2026-12-18T23:51:09.322Z",
+  "bridgeVersion": "1.7.0"
+}
