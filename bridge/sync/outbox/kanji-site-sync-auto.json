@@ -2,236 +2,31 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 43개 파일 (kanji_site 236a084)",
+  "title": "PC 폴더 자동 동기화 — 2개 파일 (kanji_site 0d3615c)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "236a08447ebeab19f2fca38c8f2209090612fcba",
-    "short": "236a084",
-    "message": "Merge pull request #73 from kangbitna90/feat/kana-replace-25-20261218",
-    "date": "2026-12-18T08:23:44Z"
+    "sha": "0d3615cd286b908678a9c5d688c51a6f12df71c1",
+    "short": "0d3615c",
+    "message": "앱 화면 여백 두 번 눌러 확대 막기 (touch-action:manipulation, 앱만) + style.css 캐시 20261219f",
+    "date": "2026-12-18T08:59:45Z"
   },
   "written": [
-    {
-      "rel": "audio/1a/1agxeyldegc8a.mp3",
-      "status": "added",
-      "bytes": 4992
-    },
-    {
-      "rel": "audio/1b/1bza2zcpto9bb.mp3",
-      "status": "added",
-      "bytes": 3552
-    },
-    {
-      "rel": "audio/1a/1atrww6rpewc5.mp3",
-      "status": "added",
-      "bytes": 4128
-    },
-    {
-      "rel": "app.js",
-      "status": "updated",
-      "bytes": 156087
-    },
-    {
-      "rel": "audio/2a/2a8fy4lmp81dk.mp3",
-      "status": "added",
-      "bytes": 4992
-    },
-    {
-      "rel": "audio/2g/2g5tfuvval684.mp3",
-      "status": "added",
-      "bytes": 4032
-    },
-    {
-      "rel": "audio/2u/2u2qc2lvulct1.mp3",
-      "status": "added",
-      "bytes": 4320
-    },
-    {
-      "rel": "audio/2m/2myil8eyqtmj.mp3",
-      "status": "added",
-      "bytes": 3552
-    },
-    {
-      "rel": "audio/3f/3f6hv1hc0e1cd.mp3",
-      "status": "added",
-      "bytes": 3456
-    },
-    {
-      "rel": "audio/34/34elcca6iw53y.mp3",
-      "status": "added",
-      "bytes": 2976
-    },
-    {
-      "rel": "audio/64/64g3pmv8i4xx.mp3",
-      "status": "added",
-      "bytes": 4320
-    },
-    {
-      "rel": "audio/3h/3hae7f5ahnzwy.mp3",
-      "status": "added",
-      "bytes": 5088
-    },
-    {
-      "rel": "audio/hl/hldukfnu22rd.mp3",
-      "status": "added",
-      "bytes": 4032
-    },
-    {
-      "rel": "audio/p4/p4bypkdvg2cf.mp3",
-      "status": "added",
-      "bytes": 5088
-    },
-    {
-      "rel": "audio/bd/bdjqrdpqmsox.mp3",
-      "status": "added",
-      "bytes": 3936
-    },
-    {
-      "rel": "audio/rl/rl6852jdht3z.mp3",
-      "status": "added",
-      "bytes": 3840
-    },
-    {
-      "rel": "audio/tj/tj0zleo0vvqt.mp3",
-      "status": "added",
-      "bytes": 4320
-    },
-    {
-      "rel": "img/kana/3050.webp",
-      "status": "updated",
-      "bytes": 25242
-    },
-    {
-      "rel": "img/kana/30583085.webp",
-      "status": "updated",
-      "bytes": 34144
-    },
-    {
-      "rel": "img/kana/3054.webp",
-      "status": "updated",
-      "bytes": 20020
-    },
-    {
-      "rel": "img/kana/305c.webp",
-      "status": "updated",
-      "bytes": 21254
-    },
-    {
-      "rel": "img/kana/30613085.webp",
-      "status": "updated",
-      "bytes": 14048
-    },
-    {
-      "rel": "img/kana/3069.webp",
-      "status": "updated",
-      "bytes": 9306
-    },
-    {
-      "rel": "img/kana/30613087.webp",
-      "status": "updated",
-      "bytes": 17158
-    },
-    {
-      "rel": "img/kana/3070.webp",
-      "status": "updated",
-      "bytes": 20552
-    },
-    {
-      "rel": "img/kana/306b3085.webp",
-      "status": "updated",
-      "bytes": 17514
-    },
-    {
-      "rel": "img/kana/30723083.webp",
-      "status": "updated",
-      "bytes": 20998
-    },
-    {
-      "rel": "img/kana/3074.webp",
-      "status": "updated",
-      "bytes": 18044
-    },
-    {
-      "rel": "img/kana/30743083.webp",
-      "status": "updated",
-      "bytes": 17034
-    },
-    {
-      "rel": "img/kana/3079.webp",
-      "status": "updated",
-      "bytes": 29616
-    },
-    {
-      "rel": "img/kana/307a.webp",
-      "status": "updated",
-      "bytes": 16306
-    },
-    {
-      "rel": "img/kana/307d.webp",
-      "status": "updated",
-      "bytes": 25360
-    },
-    {
-      "rel": "img/kana/30ad30e7.webp",
-      "status": "updated",
-      "bytes": 15158
-    },
-    {
-      "rel": "img/kana/307f3087.webp",
-      "status": "updated",
-      "bytes": 5764
-    },
-    {
-      "rel": "img/kana/30ae30e5.webp",
-      "status": "updated",
-      "bytes": 23174
-    },
-    {
-      "rel": "img/kana/30b6.webp",
-      "status": "updated",
-      "bytes": 25140
-    },
-    {
-      "rel": "img/kana/30d330e3.webp",
-      "status": "updated",
-      "bytes": 27574
-    },
-    {
-      "rel": "img/kana/30c5.webp",
-      "status": "updated",
-      "bytes": 11490
-    },
-    {
-      "rel": "img/kana/30d330e7.webp",
-      "status": "updated",
-      "bytes": 10756
-    },
-    {
-      "rel": "img/kana/30d430e3.webp",
-      "status": "updated",
-      "bytes": 35672
-    },
-    {
-      "rel": "img/kana/30ea30e7.webp",
-      "status": "updated",
-      "bytes": 27188
-    },
-    {
-      "rel": "img/kana/30ea30e3.webp",
-      "status": "updated",
-      "bytes": 13688
-    },
     {
       "rel": "index.html",
       "status": "updated",
       "bytes": 3646
+    },
+    {
+      "rel": "style.css",
+      "status": "updated",
+      "bytes": 115232
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-18T08:32:31.205Z",
-  "body": "**결과**: 43개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,826개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `236a084` — Merge pull request #73 from kangbitna90/feat/kana-replace-25-20261218 (26. 12. 18. 오후 5:23)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `af89697`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 10.6초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `audio/1a/1agxeyldegc8a.mp3` | 새로 받음 | 4.9KB |\n| 2 | `audio/1b/1bza2zcpto9bb.mp3` | 새로 받음 | 3.5KB |\n| 3 | `audio/1a/1atrww6rpewc5.mp3` | 새로 받음 | 4.0KB |\n| 4 | `app.js` | 덮어씀 | 152.4KB |\n| 5 | `audio/2a/2a8fy4lmp81dk.mp3` | 새로 받음 | 4.9KB |\n| 6 | `audio/2g/2g5tfuvval684.mp3` | 새로 받음 | 3.9KB |\n| 7 | `audio/2u/2u2qc2lvulct1.mp3` | 새로 받음 | 4.2KB |\n| 8 | `audio/2m/2myil8eyqtmj.mp3` | 새로 받음 | 3.5KB |\n| 9 | `audio/3f/3f6hv1hc0e1cd.mp3` | 새로 받음 | 3.4KB |\n| 10 | `audio/34/34elcca6iw53y.mp3` | 새로 받음 | 2.9KB |\n| 11 | `audio/64/64g3pmv8i4xx.mp3` | 새로 받음 | 4.2KB |\n| 12 | `audio/3h/3hae7f5ahnzwy.mp3` | 새로 받음 | 5.0KB |\n| 13 | `audio/hl/hldukfnu22rd.mp3` | 새로 받음 | 3.9KB |\n| 14 | `audio/p4/p4bypkdvg2cf.mp3` | 새로 받음 | 5.0KB |\n| 15 | `audio/bd/bdjqrdpqmsox.mp3` | 새로 받음 | 3.8KB |\n| 16 | `audio/rl/rl6852jdht3z.mp3` | 새로 받음 | 3.8KB |\n| 17 | `audio/tj/tj0zleo0vvqt.mp3` | 새로 받음 | 4.2KB |\n| 18 | `img/kana/3050.webp` | 덮어씀 | 24.7KB |\n| 19 | `img/kana/30583085.webp` | 덮어씀 | 33.3KB |\n| 20 | `img/kana/3054.webp` | 덮어씀 | 19.6KB |\n| 21 | `img/kana/305c.webp` | 덮어씀 | 20.8KB |\n| 22 | `img/kana/30613085.webp` | 덮어씀 | 13.7KB |\n| 23 | `img/kana/3069.webp` | 덮어씀 | 9.1KB |\n| 24 | `img/kana/30613087.webp` | 덮어씀 | 16.8KB |\n| 25 | `img/kana/3070.webp` | 덮어씀 | 20.1KB |\n| 26 | `img/kana/306b3085.webp` | 덮어씀 | 17.1KB |\n| 27 | `img/kana/30723083.webp` | 덮어씀 | 20.5KB |\n| 28 | `img/kana/3074.webp` | 덮어씀 | 17.6KB |\n| 29 | `img/kana/30743083.webp` | 덮어씀 | 16.6KB |\n| 30 | `img/kana/3079.webp` | 덮어씀 | 28.9KB |\n| 31 | `img/kana/307a.webp` | 덮어씀 | 15.9KB |\n| 32 | `img/kana/307d.webp` | 덮어씀 | 24.8KB |\n| 33 | `img/kana/30ad30e7.webp` | 덮어씀 | 14.8KB |\n| 34 | `img/kana/307f3087.webp` | 덮어씀 | 5.6KB |\n| 35 | `img/kana/30ae30e5.webp` | 덮어씀 | 22.6KB |\n| 36 | `img/kana/30b6.webp` | 덮어씀 | 24.6KB |\n| 37 | `img/kana/30d330e3.webp` | 덮어씀 | 26.9KB |\n| 38 | `img/kana/30c5.webp` | 덮어씀 | 11.2KB |\n| 39 | `img/kana/30d330e7.webp` | 덮어씀 | 10.5KB |\n| 40 | `img/kana/30d430e3.webp` | 덮어씀 | 34.8KB |\n| 41 | `img/kana/30ea30e7.webp` | 덮어씀 | 26.6KB |\n| 42 | `img/kana/30ea30e3.webp` | 덮어씀 | 13.4KB |\n| 43 | `index.html` | 덮어씀 | 3.6KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261218-173228` 에 남겨 두었습니다\n\n## 확인이 필요한 점\n\n- 바뀐 파일이 300개를 넘어 비교 목록이 잘렸습니다 — 크기가 달라진 파일만 받습니다\n"
+  "finishedAt": "2026-12-18T09:02:26.373Z",
+  "body": "**결과**: 2개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,867개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `0d3615c` — 앱 화면 여백 두 번 눌러 확대 막기 (touch-action:manipulation, 앱만) + style.css 캐시 20261219f (26. 12. 18. 오후 5:59)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `236a084`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.7초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.6KB |\n| 2 | `style.css` | 덮어씀 | 112.5KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261218-180226` 에 남겨 두었습니다\n"
 }
