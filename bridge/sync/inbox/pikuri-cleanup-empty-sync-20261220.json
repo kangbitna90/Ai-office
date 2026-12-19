@@ -1,0 +1,19 @@
+{
+  "id": "pikuri-cleanup-empty-sync-20261220",
+  "title": "🧹 원드라이브 빈 폴더(바탕 화면·Clipchamp) 점검 후 빈 폴더만 삭제",
+  "from": "pikuri",
+  "to": "bridge",
+  "mode": "claude-exec",
+  "activeAgents": [
+    "claude"
+  ],
+  "agents": [
+    "claude"
+  ],
+  "exec": {
+    "cwd": "C:\\클로드코드_\\kanji_site",
+    "timeoutMs": 300000
+  },
+  "prompt": "빛나님 PC의 원드라이브 동기화 폴더에서, 원드라이브 클라우드에 계속 다시 나타나는 빈 폴더를 점검하고 정말 비어 있을 때만 PC에서 지우는 정리 작업입니다. PowerShell을 쓸 때는 경로에 한글과 공백이 있으니 반드시 -LiteralPath 를 쓰세요.\n\n[공통]\n- $od = Join-Path $env:USERPROFILE 'OneDrive'  (Test-Path -LiteralPath $od 로 존재 확인)\n- 폴더 안은 반드시 Get-ChildItem -LiteralPath <경로> -Force -Recurse 로 확인하세요. -Force 를 빼면 숨김 파일·desktop.ini 를 놓칩니다. 파일 개수는 그 결과 중 -File (PS 5.1이면 -not $_.PSIsContainer) 인 항목의 수입니다.\n- 아래 [절대 금지] 경로는 지우기·이름 바꾸기·옮기기 모두 하지 마세요.\n\n[1] 폴더 이름이 \"바탕 화면\" (가운데 공백 있음!) — 공백 있는 이 폴더만 다룹니다.\n 경로: \"$od\\바탕 화면\"\n ★ \"$od\\바탕화면\" (공백 없음)은 빛나님의 진짜 원드라이브 바탕화면입니다. 절대 건드리지 마세요. 두 이름을 직접 타이핑하지 말고 변수($sp = Join-Path $od '바탕 화면')에 담아 -LiteralPath 로만 다루세요.\n a) Test-Path -LiteralPath $sp 로 존재 확인. 없으면 \"바탕 화면 없음\"으로 보고.\n b) 있으면 -Force -Recurse 목록 전체(파일·폴더, 숨김 포함)와 파일 개수를 셉니다. 하위 'kana', 'kana\\그록'도 각각 셉니다.\n c) 파일이 하나라도 있으면(숨김·desktop.ini 포함) 절대 지우지 말고, 안에 있는 것의 이름·크기·날짜를 보고만 하세요.\n d) 파일이 0개이고 빈 폴더만 있으면 안쪽부터 지웁니다: \"$sp\\kana\\그록\" -> \"$sp\\kana\" -> $sp 순서로, 각각 지우기 직전에 다시 파일 0개인지 확인한 뒤 Remove-Item -LiteralPath <경로> -Recurse -Force. 지운 뒤 Test-Path 로 세 경로가 모두 사라졌는지 확인.\n\n[2] \"$od\\동영상\\Clipchamp\"\n a) 존재 확인. 없으면 \"Clipchamp 없음\"으로 보고.\n b) 있으면 -Force -Recurse 로 안쪽 전체 나열 + 파일 개수 확인 (.clipchamp 프로젝트 파일이 숨김으로 남아 있을 수 있으니 꼭 -Force).\n c) 파일이 하나라도 있으면 절대 지우지 말고, 파일 이름·크기·날짜를 보고만 하세요.\n d) 파일이 정말 0개면 \"$od\\동영상\\Clipchamp\" 이 폴더 하나만 Remove-Item -LiteralPath <경로> -Recurse -Force 로 지우고 사라졌는지 확인. \"$od\\동영상\" 자체는 지우지 마세요.\n\n[3] 그 밖에 다시 생기는 빈 폴더 점검 — 보고만 하고 여기서는 아무것도 지우지 마세요.\n - \"$od\\문서\\카카오톡 받은 파일\": 존재 여부와 안쪽 파일 개수·이름.\n - $od 바로 아래 폴더 중 안에 파일이 0개인 폴더(빈 폴더)가 더 있으면 경로만 나열.\n\n[절대 금지]\n$od\\바탕화면 (공백 없음) 전체와 그 안의 Ai-office-main, 귤-캐릭터시트, 할매복국, 블로그-그림으로배우는한자, 체네즈미-캐릭터시트, 인포크큐알.png. 그리고 위에서 파일이 1개라도 있는 폴더는 삭제 금지.\n\n[보고] 우체통은 400자에서 잘립니다. 아래 형식만, 설명 붙이지 말고 총 380자 이내로 출력하세요. 한 줄에 하나씩:\n바탕 화면 | 파일N | 삭제함 / 삭제안함(내용) / 없음\nkana | 파일N | ...\n그록 | 파일N | ...\nClipchamp | 파일N | 삭제함 / 삭제안함(이름,크기,날짜) / 없음\n카톡받은파일 | 파일N | 내용\n기타빈폴더 | 경로들 (없으면 '없음')\n삭제후 확인 | 바탕 화면 존재=아니오/예, Clipchamp 존재=아니오/예\n",
+  "createdAt": "2026-12-19T16:52:00.000Z"
+}
