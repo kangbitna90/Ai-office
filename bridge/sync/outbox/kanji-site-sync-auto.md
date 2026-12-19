@@ -1,12 +1,12 @@
-# PC 폴더 자동 동기화 — 3개 파일 (kanji_site f45a425)
+# PC 폴더 자동 동기화 — 3개 파일 (kanji_site ae08608)
 
 **결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,866개).
 
 - **대상 폴더**: `C:\클로드코드_\kanji_site`
-- **기준**: `f45a425` — Merge pull request #81 from kangbitna90/fix/furigana-box-clamp-20261219 (26. 12. 19. 오후 6:08)
-- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `99c2b00`
+- **기준**: `ae08608` — Merge pull request #84 from kangbitna90/claude/project-thread-zw1xi6 (26. 12. 19. 오후 11:33)
+- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `f45a425`
 - **방식**: 바뀐 파일만 받기 (증분)
-- **걸린 시간**: 11.2초
+- **걸린 시간**: 125.4초
 - **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`
 
 ## 바뀐 파일
@@ -14,12 +14,16 @@
 | # | 파일 | 상태 | 크기 |
 | --- | --- | --- | --- |
 | 1 | `index.html` | 덮어씀 | 3.6KB |
-| 2 | `style.css` | 덮어씀 | 124.1KB |
-| 3 | `app.js` | 덮어씀 | 167.7KB |
+| 2 | `style.css` | 덮어씀 | 125.4KB |
+| 3 | `app.js` | 덮어씀 | 172.2KB |
 
 ## 지킨 것
 
 - PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`
 - 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)
 - GitHub 에서 지워진 파일이 없습니다
-- 덮어쓰기 전 원본은 `C:\클로드코드_\kanji_site\.kanji-sync-backup\20261219-181238` 에 남겨 두었습니다
+- 덮어쓰기 전 원본은 `C:\클로드코드_\kanji_site\.kanji-sync-backup\20261219-234438` 에 남겨 두었습니다
+
+## 확인이 필요한 점
+
+- 바뀐 파일이 300개를 넘어 비교 목록이 잘렸습니다 — 크기가 달라진 파일만 받습니다
