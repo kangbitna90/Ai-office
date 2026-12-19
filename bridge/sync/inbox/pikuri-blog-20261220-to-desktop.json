@@ -1,0 +1,19 @@
+{
+  "id": "pikuri-blog-20261220-to-desktop",
+  "title": "📥 오늘 블로그 2편(N5-07-二五三, N3-09-関閉闇) PC 바탕화면 폴더로 복사",
+  "from": "pikuri",
+  "to": "bridge",
+  "mode": "claude-exec",
+  "activeAgents": [
+    "claude"
+  ],
+  "agents": [
+    "claude"
+  ],
+  "exec": {
+    "cwd": "C:\\클로드코드_\\kanji_site",
+    "timeoutMs": 180000
+  },
+  "prompt": "PowerShell로 오늘(12-20) 블로그 그림한자 2편(`N5-07-二五三`, `N3-09-関閉闇`)을 PC 바탕화면 `C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\\` 폴더에 복사해 주세요. 기존에 있는 다른 폴더는 절대 지우거나 건드리지 마세요. Invoke-WebRequest 대신 curl.exe를 쓰세요.\n\n1) curl.exe -fsSL 로 압축 파일을 받습니다. 받은 파일 크기가 1,966,719바이트인지도 확인하세요.\n   curl.exe -fsSL -o \"$env:TEMP\\blog-20261220.zip\" \"https://raw.githubusercontent.com/kangbitna90/Ai-office/main/bridge/sync/assets/blog-20261220.zip\"\n\n2) 바탕화면 폴더 `C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\\` 아래에 압축을 풉니다(폴더가 없으면 만들고, 같은 이름 파일이 있으면 덮어쓰기). 압축 안에는 `N5-07-二五三\\` 와 `N3-09-関閉闇\\` 두 폴더만 들어 있습니다.\n   Expand-Archive -LiteralPath \"$env:TEMP\\blog-20261220.zip\" -DestinationPath \"C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\" -Force\n   (Expand-Archive에서 파일 이름이 깨지면 Python zipfile로 풀어 주세요: python -c \"import zipfile; zipfile.ZipFile(r'%TEMP%\\blog-20261220.zip').extractall(r'C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자')\")\n\n3) 풀린 두 폴더의 파일 개수와 바이트 크기가 아래와 맞는지 확인해 보고하세요.\n   - N5-07-二五三 — 4개: 01-二.png 188,688 / 02-五.png 280,854 / 03-三.png 255,070 / N5-07-二五三-블로그글.txt 7,633\n   - N3-09-関閉闇 — 5개: 00-門.png 280,506 / 01-関.png 397,448 / 02-閉.png 353,141 / 03-闇.png 229,454 / N3-09-関閉闇-블로그글.txt 8,451\n\n4) 확인이 끝나면 임시 압축 파일($env:TEMP\\blog-20261220.zip)을 지우세요.\n\n보고는 두 폴더의 파일 개수와 각 파일 크기 일치 여부만 간단히 적어 주세요.",
+  "createdAt": "2026-12-19T23:58:00.000Z"
+}
