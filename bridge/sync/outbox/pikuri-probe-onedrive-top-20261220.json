@@ -1,0 +1,18 @@
+{
+  "id": "pikuri-probe-onedrive-top-20261220",
+  "source": "github-mailbox",
+  "status": "running",
+  "title": "🔎 PC 원드라이브 루트·동영상 폴더 상태 읽기 전용 확인",
+  "prompt": "원드라이브 폴더 상태를 읽기만 하는 확인입니다. 아무것도 지우거나 바꾸지 마세요.\nPowerShell에서 -LiteralPath 를 쓰고, 결과를 아래 형식으로 300자 이내로만 보고하세요.\n\n1) $od = Join-Path $env:USERPROFILE 'OneDrive' 바로 아래 항목 이름을 모두 나열(폴더는 [폴더], 파일은 [파일]).\n2) \"$od\\동영상\" 이 있는지(Test-Path), 있으면 그 안 항목 이름을 모두 나열.\n3) \"$od\\동영상\\Clipchamp\" 가 있는지. 있으면 Get-ChildItem -LiteralPath <경로> -Force -Recurse 로 안쪽 전부(숨김 포함)를 파일 이름·크기·날짜와 함께 나열.\n4) \"$od\\바탕화면\" (공백 없음) 이 있는지만 Test-Path 로 확인.\n5) 아무것도 삭제하지 말 것.\n\n보고 예:\nOneDrive루트: [폴더]xxx [폴더]yyy ...\n동영상: 있음/없음 | [폴더]Clipchamp ...\nClipchamp: 있음/없음 | 파일목록(이름=크기=날짜)\n바탕화면(공백없음): 있음/없음",
+  "mode": "claude-exec",
+  "agents": [
+    "claude"
+  ],
+  "skippedAgents": [
+    "gemini",
+    "gpt"
+  ],
+  "taskId": "tmxunp43p37f2",
+  "receivedAt": "2026-12-19T16:53:35.512Z",
+  "bridgeVersion": "1.7.0"
+}
