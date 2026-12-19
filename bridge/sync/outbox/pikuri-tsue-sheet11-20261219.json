@@ -1,0 +1,18 @@
+{
+  "id": "pikuri-tsue-sheet11-20261219",
+  "source": "github-mailbox",
+  "status": "running",
+  "title": "📥 체네즈미 시트 11번(6번 컷 교체본) PC 바탕화면 복사 (curl 고속 다운로드)",
+  "prompt": "『ツェねずみ』 캐릭터 시트 11번(누락 동작 8컷) 중 6번 컷(철사 갉기)을 귀엽게 교체한 새 그림을 PC 바탕화면 폴더에 덮어쓰기 복사하는 일입니다. 그림을 새로 만들거나 고치지 말고, 아래 내려받기·복사·확인만 하세요.\n\n[1] 내려받기 — PowerShell에서 curl.exe로:\n  $dst = Join-Path $env:TEMP '11_tsue_missing_actions.png'\n  curl.exe -sL -o $dst \"https://raw.githubusercontent.com/kangbitna90/Ai-office/main/bridge/sync/assets/11_tsue_missing_actions.png\"\n  (Get-Item $dst).Length 로 크기를 확인하세요. 2,285,286바이트가 아니면 5초 뒤 같은 명령으로 한 번 더 받으세요.\n\n[2] 대상 폴더: C:\\Users\\user\\Desktop\\체네즈미-캐릭터시트\n없으면 새로 만드세요. 폴더 안의 다른 파일(00~10 등)은 지우지 말고, 11_tsue_missing_actions.png 하나만 덮어쓰세요.\n\n[3] 복사 — 경로에 한글이 있으니 꼭 -LiteralPath 를 쓰세요:\n  Copy-Item -LiteralPath $dst -Destination 'C:\\Users\\user\\Desktop\\체네즈미-캐릭터시트\\11_tsue_missing_actions.png' -Force\n\n[4] 확인 — 대상 파일의 전체 경로·바이트 크기·SHA256(Get-FileHash -Algorithm SHA256)을 출력해 아래와 맞춰 보세요.\n  크기 2,285,286바이트\n  SHA256 02963c3a0c10c1c7ddf2ea624ae515529dbfdbb5f8bf8cf95ae7c182c566ec9e\n\n[5] 보고(우체통은 400자만 전달되니 짧게): (a) 대상 파일 전체 경로, (b) 바이트 크기, (c) SHA256 앞 8자와 일치 여부, (d) 폴더의 .png 개수.",
+  "mode": "claude-exec",
+  "agents": [
+    "claude"
+  ],
+  "skippedAgents": [
+    "gemini",
+    "gpt"
+  ],
+  "taskId": "tmxtui2oi9f78",
+  "receivedAt": "2026-12-19T03:16:18.105Z",
+  "bridgeVersion": "1.7.0"
+}
