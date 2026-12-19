@@ -1,7 +1,7 @@
 {
   "id": "pikuri-probe-onedrive-top-20261220",
   "source": "github-mailbox",
-  "status": "running",
+  "status": "done",
   "title": "🔎 PC 원드라이브 루트·동영상 폴더 상태 읽기 전용 확인",
   "prompt": "원드라이브 폴더 상태를 읽기만 하는 확인입니다. 아무것도 지우거나 바꾸지 마세요.\nPowerShell에서 -LiteralPath 를 쓰고, 결과를 아래 형식으로 300자 이내로만 보고하세요.\n\n1) $od = Join-Path $env:USERPROFILE 'OneDrive' 바로 아래 항목 이름을 모두 나열(폴더는 [폴더], 파일은 [파일]).\n2) \"$od\\동영상\" 이 있는지(Test-Path), 있으면 그 안 항목 이름을 모두 나열.\n3) \"$od\\동영상\\Clipchamp\" 가 있는지. 있으면 Get-ChildItem -LiteralPath <경로> -Force -Recurse 로 안쪽 전부(숨김 포함)를 파일 이름·크기·날짜와 함께 나열.\n4) \"$od\\바탕화면\" (공백 없음) 이 있는지만 Test-Path 로 확인.\n5) 아무것도 삭제하지 말 것.\n\n보고 예:\nOneDrive루트: [폴더]xxx [폴더]yyy ...\n동영상: 있음/없음 | [폴더]Clipchamp ...\nClipchamp: 있음/없음 | 파일목록(이름=크기=날짜)\n바탕화면(공백없음): 있음/없음",
   "mode": "claude-exec",
@@ -12,7 +12,10 @@
     "gemini",
     "gpt"
   ],
+  "warnings": [],
+  "createdAt": 1797699215365,
+  "finishedAt": 1797699322516,
   "taskId": "tmxunp43p37f2",
-  "receivedAt": "2026-12-19T16:53:35.512Z",
-  "bridgeVersion": "1.7.0"
+  "bridgeVersion": "1.7.0",
+  "body": "✅ 클로드 실행이 끝났습니다.\n\n- 작업 폴더: `C:\\클로드코드_\\kanji_site`\n- 걸린 시간: 약 2분 (제한 3분)\n- 종료 코드: 0\n- 안내: 실행이 중간에 종료되었습니다 (시간 초과 또는 창 닫힘). 폴더에 남은 파일부터 확인하세요.\n- 진행 로그: 이 PC의 `bridge/out/tmxunp43p37f2.claude.log`\n- 폴더를 찾은 방법: 지시서에 적힌 경로\n\n## 산출물\n- `output/` 에서 만든 파일을 찾지 못했습니다. 아래 클로드 보고를 확인하세요.\n\n## 클로드 마지막 보고\nOneDrive루트: [폴더]바탕화면 [파일].849C9593-D756-4E56-8D6E-42412F2A707B [파일]desktop.ini [파일]개인 중요 보관소.lnk\n동영상: 없음\nClipchamp: 없음 (동영상 폴더가 없어서)\n바탕화면(공백없음): 있음\n\n읽기만 했고 아무것도 지우거나 바꾸지 않았습니다. 루트는 숨김 항목까지 포함해서 셌습니다(-Force)."
 }
