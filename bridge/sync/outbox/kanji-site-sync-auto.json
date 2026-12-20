@@ -2,41 +2,36 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 4개 파일 (kanji_site afcbdd8)",
+  "title": "PC 폴더 자동 동기화 — 3개 파일 (kanji_site 884fec0)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "afcbdd8dae0c42c26ed7d20cc920ef275dfc972c",
-    "short": "afcbdd8",
-    "message": "카드 뒷면을 새 시안 모양으로 (#85)",
-    "date": "2026-12-19T20:58:32Z"
+    "sha": "884fec0cf035c2aece3a8d32835b9fc68bd625b2",
+    "short": "884fec0",
+    "message": "대문 아래 저작권 문구 추가 (#78)",
+    "date": "2026-12-20T04:39:39Z"
   },
   "written": [
-    {
-      "rel": "style.css",
-      "status": "updated",
-      "bytes": 132885
-    },
     {
       "rel": "index.html",
       "status": "updated",
       "bytes": 3646
     },
     {
-      "rel": "app.js",
+      "rel": "style.css",
       "status": "updated",
-      "bytes": 185383
+      "bytes": 133860
     },
     {
-      "rel": "data/vocab/n1.js",
+      "rel": "app.js",
       "status": "updated",
-      "bytes": 846728
+      "bytes": 185450
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-19T21:02:40.859Z",
-  "body": "**결과**: 4개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,865개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `afcbdd8` — 카드 뒷면을 새 시안 모양으로 (#85) (26. 12. 20. 오전 5:58)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `ae08608`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 5.4초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `style.css` | 덮어씀 | 129.8KB |\n| 2 | `index.html` | 덮어씀 | 3.6KB |\n| 3 | `app.js` | 덮어씀 | 181.0KB |\n| 4 | `data/vocab/n1.js` | 덮어씀 | 826.9KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261220-060240` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-20T04:42:39.828Z",
+  "body": "**결과**: 3개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,866개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `884fec0` — 대문 아래 저작권 문구 추가 (#78) (26. 12. 20. 오후 1:39)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `afcbdd8`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 4.0초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `index.html` | 덮어씀 | 3.6KB |\n| 2 | `style.css` | 덮어씀 | 130.7KB |\n| 3 | `app.js` | 덮어씀 | 181.1KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261220-134239` 에 남겨 두었습니다\n"
 }
