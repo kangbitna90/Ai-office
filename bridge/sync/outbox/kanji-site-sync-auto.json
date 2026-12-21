@@ -2,46 +2,81 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 5개 파일 (kanji_site 7b3aca5)",
+  "title": "PC 폴더 자동 동기화 — 12개 파일 (kanji_site bd94108)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "7b3aca5210a4645f374dc240c036799a2e1b4136",
-    "short": "7b3aca5",
-    "message": "令 부품 亼 이름을 '모일 집'으로 (#98)",
-    "date": "2026-12-21T14:58:31Z"
+    "sha": "bd94108609d0d5e5dcfe367f4ea4e2d4d365e499",
+    "short": "bd94108",
+    "message": "Merge pull request #96 from kangbitna90/fix/ho-group-5-20261221",
+    "date": "2026-12-21T15:05:05Z"
   },
   "written": [
     {
-      "rel": "img/7d61.webp",
+      "rel": "data/k/8217.js",
       "status": "updated",
-      "bytes": 16124
+      "bytes": 3173
     },
     {
-      "rel": "data/k/7d61.js",
+      "rel": "data/k/6355.js",
       "status": "updated",
-      "bytes": 2977
+      "bytes": 2609
     },
     {
-      "rel": "data/k/4ee4.js",
+      "rel": "data/k/54fa.js",
       "status": "updated",
-      "bytes": 1753
+      "bytes": 2030
     },
     {
-      "rel": "data/pics.js",
+      "rel": "data/k/6d66.js",
       "status": "updated",
-      "bytes": 222483
+      "bytes": 2033
+    },
+    {
+      "rel": "data/k/88dc.js",
+      "status": "updated",
+      "bytes": 2526
+    },
+    {
+      "rel": "img/6355.webp",
+      "status": "updated",
+      "bytes": 12656
+    },
+    {
+      "rel": "img/54fa.webp",
+      "status": "updated",
+      "bytes": 12988
+    },
+    {
+      "rel": "img/6d66.webp",
+      "status": "updated",
+      "bytes": 12336
+    },
+    {
+      "rel": "img/88dc.webp",
+      "status": "updated",
+      "bytes": 12080
     },
     {
       "rel": "index.html",
       "status": "updated",
       "bytes": 3646
+    },
+    {
+      "rel": "img/8217.webp",
+      "status": "updated",
+      "bytes": 15216
+    },
+    {
+      "rel": "data/pics.js",
+      "status": "updated",
+      "bytes": 222596
     }
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-21T15:02:49.269Z",
-  "body": "**결과**: 5개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,871개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `7b3aca5` — 令 부품 亼 이름을 '모일 집'으로 (#98) (26. 12. 21. 오후 11:58)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `21b9e8c`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 6.2초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `img/7d61.webp` | 덮어씀 | 15.7KB |\n| 2 | `data/k/7d61.js` | 덮어씀 | 2.9KB |\n| 3 | `data/k/4ee4.js` | 덮어씀 | 1.7KB |\n| 4 | `data/pics.js` | 덮어씀 | 217.3KB |\n| 5 | `index.html` | 덮어씀 | 3.6KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_cand/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261222-000248` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-21T15:12:47.721Z",
+  "body": "**결과**: 12개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,864개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `bd94108` — Merge pull request #96 from kangbitna90/fix/ho-group-5-20261221 (26. 12. 22. 오전 12:05)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `7b3aca5`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 4.7초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `data/k/8217.js` | 덮어씀 | 3.1KB |\n| 2 | `data/k/6355.js` | 덮어씀 | 2.5KB |\n| 3 | `data/k/54fa.js` | 덮어씀 | 2.0KB |\n| 4 | `data/k/6d66.js` | 덮어씀 | 2.0KB |\n| 5 | `data/k/88dc.js` | 덮어씀 | 2.5KB |\n| 6 | `img/6355.webp` | 덮어씀 | 12.4KB |\n| 7 | `img/54fa.webp` | 덮어씀 | 12.7KB |\n| 8 | `img/6d66.webp` | 덮어씀 | 12.0KB |\n| 9 | `img/88dc.webp` | 덮어씀 | 11.8KB |\n| 10 | `index.html` | 덮어씀 | 3.6KB |\n| 11 | `img/8217.webp` | 덮어씀 | 14.9KB |\n| 12 | `data/pics.js` | 덮어씀 | 217.4KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_cand/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261222-001246` 에 남겨 두었습니다\n"
 }
