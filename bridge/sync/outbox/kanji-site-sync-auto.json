@@ -2,82 +2,37 @@
   "id": "kanji-site-sync-auto",
   "source": "pc-auto",
   "status": "done",
-  "title": "PC 폴더 자동 동기화 — 14개 파일 (kanji_site fef1ce6)",
+  "title": "PC 폴더 자동 동기화 — 5개 파일 (kanji_site 57ee00f)",
   "mode": "kanji-site-sync",
   "repo": "kangbitna90/kirakiranihongo",
   "branch": "main",
   "target": "C:\\클로드코드_\\kanji_site",
   "commit": {
-    "sha": "fef1ce6a43744e0c436d22a21aa3df657128bfc9",
-    "short": "fef1ce6",
-    "message": "검수 지적 수정: 번역 2·후리가나 1·한자 해설 4 (#92)",
-    "date": "2026-12-20T20:32:13Z"
+    "sha": "57ee00f553ac609009a5dbfec3df9ba65b816a94",
+    "short": "57ee00f",
+    "message": "Merge pull request #93 from kangbitna90/fix/pics-mnemonics-273-20261221",
+    "date": "2026-12-21T08:54:04Z"
   },
   "written": [
     {
-      "rel": "audio/1x/1x3kh64t4sdfb.mp3",
-      "status": "added",
-      "bytes": 11616
-    },
-    {
-      "rel": "audio/32/32etz11g0g0lv.mp3",
-      "status": "added",
-      "bytes": 8352
-    },
-    {
-      "rel": "audio/3h/3h9rd46r6hrvg.mp3",
-      "status": "added",
-      "bytes": 4416
-    },
-    {
-      "rel": "audio/1j/1jbzi9dyfn3ov.mp3",
-      "status": "added",
-      "bytes": 17088
-    },
-    {
-      "rel": "data/k/6c7d.js",
+      "rel": "data/k/5bf8.js",
       "status": "updated",
-      "bytes": 1924
+      "bytes": 1694
     },
     {
-      "rel": "audio/3j/3jdq3c1msdw48.mp3",
-      "status": "added",
-      "bytes": 12384
-    },
-    {
-      "rel": "data/k/6c83.js",
+      "rel": "data/k/5bfa.js",
       "status": "updated",
-      "bytes": 1570
+      "bytes": 2041
     },
     {
-      "rel": "data/k/4ee4.js",
+      "rel": "img/5bfa.webp",
       "status": "updated",
-      "bytes": 1815
+      "bytes": 13944
     },
     {
-      "rel": "data/k/98df.js",
+      "rel": "data/pics.js",
       "status": "updated",
-      "bytes": 2630
-    },
-    {
-      "rel": "data/vocab/n2.js",
-      "status": "updated",
-      "bytes": 506125
-    },
-    {
-      "rel": "data/vocab/n1.js",
-      "status": "updated",
-      "bytes": 846737
-    },
-    {
-      "rel": "data/vocab/n4.js",
-      "status": "updated",
-      "bytes": 223355
-    },
-    {
-      "rel": "data/vocab/n5.js",
-      "status": "updated",
-      "bytes": 190312
+      "bytes": 222477
     },
     {
       "rel": "index.html",
@@ -87,6 +42,6 @@
   ],
   "removedUpstream": [],
   "bridgeVersion": "1.7.0",
-  "finishedAt": "2026-12-20T20:32:44.173Z",
-  "body": "**결과**: 14개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,862개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `fef1ce6` — 검수 지적 수정: 번역 2·후리가나 1·한자 해설 4 (#92) (26. 12. 21. 오전 5:32)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `2319d0a`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 4.8초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `audio/1x/1x3kh64t4sdfb.mp3` | 새로 받음 | 11.3KB |\n| 2 | `audio/32/32etz11g0g0lv.mp3` | 새로 받음 | 8.2KB |\n| 3 | `audio/3h/3h9rd46r6hrvg.mp3` | 새로 받음 | 4.3KB |\n| 4 | `audio/1j/1jbzi9dyfn3ov.mp3` | 새로 받음 | 16.7KB |\n| 5 | `data/k/6c7d.js` | 덮어씀 | 1.9KB |\n| 6 | `audio/3j/3jdq3c1msdw48.mp3` | 새로 받음 | 12.1KB |\n| 7 | `data/k/6c83.js` | 덮어씀 | 1.5KB |\n| 8 | `data/k/4ee4.js` | 덮어씀 | 1.8KB |\n| 9 | `data/k/98df.js` | 덮어씀 | 2.6KB |\n| 10 | `data/vocab/n2.js` | 덮어씀 | 494.3KB |\n| 11 | `data/vocab/n1.js` | 덮어씀 | 826.9KB |\n| 12 | `data/vocab/n4.js` | 덮어씀 | 218.1KB |\n| 13 | `data/vocab/n5.js` | 덮어씀 | 185.9KB |\n| 14 | `index.html` | 덮어씀 | 3.6KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261221-053242` 에 남겨 두었습니다\n"
+  "finishedAt": "2026-12-21T09:02:48.892Z",
+  "body": "**결과**: 5개 파일을 최신본으로 맞췄습니다 (이미 같던 파일 23,871개).\n\n- **대상 폴더**: `C:\\클로드코드_\\kanji_site`\n- **기준**: `57ee00f` — Merge pull request #93 from kangbitna90/fix/pics-mnemonics-273-20261221 (26. 12. 21. 오후 5:54)\n- **저장소**: `kangbitna90/kirakiranihongo` @ `main` · 직전 동기화 `fef1ce6`\n- **방식**: 바뀐 파일만 받기 (증분)\n- **걸린 시간**: 6.1초\n- **맞춘 범위**: `index.html` · `app.js` · `style.css` · `parts.js` · `data` · `img` · `audio`\n\n## 바뀐 파일\n\n| # | 파일 | 상태 | 크기 |\n| --- | --- | --- | --- |\n| 1 | `data/k/5bf8.js` | 덮어씀 | 1.7KB |\n| 2 | `data/k/5bfa.js` | 덮어씀 | 2.0KB |\n| 3 | `img/5bfa.webp` | 덮어씀 | 13.6KB |\n| 4 | `data/pics.js` | 덮어씀 | 217.3KB |\n| 5 | `index.html` | 덮어씀 | 3.6KB |\n\n## 지킨 것\n\n- PC 에서만 쓰는 폴더는 건드리지 않았습니다: `audit/` · `img_new/` · `raw/` · `review/`\n- 사이트가 쓰는 파일만 덮어썼습니다 (`audit/` · `raw/` · `review/` · `img_cand/` 등은 제외)\n- GitHub 에서 지워진 파일이 없습니다\n- 덮어쓰기 전 원본은 `C:\\클로드코드_\\kanji_site\\.kanji-sync-backup\\20261221-180248` 에 남겨 두었습니다\n"
 }
