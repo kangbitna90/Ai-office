@@ -1,0 +1,18 @@
+{
+  "id": "pikuri-blog-20261222-to-desktop",
+  "source": "github-mailbox",
+  "status": "running",
+  "title": "📥 오늘 블로그 2편(N1-04-較軸軌, N5-08-八六分) PC 바탕화면 폴더로 복사",
+  "prompt": "PowerShell로 오늘(12-22) 블로그 그림한자 2편(`N1-04-較軸軌`, `N5-08-八六分`)을 PC 바탕화면 `C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\\` 폴더에 복사해 주세요. 기존에 있는 다른 폴더는 절대 지우거나 건드리지 마세요. Invoke-WebRequest 대신 curl.exe를 쓰세요.\n\n1) curl.exe -fsSL 로 압축 파일을 받고, 받은 파일 크기(1,916,806바이트)와 SHA256이 아래와 맞는지 확인하세요.\n   curl.exe -fsSL -o \"$env:TEMP\\blog-20261222.zip\" \"https://raw.githubusercontent.com/kangbitna90/Ai-office/main/bridge/sync/assets/blog-20261222.zip\"\n   - 크기: (Get-Item \"$env:TEMP\\blog-20261222.zip\").Length 가 1916806 인지\n   - SHA256: (Get-FileHash \"$env:TEMP\\blog-20261222.zip\" -Algorithm SHA256).Hash 가 B8E2935766307847D27D690BBE7924216FA37116B7D938627ADC5DC2B06E6E44 인지\n\n2) 바탕화면 폴더 `C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\\` 아래에 압축을 풉니다(폴더가 없으면 만들고, 같은 이름 파일이 있으면 덮어쓰기). 압축 안에는 `N1-04-較軸軌\\` 와 `N5-08-八六分\\` 두 폴더만 들어 있습니다.\n   Expand-Archive -LiteralPath \"$env:TEMP\\blog-20261222.zip\" -DestinationPath \"C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자\" -Force\n   (Expand-Archive에서 파일 이름이 깨지면 Python zipfile로 풀어 주세요: python -c \"import zipfile; zipfile.ZipFile(r'%TEMP%\\blog-20261222.zip').extractall(r'C:\\Users\\user\\Desktop\\블로그-그림으로배우는한자')\")\n\n3) 풀린 두 폴더의 파일 개수와 바이트 크기가 아래와 맞는지 확인해 보고하세요.\n   - N1-04-較軸軌 — 5개: 00-車.png 223,199 / 01-較.png 236,320 / 02-軸.png 423,427 / 03-軌.png 302,828 / N1-04-較軸軌-블로그글.txt 9,002\n   - N5-08-八六分 — 4개: 01-八.png 197,135 / 02-六.png 340,803 / 03-分.png 210,945 / N5-08-八六分-블로그글.txt 8,982\n\n4) 확인이 끝나면 임시 압축 파일($env:TEMP\\blog-20261222.zip)을 지우세요.\n\n보고는 두 폴더의 파일 개수와 각 파일 크기 일치 여부만 간단히 적어 주세요.",
+  "mode": "claude-exec",
+  "agents": [
+    "claude"
+  ],
+  "skippedAgents": [
+    "gemini",
+    "gpt"
+  ],
+  "taskId": "tmxxxt6g89315",
+  "receivedAt": "2026-12-21T23:59:59.747Z",
+  "bridgeVersion": "1.7.0"
+}
