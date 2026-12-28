@@ -1,0 +1,19 @@
+{
+  "id": "pikuri-inspect-yeonsang-20261228",
+  "title": "🔍 PC 바탕화면 연상그림 폴더 내용 확인",
+  "from": "pikuri",
+  "to": "bridge",
+  "mode": "claude-exec",
+  "activeAgents": [
+    "claude"
+  ],
+  "agents": [
+    "claude"
+  ],
+  "exec": {
+    "cwd": "C:\\클로드코드_\\kanji_site",
+    "timeoutMs": 180000
+  },
+  "prompt": "읽기 전용 작업입니다. 어떤 파일도 수정하거나 삭제하지 마세요. PowerShell로 사용자의 실제 PC 바탕화면(`[Environment]::GetFolderPath('Desktop')` 및 `C:\\Users\\user\\Desktop`, `C:\\Users\\user\\OneDrive\\바탕화면`, `C:\\Users\\user\\OneDrive\\바탕 화면`)에서 이름에 `연상`이 들어간 폴더(예: `연상그림`)를 찾고, 그 안의 전체 구조를 확인해 주세요.\n\n1) 찾은 폴더의 전체 경로와 총 파일 수, 총 용량(MB), 하위 폴더 목록\n2) 폴더 안 파일 목록을 최신 수정순으로 정리(파일명, 확장자, 크기 바이트, 수정일시). 파일이 100개 이하면 전부, 100개 초과면 확장자별 집계 + 최신 40개 + 가장 오래된 10개 + 하위 폴더별 개수\n3) 결과 전문을 `C:\\Users\\user\\OneDrive\\바탕화면\\Ai-office-main\\reports\\yeonsang-folder-20261228.md` 및 현재 실행 중인 `Ai-office` 저장소의 `reports\\yeonsang-folder-20261228.md`(경로가 다르면 둘 다, 없으면 있는 곳에)로 UTF-8 저장하고, git으로 커밋·푸시하지 말고 보고 본문에 핵심 요약(전체 경로, 총 파일 수, 하위 폴더, 주요 파일명 목록)을 최대한 자세히 적어 주세요.\n\n만약 위 경로들에 `연상` 폴더가 없으면 바탕화면의 1단계 폴더 목록 전체를 그대로 보고해 주세요.",
+  "createdAt": "2026-12-28T03:42:00.000Z"
+}
